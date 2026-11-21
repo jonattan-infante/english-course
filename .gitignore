@@ -1,0 +1,23 @@
+# Dependencias y builds
+node_modules/
+.next/
+out/
+coverage/
+playwright-report/
+test-results/
+
+# Vercel y entorno (secretos nunca en git: repo público)
+.vercel/
+.env
+.env.*
+!.env.example
+
+# Configuración local de Claude Code
+.claude/settings.local.json
+
+# Material base ajeno o privado: nunca se versiona
+materials/private/
+
+# Sistema
+.DS_Store
+*.log
