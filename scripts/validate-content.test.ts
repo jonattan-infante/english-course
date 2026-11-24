@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -47,6 +47,46 @@ describe("validateContentDir", () => {
     }
   });
 
+  it("H5: si content es un archivo, lo dice sin stack trace", async () => {
+    const dir = await mkdtemp(path.join(tmpdir(), "validate-content-file-"));
+    try {
+      await writeFile(path.join(dir, "content"), "x\n");
+      const report = await validateContentDir(path.join(dir, "content"), dir);
+      expect(report).toEqual({
+        files: [],
+        problems: [
+          {
+            file: "content",
+            field: "(archivo)",
+            message: "se esperaba un directorio con una carpeta por actividad, no un archivo",
+          },
+        ],
+      });
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("valida actividades enlazadas simbólicamente y rechaza enlaces a directorios", async () => {
+    const dir = await mkdtemp(path.join(tmpdir(), "validate-content-symlink-"));
+    try {
+      const content = path.join(dir, "content");
+      await mkdir(path.join(content, "enlazada"), { recursive: true });
+      await symlink(
+        path.join(fixtures, "invalid", "fixture-missing-level", "activity.json"),
+        path.join(content, "enlazada", "activity.json"),
+      );
+      await symlink(path.join(fixtures, "valid"), path.join(content, "carpeta-enlazada"));
+      const report = await validateContentDir(content, dir);
+      expect(report.problems.map(({ file, field }) => `${file} -> ${field}`)).toEqual([
+        "content/carpeta-enlazada -> (archivo)",
+        "content/enlazada/activity.json -> level",
+      ]);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+
   it("indica archivo y campo de cada actividad incompleta (Caso 2)", async () => {
     const report = await validateContentDir(path.join(fixtures, "invalid"), fixtures);
     const summary = report.problems.map(({ file, field }) => `${file} -> ${field}`);
@@ -86,6 +126,19 @@ describe("CLI validate-content", () => {
     expect(result.stderr).toContain(
       "scripts/__fixtures__/content/invalid/fixture-missing-level/activity.json -> level: falta el campo obligatorio",
     );
+  });
+
+  it("H5: termina en 1 con mensaje legible si content es un archivo", async () => {
+    const dir = await mkdtemp(path.join(tmpdir(), "validate-content-cli-"));
+    try {
+      await writeFile(path.join(dir, "content"), "x\n");
+      const result = spawnSync(process.execPath, [script], { cwd: dir, encoding: "utf8" });
+      expect(result.status).toBe(1);
+      expect(result.stderr).toContain("content -> (archivo): se esperaba un directorio");
+      expect(result.stderr).not.toContain("ENOTDIR");
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
   });
 
   it("termina en 0 con contenido válido", () => {

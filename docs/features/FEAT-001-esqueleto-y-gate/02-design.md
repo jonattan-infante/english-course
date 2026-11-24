@@ -1,6 +1,8 @@
 # FEAT-001 — Diseño
 
 > Feature de plataforma. Lo escribe `software-engineer` (2026-11-24).
+> Ronda 2 (2026-11-24): corrige los hallazgos H1-H7 de `05-qa-report.md`; los
+> cambios están en "Guardrail ADR-0001", "Gate y CI", "Alternativas" y "Riesgos".
 > La decisión de stack restringe el futuro: se propone como
 > [ADR-0002](../../adr/0002-stack-plataforma.md) (estado: Propuesto).
 
@@ -9,8 +11,8 @@
 App Next.js 16 (App Router) + React 19 + TypeScript en Node 26.x con npm. El
 contenido son archivos JSON en `content/` que valida un esquema Zod 4
 (`src/content-schema/activity.ts`). Un solo comando, `npm run gate`, corre en
-local y en CI: guardrail ADR-0001, validación de `content/`, lint, typecheck,
-tests (Vitest) y build.
+local y en CI: guardrail ADR-0001 sobre la fuente, validación de `content/`,
+lint, typecheck, tests (Vitest), build y guardrail ADR-0001 sobre el build.
 
 ## ¿Se puede reutilizar un motor existente?
 
@@ -75,29 +77,71 @@ Decisiones:
 - **Mensajes en español con ruta legible** (`items[1].answerKey: falta el campo
   obligatorio`). Si falta `format`, Zod no sabe qué variante aplicar y calla el
   resto; `validateActivity` revisa aparte los campos comunes para reportar todos
-  los faltantes de una vez.
+  los faltantes de una vez. Si la raíz no es un objeto (arreglo, `null`, texto),
+  lo dice con ese nombre en vez del "formato inválido" de Zod, que se confundía
+  con el campo `format` (H6).
 - **Identificadores en inglés** (claves y valores de `format`): son código. Lo
   que ve el alumno (título, instrucciones) va en español.
 - **Convención de `content/`**: cada `.json` bajo `content/` es una actividad
   (`content/<slug>/activity.json`); otros archivos (audio, subtítulos) se
-  ignoran por ahora. `content/` vacío o inexistente pasa.
+  ignoran por ahora. `content/` vacío o inexistente pasa; `content` como archivo
+  falla con un mensaje legible, sin stack trace (H5). Un enlace simbólico a un
+  `.json` se valida; un enlace a un directorio falla, porque no se recorre.
 - **Fixtures sintéticos fuera de `content/`** (`scripts/__fixtures__/content/`):
   contenido real requiere auditoría lingüística; los fixtures no son contenido.
 
 ## Guardrail ADR-0001 (`scripts/check-no-anthropic.ts`)
 
+Dos redes. La primera mira la fuente y da el mensaje más útil (archivo y línea);
+la segunda mira lo que de verdad se publica y atrapa lo que la primera no ve.
+
+**Red 1, fuente** (`npm run check:anthropic`, primer paso del gate):
+
 - `package.json`: falla si `dependencies`, `devDependencies`, `peerDependencies`
-  u `optionalDependencies` declaran `@anthropic-ai/*`, también como alias
-  (`"x": "npm:@anthropic-ai/sdk@..."`).
-- `src/` (todos los archivos, línea a línea, sin distinguir mayúsculas): falla con
-  `@anthropic-ai/`, `ANTHROPIC_API_KEY` o `api.anthropic.com`. La URL es un
-  agregado propio: cierra el atajo de llamar a la API con `fetch` sin el SDK, que
-  ADR-0001 también prohíbe.
-- Solo `src/` y `package.json`: los documentos mencionan esos nombres a propósito.
-  Por eso el guardrail vive en `scripts/`, fuera de `src/`.
-- Sus tests arman los proyectos fixture en un directorio temporal: el repo no
-  versiona un `package.json` con `@anthropic-ai/sdk` que un escáner de
-  dependencias tomaría por real.
+  u `optionalDependencies` tienen una entrada cuyo **nombre o especificación
+  contiene "anthropic"**, sin distinguir mayúsculas. Cubre `@anthropic-ai/*`,
+  los proveedores de terceros (`@ai-sdk/anthropic`, `@langchain/anthropic`),
+  alias `npm:`, `github:anthropics/...` y URLs de tarball (H1).
+- Código: **todo el repo**, no solo `src/` (H2). Un `lib/` o un `app/` en la raíz
+  entran al build igual que `src/`; Next incluso usa un `app/` de la raíz en lugar
+  de `src/app`. Se revisa todo archivo `.ts`, `.tsx`, `.js`, `.jsx`, `.mjs`,
+  `.cjs`, `.mts`, `.cts` y `.json`, línea a línea y sin distinguir mayúsculas.
+  Falla con: `@anthropic-ai/`; un import, `import()`, `require()` o `export from`
+  de un módulo cuyo nombre contiene "anthropic" (H1); `ANTHROPIC_API_KEY`;
+  `api.anthropic.com` (cierra el atajo de llamar con `fetch` sin SDK).
+- No se revisan: `node_modules/`, `.next/`, `.git/`, `out/`, `build/`,
+  `coverage/`, `.vercel/`, los `.md` (los documentos mencionan esos nombres a
+  propósito), `package.json` (tiene su chequeo), `package-lock.json` (lista
+  dependencias transitivas de herramientas de desarrollo, que ADR-0001 no
+  prohíbe) y el propio guardrail con su test.
+- Enlaces simbólicos (H3): un enlace a un archivo se revisa (se lee el destino,
+  aunque esté fuera del repo); un enlace a un directorio falla, porque el bundler
+  lo seguiría y el guardrail no lo recorre; un enlace roto se ignora (no hay nada
+  que empaquetar).
+
+**Red 2, build** (`npm run check:anthropic:build`, último paso del gate, después
+de `next build`):
+
+- Revisa todos los archivos de `.next/server` y `.next/static` (bundles, HTML,
+  manifiestos, mapas) con las mismas reglas de texto. Reporta una violación por
+  archivo y motivo, porque el código está minificado.
+- Atrapa todo lo que llega al bundle con el texto literal, venga por donde
+  venga: módulos fuera de `src/`, enlaces simbólicos y proveedores de terceros
+  que traen la URL y la variable por defecto aunque el código propio no las
+  nombre. Verificado en la ronda 2: con `@ai-sdk/anthropic` 4.0.108 usado en una
+  ruta, el chunk de servidor contiene `ANTHROPIC_API_KEY` y `api.anthropic.com`;
+  con un paquete local sin "anthropic" en el nombre que llama a la URL, la red 1
+  pasa y el gate falla en este paso. Lo que no atrapa está en "Riesgos".
+- Falla cerrado: sin `.next/server` (no hubo build) termina en 1.
+- No revisa `.next/cache`: guarda restos de builds anteriores y daría falsos
+  positivos después de corregir una violación.
+- Por qué no buscar la palabra "anthropic" suelta en el build: una lectura en
+  inglés podría nombrar a la empresa. Las reglas apuntan a lo que habilita una
+  llamada (URL, variable, paquete).
+
+Los tests (`scripts/check-no-anthropic.test.ts`) arman cada proyecto fixture en
+un directorio temporal: el repo no versiona un `package.json` con un cliente de
+Anthropic que un escáner de dependencias tomaría por real.
 
 ## Gate y CI
 
@@ -108,13 +152,26 @@ Decisiones:
 | Lint | `npm run lint` (`--max-warnings=0`) | Una advertencia también rompe el gate |
 | Typecheck | `npm run typecheck` (`next typegen && tsc --noEmit`) | En un clon limpio no existen `next-env.d.ts` ni los tipos de rutas; `next typegen` los genera sin build |
 | Tests | `npm run test` (`vitest run`) | |
-| Build | `npm run build` (`next build`) | El más lento, al final |
+| Build | `npm run build` (`next build`) | El más lento |
+| Guardrail ADR-0001 sobre el build | `npm run check:anthropic:build` | Necesita el build; revisa lo que se publicaría |
 
-- `npm run gate` encadena los seis con `&&`: el primero que falla corta y deja
+- `npm run gate` encadena los siete con `&&`: el primero que falla corta y deja
   código de salida distinto de 0.
 - CI (`.github/workflows/gate.yml`): en `pull_request` y en `push` a `main`,
-  `npm ci` + `npm run gate`, Node desde `engines.node`, caché de npm, permisos de
-  solo lectura y cancelación de corridas viejas de la misma rama.
+  `npm ci` + `npm run gate`, Node desde `engines.node`, caché de npm y permisos de
+  solo lectura. Concurrencia (H7): grupo
+  `${{ github.workflow }}-${{ github.head_ref || github.run_id }}` con
+  `cancel-in-progress: true`, el patrón "fallback value" de la
+  [documentación de GitHub Actions](https://docs.github.com/en/actions/writing-workflows/choosing-what-your-workflow-does/control-the-concurrency-of-workflows-and-jobs)
+  (consultada 2026-11-24). En un PR, un push nuevo
+  cancela la corrida vieja de la misma rama; en `main`, `head_ref` no existe y el
+  grupo cae en `run_id`, que es único. No basta con limitar `cancel-in-progress`
+  a los PR: según esa misma documentación, una corrida *pendiente* del mismo
+  grupo se cancela igual cuando llega otra, así que un tercer push seguido a
+  `main` dejaría al segundo sin resultado.
+- `scripts/gate-workflow.test.ts` fija lo anterior: disparadores, `npm ci` +
+  `npm run gate`, Node desde `package.json`, el grupo de concurrencia y el orden
+  de los siete pasos.
 - **Scripts del gate con TypeScript nativo de Node**: exige `erasableSyntaxOnly`
   y `verbatimModuleSyntax` (en `tsconfig.json`) e importaciones relativas con
   extensión `.ts` en los módulos que los scripts importan (hoy solo
@@ -130,6 +187,10 @@ Decisiones:
 | Fixtures del guardrail versionados como archivos `.ts` | Romperían el typecheck (importan un paquete no instalado) o exigirían exclusiones en tsconfig y ESLint |
 | ESLint 10 / TypeScript 7 | Incompatibles hoy con los plugins de `eslint-config-next` (ver tabla de dependencias) |
 | Biome en lugar de ESLint | Perdería las reglas de Next y jsx-a11y que trae `eslint-config-next` |
+| Guardrail solo sobre `src/` (ronda 1) | QA reprodujo un `lib/` en la raíz y un `app/` en la raíz que llegan al build sin revisar (H2) |
+| Solo la red de build, sin la de fuente | Necesita un build completo (lento) y reporta chunks minificados en vez de archivo y línea; la red de fuente da el aviso temprano y claro |
+| Buscar paquetes con "anthropic" también en `package-lock.json` | Bloquearía herramientas de desarrollo que dependan de un SDK de Anthropic sin llegar a producción; lo que sí llega a producción lo atrapa la red de build |
+| Seguir los enlaces simbólicos a directorios | Riesgo de ciclos y de recorrer árboles enormes fuera del repo; fallar es más simple y no deja huecos |
 | Activar ya `jsx-a11y` completo (`flatConfigs.recommended`) | Exige declarar `eslint-plugin-jsx-a11y` como dependencia directa y hoy no hay elementos interactivos que revisar. Se recomienda activarlo con el primer motor (reglas como `click-events-have-key-events` cubren el uso con teclado) |
 | Opciones de `create-next-app` 16.4.6 (`cacheComponents`, `partialPrefetching`) | Sin datos dinámicos ni enlaces que precargar; se evalúan cuando llegue la persistencia (D4) |
 
@@ -138,8 +199,9 @@ Decisiones:
 | Dominio | Módulo/archivo | Naturaleza del cambio |
 |---|---|---|
 | `src/app/` | `layout.tsx`, `page.tsx`, `globals.css`, `page.test.tsx` | Nuevo: inicio mínimo en español (`<html lang="es">`), foco visible, legible en 360 px |
+| `src/app/` | `not-found.tsx`, `not-found.test.tsx` | Ronda 2 (H4): 404 en español con título propio y enlace al inicio |
 | `src/content-schema/` | `activity.ts`, `activity.test.ts` | Nuevo: esquema Zod y `validateActivity` |
-| `scripts/` (nuevo; herramientas del gate) | `validate-content.ts`, `check-no-anthropic.ts`, sus tests y `__fixtures__/` | Nuevo: depende solo de `content-schema/` |
+| `scripts/` (nuevo; herramientas del gate) | `validate-content.ts`, `check-no-anthropic.ts`, sus tests, `gate-workflow.test.ts` y `__fixtures__/` | Nuevo: depende solo de `content-schema/` |
 | Raíz | `package.json`, `package-lock.json`, `tsconfig.json`, `eslint.config.mjs`, `next.config.ts`, `.gitignore` | Nuevo (`.gitignore`: se agregan `*.tsbuildinfo` y `next-env.d.ts`) |
 | CI | `.github/workflows/gate.yml` | Nuevo |
 | Docs | `ARCHITECTURE.md`, `CLAUDE.md`, `docs/adr/0002-stack-plataforma.md` | Stack, verificación y comandos reales |
@@ -154,9 +216,28 @@ Verificado contra `ARCHITECTURE.md`: `app/` no importa nada todavía;
   eslint@9.39.5`) → subir a ESLint 10 cuando los plugins de `eslint-config-next`
   lo soporten; el lint sigue funcionando mientras tanto.
 - TypeScript queda en 5.9 → subir cuando `typescript-eslint` acepte 6.x/7.x.
-- El guardrail es textual: no detecta nombres armados por partes ni dependencias
-  transitivas → frena errores, no mala fe; la revisión del PR sigue siendo
-  necesaria.
+- Riesgos residuales del guardrail, aun con las dos redes (frena errores, no
+  mala fe; la revisión del PR sigue siendo necesaria):
+  - Nombres armados por partes o con escapes Unicode en la fuente
+    (`"@anthropic" + "-ai/sdk"`). La red de build los atrapa solo si el
+    resultado aparece literal en el bundle (p. ej. la URL por defecto del SDK).
+  - URL y clave que llegan por variables de entorno con otro nombre
+    (`fetch(process.env.X)` con `X=https://api.anthropic.com`): no aparecen en
+    el código ni en el build. Indetectable por texto.
+  - Código que Next no empaqueta y carga de `node_modules` en ejecución
+    (paquetes externos): no está en `.next/`, solo listado en los `.nft.json`.
+    Hoy no aplica: la lista por defecto de externos de Next 16.4.6
+    (`next/dist/lib/server-external-packages.jsonc`) no incluye ningún SDK de IA,
+    y externalizar uno exige declararlo en `package.json` o en `next.config.ts`,
+    que la red 1 revisa. Si algún día aplica, el siguiente paso es revisar
+    también los archivos que listan los `.nft.json` de `.next/server`.
+  - Rutas de despliegue que no pasan por `.next/` (p. ej. `output: "export"`,
+    que escribe en `out/`): la red 2 falla cerrado (no hay `.next/server`) y
+    habría que extenderla si se adopta.
+- Un `app/` o `pages/` en la raíz reemplaza en silencio a `src/app` en el build
+  de Next (QA, H2 b). El guardrail ya lo revisa, pero nada impide que exista.
+  Recomendación para una feature futura: un chequeo de estructura que falle si
+  aparecen.
 - `subtitles` es provisional → el motor de video lo refina al cerrar D3 (p. ej.
   archivo `.vtt` con verificación de existencia).
 - `next build` repite el typecheck (~2 s) → se acepta para que Vercel nunca

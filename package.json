@@ -14,8 +14,9 @@
     "typecheck": "next typegen && tsc --noEmit",
     "validate:content": "node scripts/validate-content.ts",
     "check:anthropic": "node scripts/check-no-anthropic.ts",
+    "check:anthropic:build": "node scripts/check-no-anthropic.ts --build",
     "test": "vitest run",
-    "gate": "npm run check:anthropic && npm run validate:content && npm run lint && npm run typecheck && npm run test && npm run build"
+    "gate": "npm run check:anthropic && npm run validate:content && npm run lint && npm run typecheck && npm run test && npm run build && npm run check:anthropic:build"
   },
   "dependencies": {
     "next": "16.4.6",

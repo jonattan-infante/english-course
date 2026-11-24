@@ -112,6 +112,20 @@ const spanishErrors = z.locales.es().localeError;
  * todos los faltantes de una sola vez.
  */
 export function validateActivity(input: unknown): ActivityValidation {
+  // Sin esto, Zod responde "formato inválido" para un arreglo o null en la
+  // raíz, que se confunde con el campo `format`.
+  if (input === null || typeof input !== "object" || Array.isArray(input)) {
+    return {
+      success: false,
+      issues: [
+        {
+          field: "(raíz)",
+          message: `se esperaba un objeto JSON ({ ... }) con los campos de la actividad; se recibió ${describeType(input)}`,
+        },
+      ],
+    };
+  }
+
   const result = activitySchema.safeParse(input, { error: spanishErrors });
   if (result.success) {
     return { success: true, data: result.data };
@@ -145,6 +159,23 @@ function describe(issue: z.core.$ZodIssue, input: unknown): ActivityIssue[] {
       message: missing ? "falta el campo obligatorio" : issue.message,
     },
   ];
+}
+
+const TYPE_NAMES: Record<string, string> = {
+  string: "un texto",
+  number: "un número",
+  boolean: "un booleano",
+  undefined: "nada",
+};
+
+function describeType(input: unknown): string {
+  if (input === null) {
+    return "null";
+  }
+  if (Array.isArray(input)) {
+    return "un arreglo";
+  }
+  return TYPE_NAMES[typeof input] ?? typeof input;
 }
 
 function valueAt(input: unknown, path: readonly PropertyKey[]): unknown {

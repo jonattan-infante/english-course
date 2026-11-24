@@ -165,8 +165,23 @@ describe("validateActivity: campos obligatorios (Caso 2)", () => {
     });
   });
 
-  it("rechaza algo que no es un objeto", () => {
-    expect(issuesOf([])[0]?.field).toBe("(raíz)");
+  it("H6: si la raíz no es un objeto, lo dice sin mencionar el formato", () => {
+    const cases: [unknown, string][] = [
+      [[{}], "un arreglo"],
+      [null, "null"],
+      ["texto", "un texto"],
+      [42, "un número"],
+    ];
+    for (const [input, received] of cases) {
+      const issues = issuesOf(input);
+      expect(issues).toEqual([
+        {
+          field: "(raíz)",
+          message: `se esperaba un objeto JSON ({ ... }) con los campos de la actividad; se recibió ${received}`,
+        },
+      ]);
+      expect(issues[0]?.message).not.toContain("formato");
+    }
   });
 });
 
