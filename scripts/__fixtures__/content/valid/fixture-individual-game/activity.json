@@ -1,0 +1,11 @@
+{
+  "title": "Fixture: juego individual válido",
+  "instructions": "Datos sintéticos de prueba. Elige la respuesta correcta.",
+  "level": "A2",
+  "objectives": ["Fixture objective"],
+  "audience": "Adultos hispanohablantes",
+  "format": "individual-game",
+  "items": [
+    { "id": "item-1", "prompt": "Fixture prompt 1", "answerKey": ["fixture answer"] }
+  ]
+}

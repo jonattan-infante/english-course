@@ -4,8 +4,9 @@ Principios, límites y direcciones de dependencia. Router, no enciclopedia. Si u
 regla de aquí se viola con frecuencia, la corrección es un guardrail mecánico
 (validación de esquema, test, hook), no más prosa.
 
-> Estado al 2026-11-20: **no existe código todavía**. El stack de abajo es la
-> propuesta que se confirma en FEAT-001 (`02-design.md` → ADR si se acepta).
+> Estado al 2026-11-24: esqueleto de la app y gate mecánico implementados en
+> FEAT-001. El stack de abajo queda confirmado por esa implementación y se propone
+> como ADR-0002 (estado: Propuesto, pendiente de Jonattan).
 
 ## Flujo de punta a punta
 
@@ -22,16 +23,20 @@ regla de aquí se viola con frecuencia, la corrección es un guardrail mecánico
                                                                └─────────────────────┘
 ```
 
-## Stack propuesto (a confirmar en FEAT-001)
+## Stack (confirmado en FEAT-001; ADR-0002 propuesto)
 
-| Pieza | Propuesta | Por qué |
+| Pieza | Elección | Por qué |
 |---|---|---|
-| Framework | Next.js (App Router) + TypeScript | Despliegue nativo en Vercel; páginas estáticas para contenido pregenerado |
-| Contenido | Archivos JSON en `content/` validados con esquema (Zod) | El esquema es el juez mecánico de que cada actividad tiene nivel, objetivo, clave de respuestas |
-| Tests | Vitest (lógica de juegos y esquemas) + Playwright (flujo en móvil) | Cubren los casos de los specs |
-| Hosting | Vercel (Hobby mientras alcance) | Pedido por Jonattan |
+| Framework | Next.js 16 (App Router) + React 19 + TypeScript 5.9 | Despliegue nativo en Vercel; páginas estáticas para contenido pregenerado |
+| Runtime | Node 26.x (`engines.node`) + npm | LTS activa y versión por defecto de Vercel; la misma en local, CI y producción |
+| Contenido | Archivos JSON en `content/` validados con Zod 4 (`src/content-schema/activity.ts`) | El esquema es el juez mecánico de que cada actividad tiene nivel, objetivo, público y clave de respuestas |
+| Lint | ESLint 9 + `eslint-config-next` | Reglas de Next, React Hooks y un subconjunto de jsx-a11y (accesibilidad) |
+| Tests | Vitest (esquema, scripts, páginas); Playwright llega con el primer motor | Cubren los casos de los specs |
+| Hosting | Vercel (Hobby mientras alcance); vinculación diferida (FEAT-001, Caso 4) | Pedido por Jonattan |
 | Auth | Pendiente (D1) | — |
 | Persistencia | Pendiente (D4) | Solo se necesita para el registro de alumnos |
+
+Versiones y justificación de cada dependencia: `docs/features/FEAT-001-esqueleto-y-gate/02-design.md`.
 
 ## Dominios
 
@@ -41,6 +46,7 @@ src/
   engines/          Motores de juego reutilizables (quiz, matching, fill-in, listening…)
   app/              Rutas y páginas; compone engines + content
 content/            Actividades pregeneradas (datos, no código), una carpeta por actividad
+scripts/            Herramientas del gate: validador de content/ y guardrail ADR-0001
 docs/features/      Trabajo por feature (brief → spec → diseño → QA → revisión)
 ```
 
@@ -53,6 +59,7 @@ producir solo contenido; un motor nuevo es la excepción y requiere `02-design.m
 - `app/` → puede depender de `engines/` y `content-schema/`.
 - `engines/` → puede depender de `content-schema/`. **Nunca** de `app/` ni de una actividad concreta.
 - `content/` → solo datos; se valida contra `content-schema/`. Nunca contiene lógica.
+- `scripts/` → puede depender de `content-schema/`. Nunca de `app/` ni de `engines/`; nada en `src/` depende de `scripts/`.
 - Ningún módulo llama a la API de Anthropic en tiempo de ejecución (ADR-0001).
 
 ## Límites duros
@@ -69,15 +76,33 @@ producir solo contenido; un motor nuevo es la excepción y requiere `02-design.m
 |---|---|---|
 | Calidad lingüística y pedagógica | `language-auditor` | `docs/standards/calidad-contenido.md` |
 | Calidad funcional y accesibilidad | `qa-engineer` | `docs/features/TEMPLATE/05-qa-report.md` |
-| Forma del contenido | `src/content-schema/` (FEAT-001) | Esquema Zod |
+| Forma del contenido | `src/content-schema/activity.ts` | Esquema Zod; lo aplica `scripts/validate-content.ts` |
+| Sin API de Anthropic en producción | `scripts/check-no-anthropic.ts` | Guardrail de ADR-0001 sobre `package.json` y `src/` |
 | Control de acceso | Pendiente (D1) | `EXECUTION-PLAN.md` → decisiones abiertas |
 | Secretos | Variables de entorno de Vercel | Nunca en git |
 
 ## Verificación (el juez mecánico)
 
-Pendiente de FEAT-001. Gate objetivo: `lint` + `typecheck` + validación de
-esquema de todo `content/` + tests unitarios + build. El mismo gate corre en CI
-(GitHub Actions) y en local.
+Un solo comando, igual en local y en CI (`.github/workflows/gate.yml`, en cada PR
+y en cada push a `main`, tras `npm ci`):
+
+```bash
+npm run gate
+```
+
+Encadena estos pasos con `&&`; el primero que falla corta con código distinto de 0:
+
+| Paso | Comando | Qué verifica |
+|---|---|---|
+| Guardrail ADR-0001 | `npm run check:anthropic` | `package.json` no declara `@anthropic-ai/*`; `src/` no menciona `@anthropic-ai/`, `ANTHROPIC_API_KEY` ni `api.anthropic.com` |
+| Contenido | `npm run validate:content` | Cada `.json` de `content/` cumple el esquema; reporta archivo y campo. `content/` vacío o inexistente pasa |
+| Lint | `npm run lint` | ESLint sin errores ni advertencias (`--max-warnings=0`) |
+| Typecheck | `npm run typecheck` | `next typegen && tsc --noEmit` sobre todo el proyecto |
+| Tests | `npm run test` | Vitest (`vitest run`) |
+| Build | `npm run build` | `next build` |
+
+Los scripts del gate son TypeScript que Node 26 ejecuta sin compilar: los módulos
+que importan usan importaciones relativas con extensión `.ts` y sin el alias `@/`.
 
 ## Decisiones registradas
 

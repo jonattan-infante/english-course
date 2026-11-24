@@ -1,0 +1,12 @@
+{
+  "title": "Fixture: audio válido",
+  "instructions": "Datos sintéticos de prueba. Escucha y responde.",
+  "level": "B1",
+  "objectives": ["Fixture objective"],
+  "audience": "Adultos hispanohablantes",
+  "format": "audio",
+  "transcript": "Fixture transcript.",
+  "items": [
+    { "id": "item-1", "prompt": "Fixture prompt 1", "answerKey": ["fixture answer"] }
+  ]
+}

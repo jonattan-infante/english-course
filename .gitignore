@@ -6,6 +6,10 @@ coverage/
 playwright-report/
 test-results/
 
+# TypeScript y Next.js (archivos generados)
+*.tsbuildinfo
+next-env.d.ts
+
 # Vercel y entorno (secretos nunca en git: repo público)
 .vercel/
 .env
