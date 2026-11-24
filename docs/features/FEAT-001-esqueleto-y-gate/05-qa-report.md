@@ -129,3 +129,90 @@ esquema (tabla de arriba).
   (`lang`, `main`, un `h1`) se verificó sobre el HTML servido.
 - **Build con la configuración de Vercel:** el build se verificó en local con
   `next build`; no hay build de Vercel por el Caso 4.
+
+---
+
+## Ronda 2
+
+- HEAD verificado: `99776d5642c7561392be0f6791027272ae8b0427` · Fecha: 2026-11-24
+- Cambios revisados: `git diff d6f5dfc..99776d5` (14 archivos). La ronda 1 de arriba
+  se conserva tal cual y corresponde a `05fd550`.
+- Método: igual que en la ronda 1. Copia limpia de `99776d5` (55 archivos, igual a
+  los 55 de `git ls-files`) con `npm ci`. Reproduje con los mismos scripts de QA de la
+  ronda 1 (`guardrail-src.sh`, `guardrail-pkg.mjs`, `make-cases.mjs`), y usé copias
+  desechables para instalar paquetes reales. El repo no se tocó salvo por este reporte.
+
+**Veredicto de la ronda 2: con hallazgos.** H1 a H7 quedan cerrados con evidencia.
+Los Casos 1, 2, 5 (estático) y 6 y la página de inicio no tienen regresión.
+Hallazgos nuevos: H8 (Media, sujeto a una pregunta sobre el alcance de ADR-0001),
+H9 y H10 (Baja), H11 y H12 (Informativa). Ninguno es de severidad Alta.
+
+### Estado de los hallazgos de la ronda 1
+
+| Hallazgo | Estado | Evidencia (ronda 2) |
+|---|---|---|
+| H1. Clientes que no son `@anthropic-ai/*` | Cerrado | `guardrail-pkg.mjs`: los 10 casos de `package.json` bloquean, incluidos `@ai-sdk/anthropic`, `@langchain/anthropic` y `github:anthropics/anthropic-sdk-typescript`, que antes pasaban. `guardrail-src.sh`: `from "@ai-sdk/anthropic"` y `from "@langchain/anthropic"` bloquean con `importa un módulo cuyo nombre contiene "anthropic"`. Con el proveedor real instalado (`ai` 7.0.181 y `@ai-sdk/anthropic` 4.0.108) y usado en `src/app/api/ask/route.ts`: `check:anthropic` da exit 1 (por `package.json` y por la línea 1 de la ruta). Tras `npm run build`, `check:anthropic:build` da exit 1: `.next/server/chunks/[root-of-the-server]__0z9r03jexfx67._.js:82 -> referencia la variable ANTHROPIC_API_KEY` y `-> llama a la API de Anthropic por HTTP (api.anthropic.com)`. Prueba de la red 2 sola: el mismo proveedor envuelto en un paquete local `llm-helper`, instalado desde un tarball fuera del repo (`"llm-helper": "file:../qa-outside-llm/llm-helper-1.0.0.tgz"`), de modo que `@ai-sdk/anthropic` solo figura en `package-lock.json`. `npm run gate` pasa la red 1 y termina en 1 en `check:anthropic:build` con las mismas violaciones |
+| H2. Código fuera de `src/` | Cerrado | `lib/ai.ts` en la raíz, importado desde `src/app/api/ask/route.ts`: `npm run gate` da exit 1 en el primer paso (`lib/ai.ts:2 -> ... api.anthropic.com`, `lib/ai.ts:4 -> ... ANTHROPIC_API_KEY`). `app/page.tsx` en la raíz con `fetch("https://api.anthropic.com/v1/models")`: `check:anthropic` da exit 1 (`app/page.tsx:1`) |
+| H3. Symlinks en `src/` | Cerrado | Enlace en `src/lib/ai.ts` a un archivo fuera del repo: exit 1 (`src/lib/ai.ts:1`). Enlace a archivo en la raíz (`lib-ai.ts`): exit 1. Enlace a directorio (`src/lib/vendor`): exit 1 (`enlace simbólico a un directorio...`). Enlace roto: exit 0; se ignora, como dice el diseño |
+| H4. 404 en inglés | Cerrado | En la copia: `npm run build` y `next start -p 3917`. `/no-existe` y `/a/b/c` responden HTTP 404 con `<html lang="es">`, un solo `<title>Página no encontrada</title>`, un `<h1>Página no encontrada</h1>` y el enlace `<a href="/">Volver al inicio</a>`; no aparece "could not be found". `/` no cambia (200, el mismo `<h1>` y título, sin enlaces). Capturas con Firefox headless a 360x800 de las dos páginas: legibles y sin desbordamiento. El enlace usa el color por defecto `#0000ee` sobre blanco: 9.40:1 (visitado `#551a8b`: 11.01:1), con subrayado |
+| H5. `content` como archivo | Cerrado | `echo x > content && node scripts/validate-content.ts` da exit 1 con `content -> (archivo): se esperaba un directorio con una carpeta por actividad, no un archivo`, sin stack trace |
+| H6. Mensaje cuando la raíz no es un objeto | Cerrado | `i-root-array`: `(raíz): se esperaba un objeto JSON ({ ... }) con los campos de la actividad; se recibió un arreglo`. `i-root-null`: `... se recibió null` |
+| H7. Concurrencia en `main` | Cerrado (estático, sin corrida real) | `gate.yml` usa `group: ${{ github.workflow }}-${{ github.head_ref \|\| github.run_id }}` con `cancel-in-progress: true`. La documentación de GitHub Actions ("Control the concurrency of workflows and jobs", consultada 2026-11-24) dice: "github.head_ref is only defined on pull_request events ... if github.head_ref is undefined, the concurrency group will fallback to the run ID, which is guaranteed to be both unique and defined for the run". Según la referencia de contextos, `github.head_ref` "is only available when the event that triggers a workflow run is either pull_request or pull_request_target". Por lo tanto, un push a `main` tiene un grupo único: ni cancela ni lo cancelan. En un PR, el grupo es la rama de origen y un push nuevo cancela la corrida anterior. La documentación también respalda el motivo del diseño para no limitar `cancel-in-progress` a los PR: "By default, any existing pending job or workflow in the same concurrency group will be canceled". `scripts/gate-workflow.test.ts` (5 tests, pasan) fija el texto del grupo con una regex: verifica la configuración, no el comportamiento. Ver H12 |
+
+### Regresión
+
+| Verificación | Comando o método | Resultado |
+|---|---|---|
+| Caso 1. Gate en un clon limpio | Copia limpia de `99776d5`, `npm ci` (exit 0, 0 vulnerabilidades) y `npm run gate` | PASA: exit 0. Los siete pasos corren en orden: `Test Files 6 passed`, `Tests 60 passed (60)`, build con `/` y `/_not-found` estáticas, y `Guardrail ADR-0001 (build): sin referencias...` |
+| Caso 2. Esquema | Los mismos 36 casos de `make-cases.mjs`, uno por uno, y luego todos juntos con `npm run gate` | PASA: 3/3 válidos con exit 0 y 33/33 inválidos con exit 1, archivo y campo. Con todos juntos, el gate da exit 1 en `validate:content` (`36 problema(s) en 33 archivo(s)`). `content/` ausente o vacío: exit 0. Symlinks en `content/`: un enlace a un `.json` inválido se valida y falla; un enlace a directorio falla con mensaje |
+| Caso 3 | Ver H1, H2, H3 y "Exclusiones y riesgos residuales" | PASA para los casos del spec y los de la ronda 1. Quedan abiertos H8 y H9 |
+| Caso 5. CI | Inspección de `gate.yml` y `git diff d6f5dfc..99776d5 -- .github` | PASA (estático): solo cambian el bloque `concurrency` y sus comentarios. Disparadores, Node desde `engines.node`, `npm ci` y `npm run gate` siguen igual. Sin corrida real |
+| Caso 6. Harness | `git diff --quiet 1c02f55 99776d5 -- .claude AGENTS.md PRODUCT.md README.md docs/standards docs/features/TEMPLATE docs/adr/0001-contenido-pregenerado.md`; `wc -l CLAUDE.md`; cruce de los `npm run X` documentados | PASA: diff vacío en el harness. Fuera del código y de los documentos de la feature solo cambian `gate.yml`, `ARCHITECTURE.md` (filas del guardrail), `CLAUDE.md` (una fila) y `package.json` (scripts). `CLAUDE.md` tiene 74 líneas. Todos los comandos documentados existen, incluido `check:anthropic:build`. ADR-0002 sigue "Propuesto" |
+| Página de inicio y 404 | Ver H4 | PASA |
+
+### Exclusiones y riesgos residuales
+
+Ataques a las exclusiones nuevas de la red 1 (el guardrail y su test, `package-lock.json`, los `.md` y los directorios excluidos por nombre):
+
+| Intento | Red 1 (fuente) | Red 2 (build) y gate |
+|---|---|---|
+| Función con `fetch("https://api.anthropic.com/...")` agregada al guardrail, que está excluido, e importada desde una ruta con `from "../../../../scripts/check-no-anthropic.ts"` | Bloquea, pero por casualidad: la ruta del import contiene "anthropic" | — |
+| Lo mismo, importado con un alias de `tsconfig.json` (`"@guard": ["./scripts/check-no-anthropic.ts"]`) | Pasa (exit 0) | Gate exit 1 en `check:anthropic:build` (`.next/server/chunks/...js:3`) |
+| Proveedor que solo figura en `package-lock.json` (el paquete local `llm-helper` de H1) | Pasa | Gate exit 1 en `check:anthropic:build` |
+| `.md` con la URL y la variable, importado desde una ruta | Pasa (no revisa `.md`) | `next build` falla con "Unknown module type": un `.md` no llega al bundle sin un loader configurado |
+| URL literal en `src/lib/build/ai.ts`, `src/lib/out/a.ts` y `src/lib/coverage/b.ts` | Pasa: esos nombres se omiten a cualquier profundidad (H11) | Gate exit 1 en `check:anthropic:build` (probado con `build/`) |
+| `public/demo.html` con un `<script>` que llama a `api.anthropic.com` | Pasa (no revisa `.html`) | **Pasa: gate exit 0**, y `next start` lo sirve con HTTP 200 (H9) |
+| `generateText({ model: "anthropic/claude-sonnet-4.5" })` con solo `ai` instalado | Pasa | **Pasa: gate exit 0** (H8) |
+
+Riesgos residuales declarados en `02-design.md` → "Riesgos". Los confirmo y no los escalo:
+
+| Riesgo declarado | Prueba | Resultado |
+|---|---|---|
+| Nombres armados por partes o con escapes Unicode | En una ruta, `fetch("https://api." + host + ".com/...")` y `process.env["ANTHROPIC_" + "API_KEY"]`; aparte, el especificador `"@ai-sdk/anthropic"` guardado en una variable | Confirmado tal como se declara. Con `+`, la red 1 pasa, pero el bundler pliega las cadenas y la red 2 lo atrapa (gate exit 1, `.js:3`). Con `parts.join(".")` en tiempo de ejecución, el gate da 0. El escape Unicode en una variable pasa la red 1 |
+| URL y clave en variables de entorno con otro nombre | `fetch(process.env.LLM_URL ?? ...)` con `x-api-key: process.env.LLM_KEY` | Confirmado: gate exit 0 |
+| Paquetes externos que Next no empaqueta | Lista por defecto de Next 16.4.6 (`server-external-packages.jsonc`, 79 entradas): ningún SDK de IA. Luego `serverExternalPackages: ["llm-helper"]` en `next.config.ts` con el paquete local de H1 | Confirmado: gate exit 0. El proveedor solo aparece en `.next/server/app/api/ask/route.js.nft.json` (`node_modules/@ai-sdk/anthropic/dist/index.js`). La mitigación que describe el diseño no se sostiene (H11) |
+| Despliegues que no pasan por `.next/` (`output: "export"`) | `output: "export"`, `next build` y `check:anthropic:build` | El riesgo existe, pero la descripción es inexacta: `.next/server` sí existe y el chequeo da exit 0 en lugar de fallar cerrado (H11). En la práctica revisa los mismos chunks que se copian a `out/` |
+| Un `app/` o `pages/` en la raíz reemplaza a `src/app` | Ver H2 | La red 1 ya lo revisa (exit 1). El chequeo de estructura recomendado queda para una feature futura, como dice el diseño |
+
+### Hallazgos nuevos (ronda 2)
+
+| Severidad | Hallazgo | Pasos para reproducir |
+|---|---|---|
+| Media (sujeta a una decisión de alcance) | **H8. Un modelo de Claude por Vercel AI Gateway pasa el gate completo.** En el AI SDK, un id de modelo en texto se resuelve con el proveedor por defecto. En `ai` 7.0.181, `dist/default-stop-condition-D8PwkeWe.js:735` (`resolveLanguageModel`) dice: `if (typeof model === "string") return asLanguageModelV4((globalThis.AI_SDK_DEFAULT_PROVIDER ?? gateway).languageModel(model), ...)`. A su vez, `@ai-sdk/gateway` 4.0.154 llama a `https://ai-gateway.vercel.sh/v4/ai` con `AI_GATEWAY_API_KEY`. Ningún especificador contiene "anthropic", ni aparecen la URL ni la variable de Anthropic. El id `anthropic/claude-sonnet-4.5` sí queda en el chunk de servidor, pero ninguna regla lo revisa. Basta con instalar `ai`, sin configuración adicional. No figura entre los riesgos residuales. **Pregunta abierta para Jonattan:** ADR-0001 dice "la app en Vercel lo sirve sin llamar a la API de Anthropic" y, en Consecuencias, "Funcionalidades que requieren IA en vivo ... quedan fuera hasta un ADR que reemplace a este". ¿La prohibición cubre los modelos de Anthropic usados a través de intermediarios (AI Gateway y, por extensión, Bedrock o Vertex, que no probé)? Si los cubre, es un hueco Media del guardrail; si no, queda N/A | 1. `npm install ai@7.0.181`. 2. Crear `src/app/api/ask/route.ts` con `import { generateText } from "ai"; export async function POST(request: Request): Promise<Response> { const { prompt } = (await request.json()) as { prompt: string }; const { text } = await generateText({ model: "anthropic/claude-sonnet-4.5", prompt }); return Response.json({ text }); }`. 3. `npm run gate` da exit 0, con `ƒ /api/ask` y "Guardrail ADR-0001 (build): sin referencias...". 4. `grep -rl "anthropic/claude-sonnet-4.5" .next/server` encuentra el chunk |
+| Baja | **H9. `public/` se publica sin pasar por ninguna de las dos redes.** La red 1 no revisa `.html`, y la red 2 solo mira `.next/server` y `.next/static`. `next build` no copia `public/` a `.next/`, pero `next start` y Vercel lo sirven tal cual. Un `.html` con un script inline que llama a `api.anthropic.com` (por ejemplo, con la clave del usuario en `localStorage` y el encabezado `anthropic-dangerous-direct-browser-access`) llega a producción con el gate en 0. `ARCHITECTURE.md` describe la red 2 como "Lo que se publica (`.next/server`, `.next/static`)". Los `.js` y `.mjs` de `public/` sí los revisa la red 1 | 1. Crear `public/demo.html` con `<script>fetch("https://api.anthropic.com/v1/messages", { method: "POST", headers: { "x-api-key": localStorage.getItem("key"), "anthropic-dangerous-direct-browser-access": "true" } })</script>`. 2. `npm run gate` da exit 0. 3. `npx next start -p <puerto>` y `curl -s http://127.0.0.1:<puerto>/demo.html \| grep api.anthropic.com`: HTTP 200, con la llamada |
+| Baja | **H10. Falso positivo en contenido: el nombre de la empresa entre comillas después de "from" bloquea una actividad válida.** La regla del especificador se aplica a todos los `.json` del repo, incluido `content/`, es decir, a texto libre en inglés. Además, el mensaje ("importa un módulo cuyo nombre contiene anthropic") confunde a quien escribe contenido. El diseño contempló este falso positivo para la red 2 ("una lectura en inglés podría nombrar a la empresa"), pero no para la red 1 sobre `content/`. Falla cerrado | 1. Crear un `content/reading/activity.json` válido con `"prompt": "Maria got an email from 'Anthropic Support' about her order. Who sent it?"`. 2. `node scripts/validate-content.ts` da exit 0 (la actividad es válida). 3. `node scripts/check-no-anthropic.ts` da exit 1: `content/reading/activity.json:13 -> importa un módulo cuyo nombre contiene "anthropic"` |
+| Informativa | **H11. Tres afirmaciones de `02-design.md` no coinciden con lo observado.** (a) En el riesgo de paquetes externos dice que "externalizar uno exige declararlo en `package.json` o en `next.config.ts`, que la red 1 revisa". La red 1 revisa esos archivos, pero no detecta `serverExternalPackages: ["llm-helper"]` ni `"llm-helper": "file:...tgz"`, y el gate da 0. (b) Sobre `output: "export"` dice que "la red 2 falla cerrado (no hay `.next/server`)". En realidad `.next/server` existe y el chequeo da exit 0. (c) "No se revisan: ... `out/`, `build/`, `coverage/`" se lee como directorios de la raíz, pero el código (`SKIPPED_DIRS`, que compara `entry.name`) los omite a cualquier profundidad, por ejemplo `src/lib/build/`. La red 2 cubre (c) cuando la URL queda literal | (a) Ver la tabla de riesgos residuales. (b) Poner `output: "export"` en `next.config.ts`, correr `npx next build` y `ls -d .next/server out` (existen los dos), y luego `npm run check:anthropic:build` (exit 0). (c) `mkdir -p src/lib/build && echo 'export const u = "https://api.anthropic.com/v1/x";' > src/lib/build/a.ts && node scripts/check-no-anthropic.ts` (exit 0) |
+| Informativa | **H12. El grupo de concurrencia usa solo el nombre de la rama de origen.** `github.head_ref` es el nombre de la rama, sin el dueño del fork. Dos PR de forks distintos con la misma rama (por ejemplo `main` o `patch-1`), o una misma rama abierta como PR contra dos bases, comparten grupo y se cancelan entre sí. Lo deduzco de la documentación, sin corrida real. El impacto es bajo en un repo con un solo mantenedor | Inspección de `gate.yml` y de la referencia de contextos de GitHub (`github.head_ref`: "The head_ref or source branch of the pull request") |
+
+### No verificado (ronda 2)
+
+- **Corrida real de GitHub Actions (H7, Caso 5):** sigue sin haber PR ni push a
+  `main` con este workflow. El comportamiento de la concurrencia lo verifiqué contra
+  la documentación, no observándolo.
+- **Bedrock y Vertex como intermediarios (H8):** no los instalé; solo probé Vercel
+  AI Gateway.
+- **Foco visible observado:** la 404 ya tiene un enlace, pero Firefox headless en
+  modo captura no permite pulsar Tab. Verifiqué que la regla `:focus-visible` está en
+  el CSS servido y que el enlace es un `<a href>` nativo, operable con teclado por
+  defecto.
+- **Caso 4:** sigue diferido.
