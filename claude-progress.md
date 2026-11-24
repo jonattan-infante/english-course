@@ -5,19 +5,36 @@ La sesión nueva confía en lo escrito solo si dice cómo se verificó.
 
 ## Estado verificado actual
 
-- Rama base: `main`, sin commits (repo inicializado el 2026-11-20, sin remoto).
+- Rama base: `main` @ `1c02f55` en https://github.com/jonattan-infante/english-course
+  (público), verificado con `git ls-remote origin main` el 2026-11-24.
+- Rama en curso: `feat/FEAT-001-esqueleto-y-gate`.
 - Build/gate: no existe todavía (llega con FEAT-001).
-- Baseline: harness fundacional escrito, pendiente de revisión de Jonattan.
+- Baseline: harness fundacional aprobado por Jonattan (2026-11-20).
 - Decisiones abiertas: D1–D6 en `EXECUTION-PLAN.md`.
 
 ## Próximo paso
 
-Jonattan revisa el harness. Con su aprobación: primer commit, crear el repo
-público en GitHub y arrancar FEAT-001 (esqueleto Next.js + gate).
+FEAT-001: `software-engineer` implementa esqueleto + gate según
+`docs/features/FEAT-001-esqueleto-y-gate/01-spec.md`; luego `qa-engineer` escribe
+`05-qa-report.md`. El Caso 4 (deploy) requiere que Jonattan autorice el repo en
+la app de Vercel en GitHub.
 
 ---
 
 ## Historial (más reciente primero)
+
+### 2026-11-24 — Publicación del harness y arranque de FEAT-001
+
+- Commit firmado `1c02f55` (harness, 23 archivos) y push a `main` del repo
+  público `jonattan-infante/english-course` (`gh repo view`: `visibility: PUBLIC`).
+- Bloqueos resueltos: token de `gh` inválido (Jonattan reautenticó) y clave SSH
+  con passphrase fuera del agente (Jonattan corrió `ssh-add`).
+- Corrección: la hipótesis de que Vercel estaba enlazado a otra cuenta de GitHub
+  era falsa; el ID `8558872` es la instalación en `jonattan-infante`, con acceso
+  restringido a repos elegidos.
+- Hallazgo del harness: el hook mostró "sin commits" porque no se actualizó este
+  archivo tras el commit. Regla: actualizar la bitácora en el mismo commit que
+  cambia el estado.
 
 ### 2026-11-20 — Harness fundacional
 

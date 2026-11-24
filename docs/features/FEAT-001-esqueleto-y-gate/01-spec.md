@@ -45,7 +45,7 @@ Caso 6. Regresión cero del harness
 
 ## Aprobación de Jonattan
 
-- Fecha: <pendiente> · Cambios pedidos: <pendiente>
+- Fecha: 2026-11-20 · Cambios pedidos: ninguno ("Ok con todo").
 
 ## Definición de terminado
 
