@@ -58,13 +58,15 @@ Registro de toda actividad que llegó a producción. Solo se agrega una fila con
   rúbrica de `docs/standards/calidad-contenido.md` aplicada por `language-auditor`.
 - **La app de Vercel en GitHub tiene acceso restringido a repos elegidos**
   (`git_namespaces`: `jonattan-infante`, `isAccessRestricted: true`, verificado
-  2026-11-24). Hay que autorizar `english-course` para que funcione el deploy
-  automático (FEAT-001, Caso 4).
+  2026-11-24). Cuando se decida desplegar, hay que autorizar `english-course`
+  en esa app para que funcione el deploy automático.
 - **Clave SSH con passphrase en el `ssh-agent` de systemd**: se vacía con cada
   reinicio; el push y la firma de commits fallan hasta correr `ssh-add`.
 
 ## Backlog (sin arrancar)
 
+- Despliegue en Vercel (ex Caso 4 de FEAT-001): diferido por Jonattan el
+  2026-11-24. Requiere autorizar el repo en la app de Vercel en GitHub.
 - FEAT-002 Primer motor de juego individual + primera actividad (tema a definir por Jonattan).
 - Cerrar D1–D6 con ADRs (D6 y D1 primero: desbloquean auditoría y registro).
 - `.claude/rules/` por path (`content/**`, `src/engines/**`) cuando exista código.
