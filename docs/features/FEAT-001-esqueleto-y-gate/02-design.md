@@ -360,3 +360,17 @@ Verificado contra `ARCHITECTURE.md`: `app/` no importa nada todavía;
   publique con errores de tipos.
 - Caso 4 diferido por Jonattan: no hay proyecto en Vercel; el build solo se
   verificó en local y lo verificará CI.
+
+### Riesgos aceptados por Jonattan tras la ronda 3 de QA (2026-11-28)
+
+Se agotaron las 3 rondas del flujo. Jonattan decidió abrir la PR y llevar estos
+hallazgos al backlog ("endurecer `check:deps`" en `EXECUTION-PLAN.md`) en vez de
+abrir una cuarta ronda. Detalle y pasos para reproducir en `05-qa-report.md`,
+sección "Ronda 3".
+
+| Hallazgo | Severidad | Riesgo aceptado | Mitigación hoy |
+|---|---|---|---|
+| H13 | Media (latente) | `check:deps` solo lee el `package.json` raíz: con workspaces de npm, un SDK de IA entra sin tocar la lista blanca. La consecuencia de ADR-0002 "Toda dependencia nueva es un cambio explícito en la lista aprobada" no se cumple en ese caso | Hoy no hay workspaces; crearlos deja `"workspaces"` visible en el diff del `package.json` raíz y en la PR |
+| H14 | Baja | La regla "solo versiones del registro" acepta `git@host:user/repo.git`, rutas absolutas y tarballs sin ruta (`x.tgz`); la afirmación de la sección "Lista blanca" es incompleta en esos tres casos | Requiere editar `package.json` a mano (evasión deliberada, fuera del modelo de amenaza); queda visible en el diff |
+| H15 | Informativa | En `content/` solo se validan los `.json`; un `.ts` ahí no lo valida el esquema ni lo revisa la red 1 | La red 2 lo atrapa si la URL o la variable quedan literales en el build |
+| H16 | Informativa | El formato `FEAT-\d{3}` de `approvedIn` solo lo exige un test, no `check:deps` | El gate igual falla, en el paso de tests |

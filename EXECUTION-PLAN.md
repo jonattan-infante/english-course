@@ -12,7 +12,7 @@ sesión de agente **lee este archivo antes de empezar y lo actualiza antes de te
 |---|---|---|
 | Harness fundacional (docs, agentes, plantillas, hook) | `DONE` | Commit `1c02f55` en `main`; aprobado por Jonattan el 2026-11-20 ("Ok con todo") |
 | Repo en GitHub (público) | `DONE` | https://github.com/jonattan-infante/english-course — `visibility: PUBLIC`, `main` @ `1c02f55` |
-| Esqueleto + gate mecánico | `DISEÑO` (FEAT-001) | Spec aprobada el 2026-11-20 |
+| Esqueleto + gate mecánico | `REVISIÓN` (FEAT-001) | QA ronda 3 apto para PR (`05-qa-report.md`); PR en `feat/FEAT-001-esqueleto-y-gate` |
 
 ## Decisiones abiertas
 
@@ -31,7 +31,7 @@ Cada una se cierra con un ADR. Las que bloquean algo lo indican.
 
 | Feature | Estado | Rama/PR | Evidencia |
 |---|---|---|---|
-| FEAT-001 Esqueleto y gate | `DISEÑO` | `feat/FEAT-001-esqueleto-y-gate` | Spec aprobada el 2026-11-20 |
+| FEAT-001 Esqueleto y gate | `REVISIÓN` | `feat/FEAT-001-esqueleto-y-gate` | 3 rondas de QA; H1-H12 cerrados, H13-H16 aceptados por Jonattan (2026-11-28); ADR-0002 aceptado |
 
 ## Catálogo de actividades publicadas
 
@@ -65,6 +65,9 @@ Registro de toda actividad que llegó a producción. Solo se agrega una fila con
 
 ## Backlog (sin arrancar)
 
+- Endurecer `check:deps` (H13-H16 de FEAT-001, aceptados por Jonattan el
+  2026-11-28): prohibir o recorrer workspaces, aceptar solo rangos semver del
+  registro, validar `approvedIn` en el propio chequeo, solo `.json` en `content/`.
 - Despliegue en Vercel (ex Caso 4 de FEAT-001): diferido por Jonattan el
   2026-11-24. Requiere autorizar el repo en la app de Vercel en GitHub.
 - FEAT-002 Primer motor de juego individual + primera actividad (tema a definir por Jonattan).

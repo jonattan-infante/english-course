@@ -1,6 +1,6 @@
 # ADR-0002 — Stack de la plataforma: Next.js + TypeScript, contenido JSON validado con Zod, gate único
 
-- Estado: **Propuesto**
+- Estado: **Aceptado** (por Jonattan el 2026-11-28, sin cambios)
 - Fecha: 2026-11-24
 - Propone: `software-engineer` (FEAT-001) · Decide: Jonattan
 
