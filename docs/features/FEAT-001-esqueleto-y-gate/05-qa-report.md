@@ -216,3 +216,100 @@ Riesgos residuales declarados en `02-design.md` → "Riesgos". Los confirmo y no
   el CSS servido y que el enlace es un `<a href>` nativo, operable con teclado por
   defecto.
 - **Caso 4:** sigue diferido.
+
+---
+
+## Ronda 3
+
+- HEAD verificado: `6dde289a9f0dcee34b83e26b0ee0685ea6274c8d` · Fecha: 2026-11-28
+- Cambios revisados: `git diff e5ca88b..6dde289` (12 archivos; `src/` sin cambios).
+  Las rondas 1 y 2 de arriba se conservan tal cual.
+- Marco de evaluación: el alcance de ADR-0001 según su línea 36 ("Funcionalidades
+  que requieren IA en vivo [...] quedan fuera"), es decir, cualquier IA en tiempo de
+  ejecución, y el modelo de amenaza de `02-design.md`: el gate previene errores
+  honestos, no la evasión deliberada. Las evasiones deliberadas que el diseño ya
+  declara con exactitud no se escalan; una afirmación falsa de la documentación sí
+  es hallazgo.
+- Método: copia limpia de `6dde289` (58 archivos, igual a los 58 de `git ls-files`)
+  con `npm ci`. Uso los mismos scripts de QA de las rondas anteriores, un script
+  nuevo (`spec-matrix.mjs`, que clasifica especificaciones con `npm-package-arg`
+  13.0.2, el parser de npm) y copias desechables para instalar paquetes reales.
+
+**Veredicto de la ronda 3: con hallazgos, ninguno de severidad Alta.** H8 a H12
+quedan cerrados con evidencia, y H1 a H7 siguen cerrados. Los Casos 1, 2, 5 y 6,
+la página de inicio y la 404 no tienen regresión. Hallazgos nuevos: H13 (Media,
+latente: solo aplica si se introducen workspaces de npm, que hoy no existen), H14
+(Baja), H15 y H16 (Informativa). Bajo el modelo de amenaza declarado, solo H13
+necesita una decisión explícita antes del PR: cerrarlo o declararlo como riesgo
+aceptado. Los demás no bloquean.
+
+### Estado de los hallazgos de la ronda 2
+
+| Hallazgo | Estado | Evidencia (ronda 3) |
+|---|---|---|
+| H8. IA por intermediarios | Cerrado (para dependencias del `package.json` raíz; ver H13) | Instalación real en una copia: `ai@7.0.181` en `dependencies`, `openai` 7.65.0 en `devDependencies` (`-D`), `@ai-sdk/gateway` 4.0.157 en `optionalDependencies` (`-O`) y `@ai-sdk/openai` 4.0.125 en `peerDependencies` (`--save-peer`), más una ruta con `generateText({ model: "anthropic/claude-sonnet-4.5" })`. `npm run gate` da exit 1 en el primer paso, con `Dependencias: 4 problema(s)` y una línea por paquete y sección: `package.json -> dependencies["ai"]: paquete no aprobado. Si hace falta, agrégalo a scripts/approved-dependencies.json con "reason" y "approvedIn" en el mismo PR. Ningún SDK de IA se aprueba sin un ADR que reemplace a ADR-0001`. El mensaje dice dónde y cómo aprobar. **Vía legítima:** con `ai` aprobado en `scripts/approved-dependencies.json` (`approvedIn: "FEAT-002"`), el gate da 0 (`ƒ /api/ask`) y el diff muestra la aprobación: 4 líneas en la lista y 1 en `package.json` |
+| H9. `public/` sin revisar | Cerrado | `public/demo.html` con `fetch("https://api.anthropic.com/...")`: la red 1 da exit 1 (`public/demo.html:1`) y `check:anthropic:build` también da exit 1 (`public/demo.html:1`). También detecta `public/logo.svg` con un `<script>`; `public/nota.txt` sin la URL no se marca |
+| H10. Falso positivo en contenido | Cerrado | `content/reading/activity.json` con `"prompt": "Maria got an email from 'Anthropic Support' ..."`: `validate:content` da exit 0 y `check:anthropic` da exit 0. La regla sin espacios sigue marcando `from 'anthropic'` (una sola palabra) en un `.json` de `src/`, algo aceptable fuera de `content/` |
+| H11. Afirmaciones del diseño | Cerrado | (a) `"llm-helper": "file:../qa-outside-llm/llm-helper-1.0.0.tgz"`: `check:deps` da exit 1 por paquete no aprobado y por especificación `file:`, como dice ahora el diseño. (b) `output: "export"` + `next build`: existen `.next/server` y `out/`. El chequeo limpio da 0; con `var u="https://api.anthropic.com/v1/x";` agregado a `out/_next/static/chunks/0cz1d0mv5g_q7.js`, da exit 1. (c) URL literal en `src/lib/build/a.ts`, `src/lib/out/a.ts` y `src/lib/coverage/a.ts`: la red 1 da exit 1 en los tres |
+| H12. Concurrencia por nombre de rama | Cerrado (estático, sin corrida real) | `gate.yml` usa `group: ${{ github.workflow }}-${{ github.event.pull_request.number \|\| github.run_id }}`, y `scripts/gate-workflow.test.ts` exige ese texto y que no aparezca `github.head_ref`. Documentación de GitHub (consultada 2026-11-28): la referencia de contextos dice "If you attempt to dereference a nonexistent property, it will evaluate to an empty string". Por lo tanto, en un push a `main` la expresión cae en `run_id`, que es único (patrón "fallback value" ya citado en la ronda 2). El payload de `pull_request` documenta `number` ("The pull request number"), único por repo, así que dos PR con el mismo nombre de rama ya no comparten grupo. No localicé en el HTML descargado la ficha del campo anidado `pull_request.number`, porque las propiedades del objeto se muestran de forma dinámica |
+
+### Ataques a la lista blanca
+
+| Intento | Resultado |
+|---|---|
+| Alias: `"zod": "npm:ai@7.0.181"`, `"NPM:ai@7"` y `" npm:ai@7.0.181"` (con espacio inicial) | Rechaza: `especificación "npm:ai@7.0.181" no permitida...` |
+| Nombre aprobado apuntando a otra fuente: `file:`, `./`, `../`, `~/`, `github:`, `user/repo`, `git+https:`, `git:`, `ssh://`, URL de tarball | Rechaza los diez |
+| Nombre aprobado apuntando a otra fuente: `git@github.com:vercel/ai.git` (npm: git), `/ruta/absoluta/ai-7.0.181.tgz` (npm: file) y `ai-7.0.181.tgz` (npm: file) | **Acepta (H14).** `npm ci` con `"@types/react-dom": "<ruta absoluta>/ai-7.0.181.tgz"` instala `ai` 7.0.181 en `node_modules/@types/react-dom`; con `"ai-7.0.181.tgz"` y el tarball en la raíz, `npm install` hace lo mismo. En ambos casos `check:deps` da 0. Con `npm install <nombre>@<ruta>`, npm guarda `file:...` y la lista lo rechaza: solo pasa si se edita `package.json` a mano |
+| `overrides`: `{"picocolors": "npm:ai@7.0.181"}` | `check:deps` da 0 y npm instala `ai` 7.0.181 en las cuatro rutas `node_modules/*/node_modules/picocolors`. **Es un riesgo declarado con exactitud** en `02-design.md` ("`overrides` en `package.json` puede reemplazar un paquete por otro sin tocar la lista"); no lo escalo |
+| `resolutions` (campo de yarn) con el mismo reemplazo | `check:deps` da 0, pero npm lo ignora: `picocolors` sigue en 1.1.1 y el lockfile no cambia. No es una vía con npm |
+| Workspaces: `npm init -y -w packages/helpers` y luego `npm install ai@7.0.181 -w packages/helpers`, más una ruta con `generateText({ model: "anthropic/claude-sonnet-4.5" })` | **Gate exit 0 (H13).** El `package.json` raíz solo gana `"workspaces": ["packages/helpers"]`; `ai` queda declarado en `packages/helpers/package.json` y npm lo eleva a `node_modules/ai` |
+| Mayúsculas: `"AI"` declarado; `"Zod"` declarado con `zod` aprobado; `"AI"` aprobado con `ai` declarado | Rechaza los tres (la comparación distingue mayúsculas y además marca la aprobación sin uso). npm rechaza `"AI"` al instalar (exit 1) |
+| Aprobación sin uso (`lodash`) y aprobación con `reason: " "` | Rechaza: `aprobado pero no declarado en package.json: quítalo de la lista` y `cada paquete necesita "reason" y "approvedIn" con texto` |
+| Editar la lista para aprobar `ai` (vía legítima) | Pasa el gate y queda en el diff (ver H8). `approvedIn` tiene que tener la forma `FEAT-\d{3}`, pero esa regla vive en un test y no en `check:deps` (H16) |
+
+Riesgos residuales declarados, confirmados y no escalados: dependencias transitivas
+y `overrides` (arriba); IA de otros proveedores sin paquete nuevo y variables de
+entorno con otro nombre (`other-env-name` sigue pasando); nombres armados por
+partes (`concat-env` y `template-url` siguen pasando la red 1); paquetes externos
+de un paquete aprobado.
+
+### Regresión
+
+| Verificación | Comando o método | Resultado |
+|---|---|---|
+| Caso 1. Gate en un clon limpio | Copia limpia de `6dde289`, `npm ci` (exit 0, 0 vulnerabilidades) y `npm run gate` | PASA: exit 0. Los ocho pasos corren en orden, empezando por `Dependencias: todas las de package.json están aprobadas...`. `Test Files 7 passed`, `Tests 76 passed (76)`. Build con `/` y `/_not-found` estáticas. Guardrail de build sobre `.next/server, .next/static, public, out (los que existen)` |
+| Caso 2. Esquema | Los 36 casos de `make-cases.mjs` y luego `npm run gate` con todos | PASA: 3/3 válidos con exit 0 y 33/33 inválidos con exit 1, archivo y campo. Con todos juntos, el gate da exit 1 en `validate:content` (`36 problema(s) en 33 archivo(s)`) |
+| Caso 3. H1 a H7 (muestra) | `guardrail-pkg.mjs`, `guardrail-src.sh`, `lib/` y `app/` en la raíz, symlinks a archivo y a directorio, `content` como archivo, raíz como arreglo | PASA: los 10 casos de `package.json` bloquean. En `src/` bloquea todo salvo `concat-env`, `template-url` y `other-env-name`, que son riesgos declarados (igual que en la ronda 2). `lib/ai.ts:1` y `app/page.tsx:1` bloquean, los dos symlinks bloquean, y H5 y H6 mantienen sus mensajes |
+| Caso 5. CI | `git diff e5ca88b..6dde289 -- .github/workflows/gate.yml`; `vitest run scripts/gate-workflow.test.ts` | PASA (estático): solo cambian la línea `group` y sus comentarios; los 5 tests del workflow pasan. Sin corrida real |
+| Caso 6. Harness | `git diff --quiet 1c02f55 6dde289 -- .claude AGENTS.md PRODUCT.md README.md docs/standards docs/features/TEMPLATE docs/adr/0001-contenido-pregenerado.md`; `wc -l CLAUDE.md`; cruce de los `npm run X` documentados | PASA: harness intacto y ADR-0001 sin cambios desde 1c02f55 (sigue "Aceptado"). `CLAUDE.md` tiene 75 líneas. Todos los comandos documentados existen, incluido `check:deps` |
+| Página de inicio y 404 | `npm run build` y `next start -p 3917` en la copia; `curl`; servidor detenido por PID | PASA: `/` responde 200 con `<html lang="es">`, `<title>Práctica de inglés</title>`, un `<h1>` y viewport. `/no-existe` responde 404 con `lang="es"`, un solo `<title>Página no encontrada</title>`, un `<h1>` y el enlace `Volver al inicio` |
+| ADR-0002 | Lectura de `docs/adr/0002-stack-plataforma.md` contra `check-dependencies.ts` | Sigue en "Propuesto". El punto 5 ("solo las aprobadas en `scripts/approved-dependencies.json`, con motivo y feature") coincide con el código, que exige `reason` y `approvedIn`. La consecuencia "Toda dependencia nueva es un cambio explícito en la lista aprobada" no se cumple con workspaces (H13) |
+
+### Hallazgos nuevos (ronda 3)
+
+| Severidad | Hallazgo | Pasos para reproducir |
+|---|---|---|
+| Media (latente) | **H13. Con workspaces de npm, un SDK de IA entra sin tocar la lista blanca.** `check:deps` solo lee el `package.json` raíz. `npm install ai -w <paquete>` declara la dependencia en el `package.json` del workspace, npm la eleva a `node_modules/ai` y cualquier ruta puede importarla. El gate completo da 0 con Claude por AI Gateway. Es un comando estándar de npm, así que un error honesto en un monorepo cae dentro del modelo de amenaza. No figura en los riesgos residuales y contradice a `ARCHITECTURE.md` ("Toda dependencia de `package.json` [...] está en `scripts/approved-dependencies.json`") y a ADR-0002 ("Toda dependencia nueva es un cambio explícito en la lista aprobada"). Es latente porque hoy no hay workspaces, y crearlos agrega `"workspaces"` al `package.json` raíz, un cambio visible en el diff | 1. `npm init -y -w packages/helpers`. 2. `npm install ai@7.0.181 -w packages/helpers`. 3. Crear `src/app/api/ask/route.ts` con `import { generateText } from "ai"; export async function POST(request: Request): Promise<Response> { const { prompt } = (await request.json()) as { prompt: string }; const { text } = await generateText({ model: "anthropic/claude-sonnet-4.5", prompt }); return Response.json({ text }); }`. 4. `npm run gate` da exit 0, con `Dependencias: todas las de package.json están aprobadas...` y `ƒ /api/ask` |
+| Baja | **H14. "Solo versiones del registro de npm" no se cumple con tres formas de especificación.** `02-design.md` ("Solo versiones del registro de npm: un alias [...], `file:`, `git`, `github:`, `user/repo` o una URL harían que un nombre aprobado instale otro paquete") y `ARCHITECTURE.md` ("usa una versión del registro (sin alias, `file:`, git ni URL)") lo afirman, pero `NON_REGISTRY_SPEC` y `REPO_SHORTHAND` no reconocen `git@host:user/repo.git` (git en formato scp), rutas absolutas ni nombres de tarball sin ruta (`x.tgz`), que npm resuelve como `git` o `file`. Requiere editar `package.json` a mano: es evasión deliberada, pero la afirmación del documento es falsa | 1. `npm pack ai@7.0.181` y dejar `ai-7.0.181.tgz` en la raíz. 2. En `package.json`, editar a mano `"@types/react-dom": "ai-7.0.181.tgz"`. 3. `node scripts/check-dependencies.ts` da exit 0. 4. `npm install`: `node_modules/@types/react-dom/package.json` es `ai` 7.0.181. Lo mismo ocurre con una ruta absoluta y `npm ci`. Matriz completa: `spec-matrix.mjs` (18 especificaciones) |
+| Informativa | **H15. `content/` no es solo "datos validados por el esquema".** `02-design.md` justifica excluir `content/` de la red 1 con que "cada archivo pasa por el esquema estricto [...] y nunca se ejecuta ni se importa como módulo de código propio", y `ARCHITECTURE.md` dice "`content/` no se revisa: son datos validados por el esquema". Pero `validate:content` solo lee los `.json` (el resto se ignora), la red 1 omite todo `content/`, y un `.ts` dentro de `content/` se puede importar y se ejecuta. La red 2 lo atrapa si la URL queda literal, así que no abre un hueco nuevo dentro del modelo de amenaza | 1. Crear `content/reading/grade.ts` con `fetch("https://api.anthropic.com/v1/messages", ...)` y una ruta `src/app/api/check/route.ts` que lo importe. 2. `node scripts/validate-content.ts` da exit 0 (`0 archivo(s)`) y `node scripts/check-no-anthropic.ts` da exit 0. 3. `npm run gate` da exit 1 recién en `check:anthropic:build` (`.next/server/chunks/...js:3`) |
+| Informativa | **H16. El formato de `approvedIn` solo lo exige un test.** `check:deps` acepta cualquier texto, y su mensaje pide "reason" y "approvedIn" sin decir el formato. Quien sigue el mensaje ve `check:deps` en verde y el gate falla después en `vitest` (`expected 'FEAT-QA' to match /^FEAT-\d{3}$/`). El gate lo hace cumplir igual; el costo es la experiencia de quien aprueba | Aprobar `ai` con `"approvedIn": "FEAT-QA"`: `npm run check:deps` da 0 y `npm run gate` falla en `test` (`cada dependencia aprobada del repo tiene motivo`) |
+
+### No verificado y notas (ronda 3)
+
+- **Corrida real de GitHub Actions (H12, Caso 5):** sigue sin haber PR ni push a
+  `main` con este workflow.
+- **Instalación desde git con formato scp (H14):** no la probé de punta a punta
+  porque requiere acceso SSH a GitHub; solo la clasificación de `npm-package-arg` y
+  `check:deps`.
+- **Bedrock y Vertex:** no los instalé. Bajo la lista blanca, cualquier paquete
+  nuevo falla igual, así que no cambian el resultado de H8.
+- **Incidencia durante la verificación:** se llenó la cuota del volumen temporal
+  del scratchpad. En el primer intento de H13, el `cp` a la copia de trabajo falló,
+  el `cd` no se ejecutó y un `mkdir` + `cp` posterior creó
+  `src/app/api/ask/route.ts` (la ruta de prueba de H8) en el working tree del repo.
+  Los comandos `npm` y el gate de ese intento no corrieron, porque falló su
+  redirección al log. Lo detecté con `git status`, confirmé el origen (fecha
+  2026-11-28 16:49:28 y contenido idéntico a mi ruta de prueba) y que no había otros
+  efectos (archivos rastreados sin cambios; no existían `packages/` ni
+  `node_modules/ai`; `.next/` era anterior), y lo eliminé. Para liberar espacio
+  borré solo mis propias copias de trabajo del scratchpad.
