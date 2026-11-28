@@ -22,9 +22,13 @@ comando juzga cada feature. Detalle de versiones, dependencias y alternativas en
 3. **Contenido**: archivos JSON en `content/`, una carpeta por actividad,
    validados con un esquema Zod en `src/content-schema/`. El esquema es la fuente
    de verdad de la forma del contenido; los motores lo extienden.
-4. **Verificación**: `npm run gate` (guardrail ADR-0001, validación de
-   `content/`, ESLint con `eslint-config-next`, typecheck, Vitest y build) es el
-   único juez mecánico y corre igual en local y en GitHub Actions.
+4. **Verificación**: `npm run gate` (lista blanca de dependencias, guardrail
+   ADR-0001, validación de `content/`, ESLint con `eslint-config-next`,
+   typecheck, Vitest y build) es el único juez mecánico y corre igual en local y
+   en GitHub Actions.
+5. **Dependencias**: solo las aprobadas en `scripts/approved-dependencies.json`,
+   con motivo y feature (agregado en la ronda 3 de FEAT-001, decisión de
+   Jonattan para cerrar el hallazgo H8 de QA).
 
 ## Alternativas descartadas
 
@@ -46,5 +50,7 @@ comando juzga cada feature. Detalle de versiones, dependencias y alternativas en
 - Las versiones mayores (Node, Next, ESLint, TypeScript) se actualizan en una
   feature propia que pase el gate; no hace falta un ADR nuevo mientras se
   mantengan las piezas de esta decisión.
+- Toda dependencia nueva es un cambio explícito en la lista aprobada, revisado
+  en el PR. Un SDK de IA no entra sin un ADR que reemplace a ADR-0001.
 - Playwright queda fuera hasta el primer motor (previsto en FEAT-002), cuando
   haya interacción que probar en móvil y con teclado.

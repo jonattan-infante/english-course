@@ -77,7 +77,8 @@ producir solo contenido; un motor nuevo es la excepción y requiere `02-design.m
 | Calidad lingüística y pedagógica | `language-auditor` | `docs/standards/calidad-contenido.md` |
 | Calidad funcional y accesibilidad | `qa-engineer` | `docs/features/TEMPLATE/05-qa-report.md` |
 | Forma del contenido | `src/content-schema/activity.ts` | Esquema Zod; lo aplica `scripts/validate-content.ts` |
-| Sin API de Anthropic en producción | `scripts/check-no-anthropic.ts` | Guardrail de ADR-0001: fuente (`package.json` y código del repo) y build (`.next/`) |
+| Sin IA en tiempo de ejecución (ADR-0001) | `scripts/check-dependencies.ts` + `scripts/approved-dependencies.json` | Lista blanca de dependencias: cualquier paquete nuevo (p. ej. un SDK de IA) se aprueba con motivo en el mismo PR |
+| Sin API de Anthropic en producción | `scripts/check-no-anthropic.ts` | Defensa en profundidad: fuente (`package.json`, código del repo, `public/`) y lo publicado (`.next/`, `public/`, `out/`) |
 | Control de acceso | Pendiente (D1) | `EXECUTION-PLAN.md` → decisiones abiertas |
 | Secretos | Variables de entorno de Vercel | Nunca en git |
 
@@ -94,13 +95,18 @@ Encadena estos pasos con `&&`; el primero que falla corta con código distinto d
 
 | Paso | Comando | Qué verifica |
 |---|---|---|
-| Guardrail ADR-0001 (fuente) | `npm run check:anthropic` | Ninguna dependencia de `package.json` tiene "anthropic" en el nombre o la especificación. Ningún archivo de código del repo (no solo `src/`; también enlaces simbólicos) importa un módulo con "anthropic" en el nombre ni menciona `@anthropic-ai/`, `ANTHROPIC_API_KEY` o `api.anthropic.com` |
+| Lista blanca de dependencias | `npm run check:deps` | Toda dependencia de `package.json` (las cuatro secciones) está en `scripts/approved-dependencies.json` con `reason` y `approvedIn`, y usa una versión del registro (sin alias, `file:`, git ni URL). Un aprobado que ya no se usa también falla |
+| Guardrail ADR-0001 (fuente) | `npm run check:anthropic` | Ninguna dependencia de `package.json` tiene "anthropic" en el nombre o la especificación. Ningún archivo de código del repo (no solo `src/`; también enlaces simbólicos) ni de `public/` (cualquier extensión) importa un módulo con "anthropic" en el nombre ni menciona `@anthropic-ai/`, `ANTHROPIC_API_KEY` o `api.anthropic.com`. `content/` no se revisa: son datos validados por el esquema |
 | Contenido | `npm run validate:content` | Cada `.json` de `content/` cumple el esquema; reporta archivo y campo. `content/` vacío o inexistente pasa |
 | Lint | `npm run lint` | ESLint sin errores ni advertencias (`--max-warnings=0`) |
 | Typecheck | `npm run typecheck` | `next typegen && tsc --noEmit` sobre todo el proyecto |
 | Tests | `npm run test` | Vitest (`vitest run`) |
 | Build | `npm run build` | `next build` |
-| Guardrail ADR-0001 (build) | `npm run check:anthropic:build` | Lo que se publica (`.next/server`, `.next/static`) no contiene la URL, la variable ni paquetes de Anthropic, venga de donde venga (p. ej. la URL por defecto de `@ai-sdk/anthropic`). Sin build, falla |
+| Guardrail ADR-0001 (build) | `npm run check:anthropic:build` | Lo que se publica (`.next/server`, `.next/static`, `public/` y `out/` si existe) no contiene la URL, la variable ni paquetes de Anthropic, venga de donde venga (p. ej. la URL por defecto de `@ai-sdk/anthropic`). Sin build, falla |
+
+Modelo de amenaza: estos chequeos previenen errores honestos (agregar IA por
+costumbre), no la evasión deliberada. Detalle y riesgos residuales:
+`docs/features/FEAT-001-esqueleto-y-gate/02-design.md`.
 
 Los scripts del gate son TypeScript que Node 26 ejecuta sin compilar: los módulos
 que importan usan importaciones relativas con extensión `.ts` y sin el alias `@/`.

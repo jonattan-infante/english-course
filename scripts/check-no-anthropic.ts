@@ -4,23 +4,33 @@
 //   node scripts/check-no-anthropic.ts [raíz]           package.json y código del repo
 //   node scripts/check-no-anthropic.ts --build [raíz]   artefactos de `next build`
 //
+// Defensa en profundidad: el control principal contra cualquier IA en tiempo de
+// ejecución es la lista blanca de dependencias (scripts/check-dependencies.ts).
+// Previene errores honestos; no es una barrera contra la evasión deliberada.
+//
 // Dos redes complementarias:
 // 1. Fuente: dependencias de package.json cuyo nombre o especificación contiene
-//    "anthropic", y menciones en cualquier archivo de código del repo (no solo
-//    src/: un lib/ o un app/ en la raíz también entran al build).
-// 2. Build: lo que de verdad se publica (.next/server y .next/static). Atrapa los
-//    caminos que la fuente no ve: módulos fuera del repo enlazados o importados y
-//    proveedores de terceros que traen la URL o la variable por defecto.
+//    "anthropic", menciones en cualquier archivo de código del repo (no solo
+//    src/: un lib/ o un app/ en la raíz también entran al build) y cualquier
+//    archivo de public/, que se sirve tal cual.
+// 2. Build: lo que de verdad se publica (.next/server, .next/static, public/ y
+//    out/ si existe). Atrapa los caminos que la fuente no ve: módulos fuera del
+//    repo y proveedores de terceros que traen la URL o la variable por defecto.
 //
-// Los documentos (.md) mencionan estos nombres a propósito y no se revisan; este
-// archivo y su test tampoco.
+// No se revisan: los documentos (.md), que mencionan estos nombres a propósito;
+// content/, que son datos de texto validados por esquema (una lectura en inglés
+// puede nombrar a la empresa); y este archivo con su test.
 import { readFile, readdir, stat } from "node:fs/promises";
 import path from "node:path";
 
 export const ADR_PATH = "docs/adr/0001-contenido-pregenerado.md";
 
-/** Directorios del build que se publican y se revisan con --build. */
-export const BUILD_DIRS = [".next/server", ".next/static"] as const;
+/**
+ * Lo que se publica y se revisa con --build. `.next/server` es obligatorio (sin
+ * él no hubo build); el resto se revisa si existe. `out/` es la salida de
+ * `output: "export"`; `public/` se sirve sin pasar por el build.
+ */
+export const BUILD_DIRS = [".next/server", ".next/static", "public", "out"] as const;
 
 const DEPENDENCY_FIELDS = [
   "dependencies",
@@ -41,7 +51,13 @@ const SOURCE_EXTENSIONS = new Set([
   ".json",
 ]);
 
-const SKIPPED_DIRS = new Set(["node_modules", ".git", ".next", "out", "build", "coverage", ".vercel"]);
+// Se omiten a cualquier profundidad: dependencias instaladas, git y el build.
+const SKIPPED_DIRS_ANYWHERE = new Set(["node_modules", ".git", ".next"]);
+// Se omiten solo en la raíz: salidas generadas y content/ (datos validados por
+// el esquema, no código). Un src/lib/build/ sí se revisa.
+const SKIPPED_ROOT_DIRS = new Set(["out", "build", "coverage", ".vercel", "content"]);
+// Se sirve tal cual: se revisa todo archivo, sin importar la extensión.
+const PUBLIC_DIR = "public";
 
 const SKIPPED_FILES = new Set([
   // package.json tiene su propio chequeo; el lockfile no es código y lista
@@ -53,10 +69,15 @@ const SKIPPED_FILES = new Set([
   "scripts/check-no-anthropic.test.ts",
 ]);
 
-// Especificador de módulo que contiene "anthropic": @ai-sdk/anthropic,
-// @langchain/anthropic, etc. Se aplica sobre la línea en minúsculas.
-const ANTHROPIC_SPECIFIER =
-  /(?:\bfrom\s*|\bimport\s*\(\s*|\brequire\s*\(\s*|\bimport\s+)["'`]([^"'`]*anthropic[^"'`]*)["'`]/;
+// Especificador de módulo que contiene "anthropic" (@ai-sdk/anthropic,
+// @langchain/anthropic...). Sin espacios: un especificador no los tiene, una
+// frase en inglés sí ("an email from 'Anthropic Support'"). Se aplica sobre la
+// línea en minúsculas.
+const SOURCE_SPECIFIER =
+  /(?:\bfrom\s*|\bimport\s*\(\s*|\brequire\s*\(\s*|\bimport\s+)["'`]([^"'`\s]*anthropic[^"'`\s]*)["'`]/;
+// En el build solo cuentan las formas que emite el bundler para módulos
+// externos; `from 'Anthropic'` puede ser texto de una actividad empaquetada.
+const BUILD_SPECIFIER = /(?:\bimport\s*\(\s*|\brequire\s*\(\s*)["'`]([^"'`\s]*anthropic[^"'`\s]*)["'`]/;
 
 interface TextRule {
   reason: string;
@@ -64,18 +85,15 @@ interface TextRule {
   matches: (line: string) => boolean;
 }
 
-const TEXT_RULES: readonly TextRule[] = [
-  {
-    reason: "importa un paquete de Anthropic (@anthropic-ai/*)",
-    matches: (line) => line.includes("@anthropic-ai/"),
+const specifierRule = (pattern: RegExp): TextRule => ({
+  reason: 'importa un módulo cuyo nombre contiene "anthropic" (p. ej. @ai-sdk/anthropic)',
+  matches: (line) => {
+    const specifier = pattern.exec(line)?.[1];
+    return specifier !== undefined && !specifier.includes("@anthropic-ai/");
   },
-  {
-    reason: 'importa un módulo cuyo nombre contiene "anthropic" (p. ej. @ai-sdk/anthropic)',
-    matches: (line) => {
-      const specifier = ANTHROPIC_SPECIFIER.exec(line)?.[1];
-      return specifier !== undefined && !specifier.includes("@anthropic-ai/");
-    },
-  },
+});
+
+const COMMON_RULES: readonly TextRule[] = [
   {
     reason: "referencia la variable ANTHROPIC_API_KEY",
     matches: (line) => line.includes("anthropic_api_key"),
@@ -86,6 +104,14 @@ const TEXT_RULES: readonly TextRule[] = [
   },
 ];
 
+const PACKAGE_RULE: TextRule = {
+  reason: "importa un paquete de Anthropic (@anthropic-ai/*)",
+  matches: (line) => line.includes("@anthropic-ai/"),
+};
+
+const SOURCE_RULES = [PACKAGE_RULE, specifierRule(SOURCE_SPECIFIER), ...COMMON_RULES];
+const BUILD_RULES = [PACKAGE_RULE, specifierRule(BUILD_SPECIFIER), ...COMMON_RULES];
+
 export interface Violation {
   /** Ruta relativa a la raíz, con "/" como separador. */
   file: string;
@@ -93,16 +119,19 @@ export interface Violation {
   message: string;
 }
 
-/** Red 1: package.json y todo archivo de código del repo. */
+/** Red 1: package.json, todo archivo de código del repo y todo public/. */
 export async function findAnthropicViolations(rootDir: string): Promise<Violation[]> {
   const walked = await walk(rootDir, rootDir, {
-    extensions: SOURCE_EXTENSIONS,
-    skippedDirs: SKIPPED_DIRS,
-    skippedFiles: SKIPPED_FILES,
+    skipDir: (relative, name) =>
+      SKIPPED_DIRS_ANYWHERE.has(name) || SKIPPED_ROOT_DIRS.has(relative),
+    includeFile: (relative, name) =>
+      !SKIPPED_FILES.has(relative) &&
+      (relative.startsWith(`${PUBLIC_DIR}/`) ||
+        SOURCE_EXTENSIONS.has(path.extname(name).toLowerCase())),
   });
   const violations = [...(await checkPackageJson(rootDir)), ...walked.violations];
   for (const file of walked.files) {
-    violations.push(...(await scanFile(rootDir, file)));
+    violations.push(...(await scanFile(rootDir, file, SOURCE_RULES)));
   }
   return violations;
 }
@@ -129,7 +158,7 @@ export async function findBuildViolations(rootDir: string): Promise<Violation[]>
     for (const file of walked.files) {
       // Código minificado: una violación por archivo y motivo basta.
       const seen = new Set<string>();
-      for (const violation of await scanFile(rootDir, file)) {
+      for (const violation of await scanFile(rootDir, file, BUILD_RULES)) {
         if (!seen.has(violation.message)) {
           seen.add(violation.message);
           violations.push(violation);
@@ -167,13 +196,17 @@ async function checkPackageJson(rootDir: string): Promise<Violation[]> {
   return violations;
 }
 
-async function scanFile(rootDir: string, absoluteFile: string): Promise<Violation[]> {
+async function scanFile(
+  rootDir: string,
+  absoluteFile: string,
+  rules: readonly TextRule[],
+): Promise<Violation[]> {
   const file = toDisplayPath(absoluteFile, rootDir);
   const lines = (await readFile(absoluteFile, "utf8")).split(/\r?\n/);
   const violations: Violation[] = [];
   lines.forEach((text, index) => {
     const lowered = text.toLowerCase();
-    for (const rule of TEXT_RULES) {
+    for (const rule of rules) {
       if (rule.matches(lowered)) {
         violations.push({ file, line: index + 1, message: rule.reason });
       }
@@ -183,9 +216,10 @@ async function scanFile(rootDir: string, absoluteFile: string): Promise<Violatio
 }
 
 interface WalkOptions {
-  extensions?: ReadonlySet<string>;
-  skippedDirs?: ReadonlySet<string>;
-  skippedFiles?: ReadonlySet<string>;
+  /** Ruta relativa a la raíz (con "/") y nombre del directorio. */
+  skipDir?: (relative: string, name: string) => boolean;
+  /** Ruta relativa a la raíz (con "/") y nombre del archivo. */
+  includeFile?: (relative: string, name: string) => boolean;
 }
 
 interface WalkResult {
@@ -211,7 +245,7 @@ async function walk(rootDir: string, dir: string, options: WalkOptions): Promise
     let isDir = entry.isDirectory();
     let isFile = entry.isFile();
     if (entry.isSymbolicLink()) {
-      if (options.skippedDirs?.has(entry.name)) {
+      if (options.skipDir?.(relative, entry.name)) {
         continue;
       }
       const target = await stat(absolute).catch(() => undefined);
@@ -231,17 +265,14 @@ async function walk(rootDir: string, dir: string, options: WalkOptions): Promise
     }
 
     if (isDir) {
-      if (!options.skippedDirs?.has(entry.name)) {
+      if (!options.skipDir?.(relative, entry.name)) {
         const nested = await walk(rootDir, absolute, options);
         result.files.push(...nested.files);
         result.violations.push(...nested.violations);
       }
       continue;
     }
-    if (!isFile || options.skippedFiles?.has(relative)) {
-      continue;
-    }
-    if (options.extensions && !options.extensions.has(path.extname(entry.name).toLowerCase())) {
+    if (!isFile || (options.includeFile && !options.includeFile(relative, entry.name))) {
       continue;
     }
     result.files.push(absolute);
@@ -274,8 +305,8 @@ export type Scope = "source" | "build";
 export function formatViolations(violations: Violation[], scope: Scope = "source"): string {
   if (violations.length === 0) {
     return scope === "source"
-      ? "Guardrail ADR-0001: sin dependencias ni referencias a la API de Anthropic en package.json ni en el código del repo."
-      : `Guardrail ADR-0001 (build): sin referencias a la API de Anthropic en ${BUILD_DIRS.join(" y ")}.`;
+      ? "Guardrail ADR-0001: sin dependencias ni referencias a la API de Anthropic en package.json, el código del repo ni public/."
+      : `Guardrail ADR-0001 (build): sin referencias a la API de Anthropic en ${BUILD_DIRS.join(", ")} (los que existen).`;
   }
   const lines = violations.map(
     ({ file, line, message }) => `  ${line === undefined ? file : `${file}:${line}`} -> ${message}`,

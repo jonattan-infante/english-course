@@ -1,0 +1,49 @@
+{
+  "$comment": "Lista blanca de dependencias directas de package.json (FEAT-001, H8). Agregar un paquete exige una entrada aquí con su motivo y la feature que lo aprueba: así queda visible en el diff y en la revisión del PR. ADR-0001: la app no usa IA en tiempo de ejecución, así que ningún SDK de IA (ai, openai, @ai-sdk/..., los de cualquier proveedor) entra sin un ADR que lo reemplace. Lo verifica scripts/check-dependencies.ts.",
+  "packages": {
+    "@types/node": {
+      "reason": "Tipos de la línea de Node fijada en engines.node (26.x).",
+      "approvedIn": "FEAT-001"
+    },
+    "@types/react": {
+      "reason": "Tipos de React para el typecheck.",
+      "approvedIn": "FEAT-001"
+    },
+    "@types/react-dom": {
+      "reason": "Tipos de React DOM para el typecheck.",
+      "approvedIn": "FEAT-001"
+    },
+    "eslint": {
+      "reason": "Lint del gate. Queda en 9.x: los plugins de eslint-config-next no aceptan ESLint 10.",
+      "approvedIn": "FEAT-001"
+    },
+    "eslint-config-next": {
+      "reason": "Reglas de Next, React Hooks y un subconjunto de jsx-a11y. Exacta, en pareja con next.",
+      "approvedIn": "FEAT-001"
+    },
+    "next": {
+      "reason": "Framework de la app (App Router); despliegue nativo en Vercel y páginas estáticas para contenido pregenerado.",
+      "approvedIn": "FEAT-001"
+    },
+    "react": {
+      "reason": "Dependencia obligatoria de Next.",
+      "approvedIn": "FEAT-001"
+    },
+    "react-dom": {
+      "reason": "Dependencia obligatoria de Next.",
+      "approvedIn": "FEAT-001"
+    },
+    "typescript": {
+      "reason": "Typecheck. Queda en 5.9: typescript-eslint exige typescript < 6.1.0.",
+      "approvedIn": "FEAT-001"
+    },
+    "vitest": {
+      "reason": "Tests unitarios de esquema, scripts y páginas.",
+      "approvedIn": "FEAT-001"
+    },
+    "zod": {
+      "reason": "Esquema de actividad: el juez mecánico de content/. Runtime porque la app y los motores leerán el contenido tipado con él.",
+      "approvedIn": "FEAT-001"
+    }
+  }
+}

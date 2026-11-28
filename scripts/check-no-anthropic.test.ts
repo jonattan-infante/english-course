@@ -172,6 +172,54 @@ describe("findAnthropicViolations: código", () => {
     expect(violations[0]?.message).toContain("enlace simbólico a un directorio");
   });
 
+  it("H9: revisa todo public/, sin importar la extensión", async () => {
+    const root = await fixture({
+      "package.json": cleanPackage,
+      "public/demo.html":
+        '<script>fetch("https://api.anthropic.com/v1/messages", { headers: { "anthropic-dangerous-direct-browser-access": "true" } })</script>\n',
+      "public/logo.svg": "<svg></svg>\n",
+      "public/notas.txt": "ANTHROPIC_API_KEY=x\n",
+    });
+    expect(files(await findAnthropicViolations(root))).toEqual([
+      "public/demo.html:1",
+      "public/notas.txt:1",
+    ]);
+  });
+
+  it("H10: no bloquea una actividad de content/ ni texto en inglés que nombra a la empresa", async () => {
+    const root = await fixture({
+      "package.json": cleanPackage,
+      "content/reading/activity.json": JSON.stringify(
+        { prompt: "Maria got an email from 'Anthropic Support' about her order.", other: "a gift from 'Anthropic'" },
+        null,
+        2,
+      ),
+      "src/app/page.tsx": "export const t = \"An email from 'Anthropic Support' arrived.\";\n",
+    });
+    expect(await findAnthropicViolations(root)).toEqual([]);
+  });
+
+  it("H11: omite out/, build/, coverage/ y content/ solo en la raíz, no a cualquier profundidad", async () => {
+    const url = 'export const u = "https://api.anthropic.com/v1/x";\n';
+    const root = await fixture({
+      "package.json": cleanPackage,
+      "build/a.js": url,
+      "out/b.js": url,
+      "coverage/c.js": url,
+      "content/d.json": JSON.stringify({ u: "https://api.anthropic.com" }),
+      "src/lib/build/a.ts": url,
+      "src/lib/out/b.ts": url,
+      "src/lib/coverage/c.ts": url,
+      "src/content/d.ts": url,
+    });
+    expect(files(await findAnthropicViolations(root))).toEqual([
+      "src/content/d.ts:1",
+      "src/lib/build/a.ts:1",
+      "src/lib/coverage/c.ts:1",
+      "src/lib/out/b.ts:1",
+    ]);
+  });
+
   it("no falla si no existen src/ ni package.json", async () => {
     const root = await fixture({ "README.md": "vacío\n" });
     expect(await findAnthropicViolations(root)).toEqual([]);
@@ -207,6 +255,31 @@ describe("findBuildViolations (red 2: lo que se publica)", () => {
       ".next/server/chunks/c.js": 'module.exports=require("@ai-sdk/anthropic");\n',
     });
     expect(files(await findBuildViolations(root))).toEqual([".next/server/chunks/c.js:1"]);
+  });
+
+  it("H9: revisa public/, que se sirve sin pasar por el build", async () => {
+    const root = await fixture({
+      ".next/server/app/index.html": "<html></html>\n",
+      "public/demo.html": '<script>fetch("https://api.anthropic.com/v1/messages")</script>\n',
+    });
+    expect(files(await findBuildViolations(root))).toEqual(["public/demo.html:1"]);
+  });
+
+  it("H11: con output export revisa también out/", async () => {
+    const root = await fixture({
+      ".next/server/app/index.html": "<html></html>\n",
+      "out/index.html": "<html></html>\n",
+      "out/_next/static/chunks/a.js": 'fetch("https://api.anthropic.com/v1/messages");\n',
+    });
+    expect(files(await findBuildViolations(root))).toEqual(["out/_next/static/chunks/a.js:1"]);
+  });
+
+  it("H10: el texto de una actividad empaquetada no se toma por un import", async () => {
+    const root = await fixture({
+      ".next/server/chunks/c.js":
+        'var a={prompt:"Maria got an email from \'Anthropic Support\' about her order.",b:"a gift from \'Anthropic\'"};\n',
+    });
+    expect(await findBuildViolations(root)).toEqual([]);
   });
 
   it("no revisa .next/cache (restos de builds anteriores)", async () => {

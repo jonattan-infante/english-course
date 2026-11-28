@@ -67,8 +67,9 @@ Node 26.x y npm (`package.json` → `engines`).
 |---|---|
 | `npm ci` | Instalar dependencias exactas del lockfile |
 | `npm run dev` | App en local (http://localhost:3000) |
-| `npm run gate` | Juez mecánico: guardrail ADR-0001 (fuente y build), validación de `content/`, lint, typecheck, tests y build. Debe terminar en 0 antes de entregar; CI corre el mismo |
+| `npm run gate` | Juez mecánico: lista blanca de dependencias, guardrail ADR-0001 (fuente y build), validación de `content/`, lint, typecheck, tests y build. Debe terminar en 0 antes de entregar; CI corre el mismo |
 | `npm run validate:content` | Solo el esquema sobre `content/` (dice archivo y campo) |
+| `npm run check:deps` | Solo la lista blanca: una dependencia nueva se aprueba en `scripts/approved-dependencies.json` con motivo. Ningún SDK de IA (ADR-0001) |
 
 Pasos del gate y qué verifica cada uno: `ARCHITECTURE.md` → "Verificación".
 La calidad lingüística no es mecánica: sigue siendo la rúbrica.

@@ -9,12 +9,13 @@ on:
 permissions:
   contents: read
 
-# En un PR, un push nuevo cancela la corrida vieja de la misma rama (head_ref).
-# En main, head_ref no existe y el grupo cae en run_id, que es único: ningún
-# commit de main pierde su resultado de gate (ni cancelado ni reemplazado en
-# la cola). Patrón "fallback value" de la documentación de GitHub Actions.
+# En un PR, un push nuevo cancela la corrida vieja del mismo PR (por número:
+# dos PR con el mismo nombre de rama, p. ej. desde forks, no se pisan). En main
+# no hay PR y el grupo cae en run_id, que es único: ningún commit de main pierde
+# su resultado de gate (ni cancelado ni reemplazado en la cola). Patrón
+# "fallback value" de la documentación de GitHub Actions.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.head_ref || github.run_id }}
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: true
 
 jobs:

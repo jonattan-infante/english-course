@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
 // Verificación de configuración (sin parser YAML: el workflow es corto y estas
-// líneas son las que importan). Cubre el Caso 5 y H7 de QA ronda 1.
+// líneas son las que importan). Cubre el Caso 5, H7 (QA ronda 1) y H12 (ronda 2).
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const workflow = await readFile(path.join(repoRoot, ".github/workflows/gate.yml"), "utf8");
 const manifest = JSON.parse(await readFile(path.join(repoRoot, "package.json"), "utf8")) as {
@@ -27,16 +27,18 @@ describe("workflow de CI (.github/workflows/gate.yml)", () => {
     expect(manifest.engines.node).toBe("26.x");
   });
 
-  it("H7: solo cancela corridas de PR; cada push a main tiene grupo propio", () => {
+  it("H7 y H12: agrupa por número de PR (cancela solo dentro del mismo PR) y cada push a main tiene grupo propio", () => {
     expect(workflow).toMatch(
-      /^concurrency:\n {2}group: \$\{\{ github\.workflow \}\}-\$\{\{ github\.head_ref \|\| github\.run_id \}\}\n {2}cancel-in-progress: true$/m,
+      /^concurrency:\n {2}group: \$\{\{ github\.workflow \}\}-\$\{\{ github\.event\.pull_request\.number \|\| github\.run_id \}\}\n {2}cancel-in-progress: true$/m,
     );
+    expect(workflow).not.toContain("github.head_ref");
   });
 });
 
 describe("npm run gate", () => {
   it("encadena los pasos en el orden documentado en ARCHITECTURE.md", () => {
     expect(manifest.scripts.gate?.split(" && ")).toEqual([
+      "npm run check:deps",
       "npm run check:anthropic",
       "npm run validate:content",
       "npm run lint",
