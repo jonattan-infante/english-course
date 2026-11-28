@@ -10,7 +10,7 @@ La sesión nueva confía en lo escrito solo si dice cómo se verificó.
 - Rama en curso: `feat/FEAT-001-esqueleto-y-gate` con PR abierta a `main`.
 - Gate: `npm run gate` (8 pasos) en 0 en clon limpio según QA ronda 3 sobre
   `6dde289` (`docs/features/FEAT-001-esqueleto-y-gate/05-qa-report.md`).
-  CI: primera corrida real en la PR.
+  CI: verde en PR #1 sobre `98d5edc`, los 8 pasos en el log (https://github.com/jonattan-infante/english-course/actions/runs/46196572413).
 - ADR-0002 (stack + lista blanca de dependencias) aceptado por Jonattan el 2026-11-28.
 - Decisiones abiertas: D1–D6 en `EXECUTION-PLAN.md`.
 

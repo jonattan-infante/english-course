@@ -3,7 +3,7 @@
 Fuente de verdad del estado de features y del catálogo de actividades. Cada
 sesión de agente **lee este archivo antes de empezar y lo actualiza antes de terminar.**
 
-> Estados verificados el 2026-11-24 contra GitHub (`git ls-remote`, `gh repo view`). Sin CI todavía.
+> Estados verificados el 2026-11-28 contra GitHub (`gh pr checks 1`, `gh run view`). CI activo en PRs.
 > Regla: ninguna fila cambia de estado sin evidencia (PR, run, comando, reporte).
 
 ## Prioridad 0 — Salud de la línea base
@@ -31,7 +31,7 @@ Cada una se cierra con un ADR. Las que bloquean algo lo indican.
 
 | Feature | Estado | Rama/PR | Evidencia |
 |---|---|---|---|
-| FEAT-001 Esqueleto y gate | `REVISIÓN` | `feat/FEAT-001-esqueleto-y-gate` | 3 rondas de QA; H1-H12 cerrados, H13-H16 aceptados por Jonattan (2026-11-28); ADR-0002 aceptado |
+| FEAT-001 Esqueleto y gate | `REVISIÓN` | PR #1 (https://github.com/jonattan-infante/english-course/pull/1) | 3 rondas de QA; H1-H12 cerrados, H13-H16 aceptados por Jonattan (2026-11-28); ADR-0002 aceptado; CI verde en `98d5edc` (https://github.com/jonattan-infante/english-course/actions/runs/46196572413) |
 
 ## Catálogo de actividades publicadas
 
