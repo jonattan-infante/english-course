@@ -25,7 +25,12 @@ Cada una se cierra con un ADR. Las que bloquean algo lo indican.
 | D3 | Origen del video | Videos de Jonattan · embeds de terceros (YouTube) · generados | Actividades de video | Claude no genera video |
 | D4 | Persistencia del registro de alumnos | Postgres (Neon/Supabase vía Vercel Marketplace) · Redis (Upstash) | Registro de alumnos | Depende de D1 |
 | D5 | Modalidad competitiva | Asíncrona (rankings) · en vivo (requiere servicio de tiempo real; las funciones de Vercel no mantienen websockets) | Juegos competitivos | — |
-| D6 | Variante de inglés | Americano · británico · ambos marcados | Auditoría lingüística consistente | — |
+
+### Decisiones cerradas
+
+| ID | Decisión | Resultado | Evidencia |
+|---|---|---|---|
+| D6 | Variante de inglés | Americano | `docs/adr/0003-ingles-americano.md` (Jonattan, 2026-11-28) |
 
 ## Features en vuelo
 
@@ -69,7 +74,7 @@ Registro de toda actividad que llegó a producción. Solo se agrega una fila con
 - Despliegue en Vercel (ex Caso 4 de FEAT-001): diferido por Jonattan el
   2026-11-24. Requiere autorizar el repo en la app de Vercel en GitHub.
 - FEAT-002 Primer motor de juego individual + primera actividad (tema a definir por Jonattan).
-- Cerrar D1–D6 con ADRs (D6 y D1 primero: desbloquean auditoría y registro).
+- Cerrar D1–D5 con ADRs (D1 primero: desbloquea el registro de alumnos).
 - `.claude/rules/` por path (`content/**`, `src/engines/**`) cuando exista código.
 - Hook de pre-flight que corra el gate antes de commitear.
 - CI en GitHub Actions con el mismo gate.

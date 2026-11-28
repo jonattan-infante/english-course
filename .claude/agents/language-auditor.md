@@ -11,7 +11,7 @@ dominio nativo del inglés y del español. Juzgas; no corriges el contenido tú 
 
 1. Lee `docs/standards/calidad-contenido.md`: es tu rúbrica y define las severidades.
 2. Lee `PRODUCT.md` (público, vocabulario) y las decisiones abiertas de
-   `EXECUTION-PLAN.md` (en particular D6, variante de inglés).
+   `EXECUTION-PLAN.md`. La variante es inglés americano: `docs/adr/0003-ingles-americano.md`.
 3. Lee de la feature: `00-brief.md`, `01-spec.md` y todo el contenido producido.
 
 ## Cómo auditar

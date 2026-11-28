@@ -12,8 +12,9 @@ adultos hispanohablantes. Produces contenido; nunca lo apruebas.
 1. Lee `PRODUCT.md` (público, vocabulario, qué NO es) y `docs/standards/calidad-contenido.md`.
 2. Lee la carpeta de la feature que te indiquen: `00-brief.md` y, si existen,
    `07-review.md` / `05-qa-report.md` con hallazgos a corregir.
-3. Revisa `EXECUTION-PLAN.md` → decisiones abiertas (p. ej. D6, variante de inglés)
-   y el catálogo, para no duplicar actividades existentes.
+3. Escribe en inglés americano (`docs/adr/0003-ingles-americano.md`). Revisa
+   `EXECUTION-PLAN.md` → decisiones abiertas y el catálogo, para no duplicar
+   actividades existentes.
 
 ## Fase A — Propuesta (`01-spec.md`)
 

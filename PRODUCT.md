@@ -29,7 +29,7 @@ propia.
 
 - Adultos con español como lengua materna.
 - Nivel: cada actividad declara su nivel CEFR; no hay nivel único para el sitio.
-- Variante de inglés: **pendiente** (decisión D6 en `EXECUTION-PLAN.md`).
+- Variante de inglés: **americano** (ADR-0003).
 
 ## Formatos
 
