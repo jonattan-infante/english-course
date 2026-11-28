@@ -5,24 +5,30 @@ La sesión nueva confía en lo escrito solo si dice cómo se verificó.
 
 ## Estado verificado actual
 
-- Rama base: `main` @ `1c02f55` en https://github.com/jonattan-infante/english-course
-  (público), verificado con `git ls-remote origin main` el 2026-11-24.
-- Rama en curso: `feat/FEAT-001-esqueleto-y-gate` con PR abierta a `main`.
-- Gate: `npm run gate` (8 pasos) en 0 en clon limpio según QA ronda 3 sobre
-  `6dde289` (`docs/features/FEAT-001-esqueleto-y-gate/05-qa-report.md`).
-  CI: verde en PR #1 sobre `98d5edc`, los 8 pasos en el log (https://github.com/jonattan-infante/english-course/actions/runs/46196572413).
-- ADR-0002 (stack + lista blanca de dependencias) aceptado por Jonattan el 2026-11-28.
+- Rama base: `main` @ `a54c64c` (merge de PR #1, FEAT-001) en
+  https://github.com/jonattan-infante/english-course (público), verificado con
+  `git log` y `gh pr view 1` (`MERGED 2026-11-28T22:31:18Z`).
+- Gate: `npm run gate` (8 pasos); CI verde en `main` sobre `a54c64c` (https://github.com/jonattan-infante/english-course/actions/runs/46197069542).
+- FEAT-001 `DONE`. ADR-0001 y ADR-0002 aceptados.
 - Decisiones abiertas: D1–D6 en `EXECUTION-PLAN.md`.
 
 ## Próximo paso
 
-Jonattan revisa la PR de FEAT-001 (con CI verde) y la mergea; tras su "done":
-FEAT-001 a `DONE` en el plan y elegir el tema de FEAT-002 (primer motor + actividad).
-Antes de FEAT-002 conviene cerrar D6 (variante de inglés).
+Jonattan elige el tema de FEAT-002 (primer motor de juego + primera actividad,
+vía `/nueva-actividad`). Antes, cerrar D6 (variante de inglés) para que
+`language-auditor` tenga criterio fijo.
 
 ---
 
 ## Historial (más reciente primero)
+
+### 2026-11-28 — Cierre de FEAT-001
+
+- PR #1 mergeada con merge commit (`a54c64c`) para conservar los SHAs citados en
+  los reportes de QA; verificado con `git merge-base --is-ancestor` (8 SHAs en `main`).
+- Rama `feat/FEAT-001-esqueleto-y-gate` borrada en local y en el remoto.
+- CI verde en la PR (`98d5edc`, `e4b9e9f`) y en `main` (`a54c64c`).
+- Done de FEAT-001: Jonattan delegó el merge y el cierre ("Hazlo tú").
 
 ### 2026-11-24 a 2026-11-28 — FEAT-001 esqueleto y gate
 

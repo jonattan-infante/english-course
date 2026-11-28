@@ -3,7 +3,7 @@
 Fuente de verdad del estado de features y del catálogo de actividades. Cada
 sesión de agente **lee este archivo antes de empezar y lo actualiza antes de terminar.**
 
-> Estados verificados el 2026-11-28 contra GitHub (`gh pr checks 1`, `gh run view`). CI activo en PRs.
+> Estados verificados el 2026-11-28 contra GitHub (`gh pr view 1`, `gh run view`). CI activo en PRs y en `main`.
 > Regla: ninguna fila cambia de estado sin evidencia (PR, run, comando, reporte).
 
 ## Prioridad 0 — Salud de la línea base
@@ -12,7 +12,7 @@ sesión de agente **lee este archivo antes de empezar y lo actualiza antes de te
 |---|---|---|
 | Harness fundacional (docs, agentes, plantillas, hook) | `DONE` | Commit `1c02f55` en `main`; aprobado por Jonattan el 2026-11-20 ("Ok con todo") |
 | Repo en GitHub (público) | `DONE` | https://github.com/jonattan-infante/english-course — `visibility: PUBLIC`, `main` @ `1c02f55` |
-| Esqueleto + gate mecánico | `REVISIÓN` (FEAT-001) | QA ronda 3 apto para PR (`05-qa-report.md`); PR en `feat/FEAT-001-esqueleto-y-gate` |
+| Esqueleto + gate mecánico | `DONE` (FEAT-001) | PR #1 mergeada en `main` @ `a54c64c`; CI de `main` verde (https://github.com/jonattan-infante/english-course/actions/runs/46197069542) |
 
 ## Decisiones abiertas
 
@@ -31,7 +31,6 @@ Cada una se cierra con un ADR. Las que bloquean algo lo indican.
 
 | Feature | Estado | Rama/PR | Evidencia |
 |---|---|---|---|
-| FEAT-001 Esqueleto y gate | `REVISIÓN` | PR #1 (https://github.com/jonattan-infante/english-course/pull/1) | 3 rondas de QA; H1-H12 cerrados, H13-H16 aceptados por Jonattan (2026-11-28); ADR-0002 aceptado; CI verde en `98d5edc` (https://github.com/jonattan-infante/english-course/actions/runs/46196572413) |
 
 ## Catálogo de actividades publicadas
 
@@ -46,6 +45,7 @@ Registro de toda actividad que llegó a producción. Solo se agrega una fila con
 | Feature | Evidencia |
 |---|---|
 | Harness fundacional | Commit `1c02f55` (firmado) en `main`, publicado el 2026-11-24 |
+| FEAT-001 Esqueleto y gate | PR #1 (merge `a54c64c`, 2026-11-28), CI verde en `main` (https://github.com/jonattan-infante/english-course/actions/runs/46197069542); QA en `docs/features/FEAT-001-esqueleto-y-gate/05-qa-report.md`; done declarado por Jonattan ("Hazlo tú", 2026-11-28) |
 
 ## Riesgos y deuda conocida
 
@@ -54,8 +54,6 @@ Registro de toda actividad que llegó a producción. Solo se agrega una fila con
 - **Derechos de autor del material base**: si Jonattan aporta material ajeno
   (libros, canciones, videos), no se versiona; se referencia por enlace y las
   actividades usan contenido original inspirado en él.
-- **Sin gate mecánico hasta FEAT-001**: mientras tanto, la única verificación es la
-  rúbrica de `docs/standards/calidad-contenido.md` aplicada por `language-auditor`.
 - **La app de Vercel en GitHub tiene acceso restringido a repos elegidos**
   (`git_namespaces`: `jonattan-infante`, `isAccessRestricted: true`, verificado
   2026-11-24). Cuando se decida desplegar, hay que autorizar `english-course`
