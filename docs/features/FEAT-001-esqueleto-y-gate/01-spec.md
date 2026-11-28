@@ -32,7 +32,8 @@ Caso 3. El gate rechaza la API de Anthropic en producción (ADR-0001)
 - Dado código en `src/` que importa `@anthropic-ai/sdk` o referencia `ANTHROPIC_API_KEY`
 - Cuando corre el gate / Entonces falla.
 
-Caso 4. Despliegue
+Caso 4. Despliegue — **DIFERIDO** por Jonattan el 2026-11-24 ("Por ahora no lo despliegues").
+No se crea ni vincula proyecto en Vercel en esta feature; pasa al backlog.
 - Dado un push a `main` / Cuando Vercel construye / Entonces la página de inicio
   responde 200 en el dominio de producción.
 
@@ -45,10 +46,11 @@ Caso 6. Regresión cero del harness
 
 ## Aprobación de Jonattan
 
-- Fecha: <pendiente> · Cambios pedidos: <pendiente>
+- Fecha: 2026-11-20 · Cambios pedidos: ninguno ("Ok con todo").
+- 2026-11-24 · Cambio de alcance: Caso 4 (despliegue) diferido al backlog.
 
 ## Definición de terminado
 
-- [ ] Casos 1-6 cubiertos con evidencia en `05-qa-report.md`
+- [ ] Casos 1-3, 5 y 6 cubiertos con evidencia en `05-qa-report.md` (Caso 4 diferido)
 - [ ] Stack confirmado en `02-design.md` (ADR si restringe el futuro)
 - [ ] `EXECUTION-PLAN.md` actualizado; Jonattan declaró done

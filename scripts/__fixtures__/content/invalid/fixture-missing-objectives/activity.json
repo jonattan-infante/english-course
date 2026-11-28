@@ -1,0 +1,11 @@
+{
+  "title": "Fixture: objetivos vacíos",
+  "instructions": "Datos sintéticos de prueba.",
+  "level": "A1",
+  "objectives": [],
+  "audience": "Adultos hispanohablantes",
+  "format": "individual-game",
+  "items": [
+    { "id": "item-1", "prompt": "Fixture prompt 1", "answerKey": ["fixture answer"] }
+  ]
+}

@@ -1,0 +1,40 @@
+# Gate mecánico (FEAT-001, Caso 5): mismo comando que en local.
+name: gate
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# En un PR, un push nuevo cancela la corrida vieja del mismo PR (por número:
+# dos PR con el mismo nombre de rama, p. ej. desde forks, no se pisan). En main
+# no hay PR y el grupo cae en run_id, que es único: ningún commit de main pierde
+# su resultado de gate (ni cancelado ni reemplazado en la cola). Patrón
+# "fallback value" de la documentación de GitHub Actions.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  gate:
+    name: npm run gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v7
+
+      # La versión de Node sale de package.json -> engines.node (26.x), la
+      # misma que usa Vercel; así CI, local y producción no divergen.
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: package.json
+          cache: npm
+
+      - run: npm ci
+
+      - run: npm run gate

@@ -1,0 +1,11 @@
+{
+  "title": "Fixture: audio sin transcripción",
+  "instructions": "Datos sintéticos de prueba.",
+  "level": "B1",
+  "objectives": ["Fixture objective"],
+  "audience": "Adultos hispanohablantes",
+  "format": "audio",
+  "items": [
+    { "id": "item-1", "prompt": "Fixture prompt 1", "answerKey": ["fixture answer"] }
+  ]
+}

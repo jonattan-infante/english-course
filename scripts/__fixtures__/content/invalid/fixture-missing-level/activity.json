@@ -1,0 +1,10 @@
+{
+  "title": "Fixture: sin nivel CEFR",
+  "instructions": "Datos sintéticos de prueba.",
+  "objectives": ["Fixture objective"],
+  "audience": "Adultos hispanohablantes",
+  "format": "individual-game",
+  "items": [
+    { "id": "item-1", "prompt": "Fixture prompt 1", "answerKey": ["fixture answer"] }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "title": "Fixture: video válido",
+  "instructions": "Datos sintéticos de prueba. Mira el video y responde.",
+  "level": "C1",
+  "objectives": ["Fixture objective"],
+  "audience": "Adultos hispanohablantes",
+  "format": "video",
+  "subtitles": "Fixture subtitles.",
+  "items": [
+    { "id": "item-1", "prompt": "Fixture prompt 1", "answerKey": ["fixture answer"] }
+  ]
+}

@@ -1,0 +1,1 @@
+Archivo que no es JSON: el validador lo ignora.

@@ -1,0 +1,12 @@
+{
+  "title": "Fixture: ítem sin clave de respuestas",
+  "instructions": "Datos sintéticos de prueba.",
+  "level": "B2",
+  "objectives": ["Fixture objective"],
+  "audience": "Adultos hispanohablantes",
+  "format": "competitive-game",
+  "items": [
+    { "id": "item-1", "prompt": "Fixture prompt 1", "answerKey": ["fixture answer"] },
+    { "id": "item-2", "prompt": "Fixture prompt 2" }
+  ]
+}
