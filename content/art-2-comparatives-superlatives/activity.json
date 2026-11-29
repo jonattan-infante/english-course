@@ -37,7 +37,7 @@
         {
           "text": "that",
           "correct": false,
-          "feedback": "En español se dice \"más grande que\", pero ese \"que\" no se traduce como `that`: después de un comparativo va `than`."
+          "feedback": "En español se dice «más grande que», pero ese «que» no se traduce como `that`: después de un comparativo va `than`."
         },
         {
           "text": "than",
@@ -47,7 +47,7 @@
         {
           "text": "then",
           "correct": false,
-          "feedback": "`Then` significa \"después\" o \"entonces\". Se escribe casi igual que `than`, pero para comparar se usa `than`."
+          "feedback": "`Then` significa «después» o «entonces». Se escribe casi igual que `than`, pero para comparar se usa `than`."
         }
       ]
     },
@@ -88,7 +88,7 @@
         {
           "text": "the most good",
           "correct": false,
-          "feedback": "`Good` es irregular, como \"bueno\" en español, que tiene \"mejor\": su superlativo no se forma con `most`. Se dice `the best`, igual que decimos \"la mejor pintora\"."
+          "feedback": "`Good` es irregular, como «bueno» en español, que tiene «mejor»: su superlativo no se forma con `most`. Se dice `the best`, igual que decimos «la mejor pintora»."
         },
         {
           "text": "the goodest",
@@ -106,7 +106,7 @@
         {
           "text": "of",
           "correct": false,
-          "feedback": "En español decimos \"el mural más colorido de la ciudad\", pero en inglés, con lugares como `the city` o `the world`, después del superlativo va `in`, no `of`."
+          "feedback": "En español decimos «el mural más colorido de la ciudad», pero en inglés, con lugares como `the city` o `the world`, después del superlativo va `in`, no `of`."
         },
         {
           "text": "in",
@@ -134,7 +134,7 @@
         {
           "text": "than",
           "correct": false,
-          "feedback": "En inglés `prefer` va con `to`, no con `than`, igual que en español lo normal es \"prefiero los murales a las pinturas\", con \"a\" y no con \"que\". `Than` acompaña a comparativos como `more` o `bigger`."
+          "feedback": "En inglés `prefer` va con `to`, no con `than`, igual que en español lo normal es «prefiero los murales a las pinturas», con «a» y no con «que». `Than` acompaña a comparativos como `more` o `bigger`."
         },
         {
           "text": "that",
@@ -152,7 +152,7 @@
         {
           "text": "I like more the murals than the paintings.",
           "correct": false,
-          "feedback": "Es la traducción palabra por palabra de \"me gustan más los murales que las pinturas\". En inglés `more than` va después de lo que te gusta, y para hablar de murales en general no se usa `the`: `I like murals more than paintings`."
+          "feedback": "Es la traducción palabra por palabra de «me gustan más los murales que las pinturas». En inglés `more than` va después de lo que te gusta, y para hablar de murales en general no se usa `the`: `I like murals more than paintings`."
         },
         {
           "text": "I more like murals than paintings.",

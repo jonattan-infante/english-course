@@ -150,7 +150,7 @@
         {
           "text": "painting",
           "correct": true,
-          "feedback": "`Painting` es la obra, el cuadro. En español \"pintura\" sirve para la obra y para el material, pero en inglés son dos palabras: `painting` es la obra y `paint` es el material."
+          "feedback": "`Painting` es la obra, el cuadro. En español «pintura» sirve para la obra y para el material, pero en inglés son dos palabras: `painting` es la obra y `paint` es el material."
         },
         {
           "text": "paint",
