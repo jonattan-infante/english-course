@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FEAT-003 · Dirección A · Tinta y sello</title>
+<!-- Solo en la maqueta: en producción las fuentes se sirven con next/font desde el propio sitio (V7). -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&display=swap">
+<style>
+:root{--bg:#F6F1E7;--surface:#FFFDF8;--ink:#1F2433;--muted:#545A69;--line:#857F70;--primary:#A63D24;--primary-deep:#74291A;--onprimary:#FFFFFF;--link:#9A3A22;--ok:#1D6A43;--oktint:#E2EFE4;--bad:#A3302B;--badtint:#F8E2DD;--enbg:#F0E0B4;--focus:#2A55BE;--spine2:#2E4A7D;--doc-bg:#E7DFCF;--doc-card:#FFFDF8;--doc-ink:#1F2433;--doc-muted:#545A69;--doc-line:#CFC6B4;--phone:#2A2622;--phone-notch:#4A443D;}
+
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--doc-bg);color:var(--doc-ink)}
+.vh{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+.doc{max-width:1960px;margin:0 auto;padding:24px 16px 48px}
+.ficha{max-width:1180px;margin:0 auto 32px;background:var(--doc-card);color:var(--doc-ink);border-radius:18px;padding:20px;border:1px solid var(--doc-line)}
+.ficha h1{margin:0 0 4px;font-size:1.75rem;line-height:1.15}
+.ficha .kicker{margin:0 0 8px;font-size:.875rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--doc-muted)}
+.ficha .idea{margin:0 0 16px;font-size:1.125rem;line-height:1.5}
+.ficha h2{font-size:1rem;margin:20px 0 8px;letter-spacing:.02em}
+.ficha p,.ficha li{font-size:1rem;line-height:1.55}
+.ficha ul{margin:0;padding-left:1.2rem}
+.ficha code{font-size:.9em}
+.fgrid{display:grid;gap:4px 28px}
+@media (min-width:900px){.fgrid{grid-template-columns:1.15fr 1fr}}
+.swatches{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.swatches li{display:flex;align-items:center;gap:8px;padding:4px 10px 4px 4px;border:1px solid var(--doc-line);border-radius:999px;font-size:.875rem;line-height:1.3}
+.swatches i{display:block;width:26px;height:26px;border-radius:50%;border:1px solid var(--doc-line);flex:none}
+.swatches b{font-weight:700}
+.ctable{width:100%;border-collapse:collapse;font-size:.9rem;margin-top:4px}
+.ctable th,.ctable td{text-align:left;padding:5px 6px;border-bottom:1px solid var(--doc-line);vertical-align:top}
+.ctable td.ratio{font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}
+.ctable .chip{display:inline-block;padding:1px 8px;border-radius:6px;border:1px solid var(--doc-line);font-weight:700;white-space:nowrap}
+.legend-note{font-size:.875rem;color:var(--doc-muted);margin:8px 0 0}
+.frames{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:36px 28px}
+.frame{margin:0;width:392px}
+.frame figcaption{font-size:1rem;font-weight:700;margin:0 0 10px;color:var(--doc-ink)}
+.frame figcaption span{display:inline-block;min-width:1.7em;margin-right:6px;padding:0 6px;border-radius:6px;background:var(--doc-ink);color:var(--doc-card);text-align:center}
+.phone{width:392px;padding:14px 16px 18px;border-radius:44px;background:var(--phone);box-shadow:0 18px 40px -18px rgba(0,0,0,.45)}
+.phone::before{content:"";display:block;width:96px;height:6px;margin:0 auto 10px;border-radius:999px;background:var(--phone-notch)}
+.screen{width:360px;overflow:hidden;border-radius:26px}
+.frame .note{font-size:.875rem;line-height:1.5;margin:10px 4px 0;color:var(--doc-ink)}
+@media (max-width:420px){
+  .doc{padding:16px 0 40px}
+  .ficha{border-radius:0;border-left:0;border-right:0;padding:16px}
+  .frames{gap:28px}
+  .frame{width:100%}
+  .frame figcaption,.frame .note{padding:0 16px}
+  .phone{width:100%;padding:0;border-radius:0;box-shadow:none;background:none}
+  .phone::before{display:none}
+  .screen{width:100%;border-radius:0}
+}
+
+.screen { --i-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.screen { --i-cross: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6.5 6.5l11 11M17.5 6.5l-11 11' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.screen { --i-arrow-r: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 12h15M13 6l6 6-6 6' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.screen { --i-arrow-l: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M20 12H5M11 6l-6 6 6 6' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.screen { --i-chev: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8 10l4 4 4-4' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.screen { --i-book: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 6.5C10.3 5.3 7.8 4.6 4 4.6V18c3.8 0 6.3.7 8 1.9M12 6.5c1.7-1.2 4.2-1.9 8-1.9V18c-3.8 0-6.3.7-8 1.9M12 6.5v13.4' fill='none' stroke='black' stroke-width='2.4' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.screen { --i-info: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='10' fill='black'/%3E%3Crect x='10.8' y='10' width='2.4' height='8' rx='1.2' fill='white'/%3E%3Ccircle cx='12' cy='6.8' r='1.5' fill='white'/%3E%3C/svg%3E"); }
+.screen { --i-target: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='9' fill='none' stroke='black' stroke-width='2.6'/%3E%3Ccircle cx='12' cy='12' r='4' fill='black'/%3E%3C/svg%3E"); }
+.screen { --i-clock: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='9' fill='none' stroke='black' stroke-width='2.6'/%3E%3Cpath d='M12 7v5l3 2' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.screen { --i-arrow-r-w: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 12h15M13 6l6 6-6 6' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.screen { --i-list: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 6h11M9 12h11M9 18h11' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='4.5' cy='6' r='1.7' fill='black'/%3E%3Ccircle cx='4.5' cy='12' r='1.7' fill='black'/%3E%3Ccircle cx='4.5' cy='18' r='1.7' fill='black'/%3E%3C/svg%3E"); }
+.screen { --i-level: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='3' y='13' width='4.5' height='8' rx='1' fill='black'/%3E%3Crect x='9.75' y='8' width='4.5' height='13' rx='1' fill='black'/%3E%3Crect x='16.5' y='3' width='4.5' height='18' rx='1' fill='black' opacity='.35'/%3E%3C/svg%3E"); }
+
+.doc{font-family:"Atkinson Hyperlegible",system-ui,sans-serif}
+.ficha h1{font-family:"Fraunces",Georgia,serif}
+.screen{background:var(--bg);color:var(--ink);font-family:"Atkinson Hyperlegible",system-ui,sans-serif;font-size:17px;line-height:1.6}
+.screen .m{padding:18px 16px 28px}
+.screen h1,.screen h2,.screen h3{margin:0;font-family:"Fraunces",Georgia,serif;font-weight:650;line-height:1.15;font-optical-sizing:auto}
+.screen p{margin:0}
+.screen ul{margin:0}
+.screen a{color:var(--link);text-decoration-thickness:1.5px;text-underline-offset:3px}
+.screen :focus-visible{outline:3px solid var(--focus);outline-offset:3px;border-radius:6px}
+.screen i[lang=en]{font-style:italic;padding:0 .14em;border-radius:2px;background:linear-gradient(transparent 56%,var(--enbg) 56%);-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.screen .gap{display:inline-block;width:3.1em;height:1em;margin:0 .12em;vertical-align:-.18em;border-bottom:2.5px solid var(--primary)}
+.screen .back a{display:inline-flex;align-items:center;gap:6px;min-height:44px;font-weight:700;text-decoration:none}
+.screen .back a::before{content:"";width:18px;height:18px;background:currentColor;-webkit-mask:var(--i-arrow-l) center/contain no-repeat;mask:var(--i-arrow-l) center/contain no-repeat}
+/* metadatos como fichas, con ícono por CSS (el marcado <li>Nivel A2</li> no cambia) */
+.screen .activity-meta{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;color:var(--muted);font-size:16px}
+.screen .activity-meta li{display:inline-flex;align-items:center;gap:6px}
+.screen .activity-meta li::before{content:"";width:16px;height:16px;background:currentColor;-webkit-mask:var(--i-level) center/contain no-repeat;mask:var(--i-level) center/contain no-repeat}
+.screen .activity-meta li:nth-child(2)::before{-webkit-mask-image:var(--i-clock);mask-image:var(--i-clock)}
+.screen .activity-meta li:nth-child(3)::before{-webkit-mask-image:var(--i-list);mask-image:var(--i-list)}
+/* inicio */
+.home .hero{position:relative;padding:18px 0 22px;margin-bottom:22px;border-bottom:2px solid var(--ink)}
+.home .stamp{position:absolute;right:-4px;top:6px;width:86px;height:86px;color:var(--primary);transform:rotate(-12deg)}
+.home h1{max-width:8.5ch;font-size:42px;font-weight:700;line-height:1;letter-spacing:-.015em}
+.home .lede{margin-top:14px;color:var(--muted)}
+.home h2{font-size:24px;margin-bottom:12px}
+.screen .activity-list{display:grid;gap:14px;padding:0;list-style:none}
+.screen .activity-list>li{position:relative;padding:16px 60px 16px 24px;background:var(--surface);border:1.5px solid var(--line);border-radius:14px;box-shadow:0 2px 0 var(--line)}
+.screen .activity-list>li::before{content:"";position:absolute;left:-1.5px;top:-1.5px;bottom:-1.5px;width:10px;border-radius:14px 0 0 14px;background:var(--primary)}
+.screen .activity-list>li:nth-child(2n)::before{background:var(--spine2)}
+.screen .activity-list>li::after{content:"";position:absolute;right:16px;top:50%;width:32px;height:32px;margin-top:-16px;border-radius:50%;border:1.5px solid var(--line);background:var(--ink);-webkit-mask:var(--i-arrow-r) center/18px no-repeat;mask:var(--i-arrow-r) center/18px no-repeat}
+.screen .activity-list a{font-family:"Fraunces",Georgia,serif;font-size:22px;font-weight:600;line-height:1.2;color:var(--ink);text-decoration:none}
+.screen .activity-list a::after{content:"";position:absolute;inset:0;border-radius:14px}
+.screen .activity-list .activity-meta{margin-top:10px}
+/* pantalla inicial */
+.intro .head{margin:6px 0 18px}
+.intro h1{font-size:31px;font-weight:700;line-height:1.1}
+.intro .activity-meta{margin-top:14px}
+.intro .activity-meta li{padding:4px 12px 4px 10px;background:var(--surface);border:1.5px solid var(--line);border-radius:999px;color:var(--ink)}
+.screen .block{margin-top:14px;padding:16px;background:var(--surface);border:1.5px solid var(--line);border-radius:14px}
+.screen .block>h2{display:flex;align-items:center;gap:8px;margin-bottom:10px;font-family:"Atkinson Hyperlegible",sans-serif;font-size:16px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--primary)}
+.screen .block>h2::before{content:"";width:18px;height:18px;background:currentColor;-webkit-mask:var(--i-target) center/contain no-repeat;mask:var(--i-target) center/contain no-repeat}
+.screen .instructions{background:transparent;border-style:dashed}
+.screen .instructions>h2::before{-webkit-mask-image:var(--i-info);mask-image:var(--i-info)}
+.screen .instructions p{color:var(--muted);font-size:16px}
+.screen .objectives ul{display:grid;gap:10px;padding:0;list-style:none}
+.screen .objectives li{position:relative;padding-left:26px}
+.screen .objectives li::before{content:"";position:absolute;left:0;top:.42em;width:16px;height:16px;background:var(--ok);-webkit-mask:var(--i-check) center/contain no-repeat;mask:var(--i-check) center/contain no-repeat}
+.screen .support>h2{margin-bottom:6px;font-family:"Fraunces",Georgia,serif;font-size:23px;font-weight:650;letter-spacing:0;text-transform:none;color:var(--ink)}
+.screen .support>h2::before{-webkit-mask-image:var(--i-book);mask-image:var(--i-book);color:var(--primary);width:22px;height:22px}
+.screen .support-text:not([lang=en]){counter-reset:rule}
+.screen .support-text:not([lang=en]) p{position:relative;padding:12px 0 12px 44px;border-top:1px dashed var(--line);counter-increment:rule}
+.screen .support-text:not([lang=en]) p::before{content:counter(rule);content:counter(rule) / "";position:absolute;left:0;top:11px;display:grid;place-items:center;width:30px;height:30px;border:1.5px solid var(--primary);border-radius:50%;font-family:"Fraunces",Georgia,serif;font-weight:700;color:var(--primary);line-height:1}
+.screen .btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:54px;margin-top:22px;padding:12px 22px;border:0;border-radius:999px;background:var(--primary);color:var(--onprimary);font:700 18px/1.2 "Atkinson Hyperlegible",sans-serif;box-shadow:0 3px 0 var(--primary-deep);cursor:pointer;transition:transform .12s ease,box-shadow .12s ease}
+.screen .btn::after{content:"";width:20px;height:20px;background:currentColor;-webkit-mask:var(--i-arrow-r) center/contain no-repeat;mask:var(--i-arrow-r) center/contain no-repeat}
+.screen .btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--primary-deep)}
+.screen .btn.is-focus-demo{outline:3px solid var(--focus);outline-offset:3px}
+/* juego */
+.screen .topbar{padding-bottom:10px;margin-bottom:14px;border-bottom:1.5px solid var(--line)}
+.screen .topbar h1{font-size:17px;font-weight:600;line-height:1.3}
+.screen .progress{display:flex;gap:4px;margin:2px 0 10px}
+.screen .pip{position:relative;flex:1 1 0;max-width:18px;aspect-ratio:1;border:2px solid var(--line);border-radius:50%}
+.screen .pip.ok{background:var(--ok);border-color:var(--ok)}
+.screen .pip.bad{background:var(--bad);border-color:var(--bad)}
+.screen .pip.ok::before,.screen .pip.bad::before{content:"";position:absolute;inset:1px;background:var(--surface);-webkit-mask:var(--i-check) center/contain no-repeat;mask:var(--i-check) center/contain no-repeat}
+.screen .pip.bad::before{-webkit-mask-image:var(--i-cross);mask-image:var(--i-cross)}
+.screen .pip.cur{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
+.screen .q-heading{font-family:"Atkinson Hyperlegible",sans-serif;font-size:16px;font-weight:700;letter-spacing:.04em;color:var(--muted)}
+.screen .reread{margin:12px 0 18px;background:var(--surface);border:1.5px solid var(--line);border-radius:12px}
+.screen .reread summary{display:flex;align-items:center;gap:10px;min-height:48px;padding:10px 14px;font-weight:700;cursor:pointer;list-style:none}
+.screen .reread summary::-webkit-details-marker{display:none}
+.screen .reread summary::before{content:"";flex:none;width:20px;height:20px;background:var(--primary);-webkit-mask:var(--i-book) center/contain no-repeat;mask:var(--i-book) center/contain no-repeat}
+.screen .reread summary::after{content:"";flex:none;width:18px;height:18px;margin-left:auto;background:currentColor;-webkit-mask:var(--i-chev) center/contain no-repeat;mask:var(--i-chev) center/contain no-repeat}
+.screen .form{margin:0}
+.screen .fieldset{min-width:0;margin:0;padding:0;border:0}
+.screen .legend,.screen .prompt{padding:0;margin:0 0 16px;font-family:"Fraunces",Georgia,serif;font-size:24px;font-weight:500;line-height:1.35}
+.screen .options{display:grid;gap:10px}
+.screen .option{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;min-height:56px;padding:12px 14px;background:var(--surface);border:1.5px solid var(--line);border-radius:12px;cursor:pointer}
+.screen .option input{flex:none;display:grid;place-items:center;width:22px;height:22px;margin:0;border:2px solid var(--line);border-radius:50%;background:var(--surface);-webkit-appearance:none;appearance:none}
+.screen .option input:checked{border-color:var(--ink);background:var(--ink);box-shadow:inset 0 0 0 4px var(--surface)}
+.screen .opt-text{flex:1 1 auto;min-width:0;font-family:"Fraunces",Georgia,serif;font-size:21px;font-weight:500;line-height:1.3}
+.screen .badge{display:inline-flex;align-items:center;gap:4px;margin-left:auto;padding:1px 10px 1px 6px;border:1.5px solid currentColor;border-radius:6px;font-size:16px;font-weight:700;transform:rotate(-2deg)}
+.screen .badge+.badge{margin-left:6px}
+.screen .badge::before{content:"";width:16px;height:16px;background:currentColor;-webkit-mask:var(--i-check) center/contain no-repeat;mask:var(--i-check) center/contain no-repeat}
+.screen .badge-bad::before{-webkit-mask-image:var(--i-cross);mask-image:var(--i-cross)}
+.screen .badge-ok{color:var(--ok)}
+.screen .badge-bad{color:var(--bad)}
+.screen .option.is-wrong{background:var(--badtint);border:2px solid var(--bad)}
+.screen .option.is-wrong input:checked{border-color:var(--bad);background:var(--bad);box-shadow:inset 0 0 0 4px var(--badtint)}
+.screen .option.is-correct{background:var(--oktint);border:2px solid var(--ok)}
+.screen .option.is-dim .opt-text{color:var(--muted)}
+.screen .label{display:block;margin:0 0 6px;font-weight:700}
+.screen .field{display:block;width:100%;min-height:54px;padding:10px 14px;font:500 22px/1.3 "Fraunces",Georgia,serif;color:var(--ink);background:var(--surface);border:2px solid var(--line);border-radius:12px}
+.screen .field.is-ok{background:var(--oktint);border-color:var(--ok)}
+.screen .feedback{margin-top:18px;padding:16px;background:var(--surface);border:1.5px solid var(--line);border-radius:14px}
+.screen .feedback.is-bad{border-color:var(--bad)}
+.screen .feedback.is-ok{border-color:var(--ok)}
+.screen .fb-title{display:inline-flex;align-items:center;gap:8px;margin:2px 0 14px;padding:5px 14px 5px 10px;border:2.5px solid currentColor;border-radius:8px;font-family:"Atkinson Hyperlegible",sans-serif;font-size:18px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;transform:rotate(-3deg);animation:stamp .34s cubic-bezier(.2,.9,.3,1.25) both}
+.screen .fb-title::before{content:"";width:20px;height:20px;background:currentColor;-webkit-mask:var(--i-check) center/contain no-repeat;mask:var(--i-check) center/contain no-repeat}
+.screen .is-bad .fb-title{color:var(--bad);background:var(--badtint)}
+.screen .is-bad .fb-title::before{-webkit-mask-image:var(--i-cross);mask-image:var(--i-cross)}
+.screen .is-ok .fb-title{color:var(--ok);background:var(--oktint)}
+@keyframes stamp{from{opacity:0;transform:scale(1.7) rotate(-12deg)}to{opacity:1;transform:scale(1) rotate(-3deg)}}
+.screen .fb-row+.fb-row{margin-top:14px;padding-top:14px;border-top:1px dashed var(--line)}
+.screen .fb-label{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;margin-bottom:6px;font-weight:700}
+.screen .fb-label span[lang=en]{padding:0 8px;border-radius:6px;font-family:"Fraunces",Georgia,serif;font-size:20px;font-weight:600}
+.screen .is-yours .fb-label span[lang=en]{background:var(--badtint);color:var(--bad);text-decoration:line-through;text-decoration-thickness:2px}
+.screen .is-right .fb-label span[lang=en]{background:var(--oktint);color:var(--ok)}
+/* resultado */
+.screen .result-title{font-family:"Atkinson Hyperlegible",sans-serif;font-size:16px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--primary)}
+.screen .score-box{position:relative;margin:10px 0 24px;padding:18px 20px 20px;background:var(--surface);border:1.5px solid var(--line);border-radius:16px}
+.screen .score-box::before,.screen .score-box::after{content:"";position:absolute;top:96px;width:22px;height:22px;border:1.5px solid var(--line);border-radius:50%;background:var(--bg)}
+.screen .score-box::before{left:-12px}
+.screen .score-box::after{right:-12px}
+.screen .tally{display:flex;align-items:baseline;gap:4px;padding-bottom:14px;margin-bottom:14px;border-bottom:1.5px dashed var(--line);font-family:"Fraunces",Georgia,serif;line-height:1}
+.screen .tally .big{font-size:76px;font-weight:700}
+.screen .tally .of{font-size:34px;font-weight:500;color:var(--muted)}
+.screen .progress.final{margin:0 0 14px}
+.screen .score-box p{font-size:19px;font-weight:700}
+.screen .result h3{margin:0 0 12px;font-size:24px}
+.screen .review{display:grid;gap:14px;padding:0;list-style:none}
+.screen .review>li{padding:16px;background:var(--surface);border:1.5px solid var(--line);border-left:6px solid var(--bad);border-radius:14px}
+.screen .review>li>p:first-child{margin-bottom:12px;font-weight:700}
+.screen .review>li>p:first-child span[lang=en]{font-family:"Fraunces",Georgia,serif;font-size:19px;font-weight:500}
+
+@media (prefers-reduced-motion: reduce){.screen *,.screen *::before,.screen *::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="doc">
+<header class="ficha">
+  <p class="kicker">FEAT-003 · Fase A · Dirección A de 3 · maqueta estática</p>
+  <h1>Tinta y sello</h1>
+  <p class="idea">Un cuaderno de estudio bien editado: papel cálido, tinta y sellos de corrección. El inglés se escribe en serif, como en un libro; el español acompaña en una sans muy legible.</p>
+  <div class="fgrid">
+    <div>
+      <h2>Paleta</h2>
+      <ul class="swatches"><li><i style="background:var(--bg)"></i><span><b>Papel (fondo)</b><br><code>#F6F1E7</code></span></li><li><i style="background:var(--surface)"></i><span><b>Hoja (tarjetas)</b><br><code>#FFFDF8</code></span></li><li><i style="background:var(--ink)"></i><span><b>Tinta (texto)</b><br><code>#1F2433</code></span></li><li><i style="background:var(--muted)"></i><span><b>Tinta suave</b><br><code>#545A69</code></span></li><li><i style="background:var(--line)"></i><span><b>Borde</b><br><code>#857F70</code></span></li><li><i style="background:var(--primary)"></i><span><b>Terracota (acción)</b><br><code>#A63D24</code></span></li><li><i style="background:var(--spine2)"></i><span><b>Azul lomo</b><br><code>#2E4A7D</code></span></li><li><i style="background:var(--ok)"></i><span><b>Verde correcto</b><br><code>#1D6A43</code></span></li><li><i style="background:var(--bad)"></i><span><b>Rojo incorrecto</b><br><code>#A3302B</code></span></li><li><i style="background:var(--enbg)"></i><span><b>Marcador del inglés</b><br><code>#F0E0B4</code></span></li><li><i style="background:var(--focus)"></i><span><b>Foco</b><br><code>#2A55BE</code></span></li></ul>
+      <h2>Contrastes medidos (V1, fórmula WCAG 2.x)</h2>
+      <table class="ctable"><thead><tr><th>Muestra</th><th>Par y uso</th><th>Razón</th><th>AA</th></tr></thead><tbody><tr data-fg="ink" data-bg="bg" data-min="4.5"><td><span class="chip" style="color:var(--ink);background:var(--bg)">Aa</span></td><td><code>--ink</code> sobre <code>--bg</code><br>Texto principal sobre el papel</td><td class="ratio">13.73:1</td><td>Pasa (mín. 4.5:1)</td></tr><tr data-fg="ink" data-bg="surface" data-min="4.5"><td><span class="chip" style="color:var(--ink);background:var(--surface)">Aa</span></td><td><code>--ink</code> sobre <code>--surface</code><br>Texto en tarjetas, opciones y campo</td><td class="ratio">15.21:1</td><td>Pasa (mín. 4.5:1)</td></tr><tr data-fg="muted" data-bg="surface" data-min="4.5"><td><span class="chip" style="color:var(--muted);background:var(--surface)">Aa</span></td><td><code>--muted</code> sobre <code>--surface</code><br>Texto secundario: metadatos, «Pregunta 4 de 16»</td><td class="ratio">6.79:1</td><td>Pasa (mín. 4.5:1)</td></tr><tr data-fg="muted" data-bg="bg" data-min="4.5"><td><span class="chip" style="color:var(--muted);background:var(--bg)">Aa</span></td><td><code>--muted</code> sobre <code>--bg</code><br>Texto secundario sobre el papel</td><td class="ratio">6.13:1</td><td>Pasa (mín. 4.5:1)</td></tr><tr data-fg="primary" data-bg="surface" data-min="4.5"><td><span class="chip" style="color:var(--primary);background:var(--surface)">Aa</span></td><td><code>--primary</code> sobre <code>--surface</code><br>Encabezados-etiqueta («Objetivos») y números del repaso</td><td class="ratio">6.23:1</td><td>Pasa (mín. 4.5:1)</td></tr><tr data-fg="primary" data-bg="bg" data-min="4.5"><td><span class="chip" style="color:var(--primary);background:var(--bg)">Aa</span></td><td><code>--primary</code> sobre <code>--bg</code><br>Etiqueta «Resultado» sobre el papel</td><td class="ratio">5.63:1</td><td>Pasa (mín. 4.5:1)</td></tr><tr data-fg="onprimary" data-bg="primary" data-min="4.5"><td><span class="chip" style="color:var(--onprimary);background:var(--primary)">Aa</span></td><td><code>--onprimary</code> sobre <code>--primary</code><br>Texto de los botones</td><td class="ratio">6.34:1</td><td>Pasa (mín. 4.5:1)</td></tr><tr data-fg="link" data-bg="bg" data-min="4.5"><td><span class="chip" style="color:var(--link);background:var(--bg)">Aa</span></td><td><code>--link</code> sobre <code>--bg</code><br>Enlace «Volver al inicio»</td><td class="ratio">6.21:1</td><td>Pasa (mín. 4.5:1)</td></tr><tr data-fg="ink" data-bg="enbg" data-min="4.5"><td><span class="chip" style="color:var(--ink);background:var(--enbg)">Aa</span></td><td><code>--ink</code> sobre <code>--enbg</code><br>Inglés resaltado con marcador dentro del español</td><td class="ratio">11.80:1</td><td>Pasa (mín. 4.5:1)</td></tr><tr data-fg="ok" data-bg="oktint" data-min="4.5"><td><span class="chip" style="color:var(--ok);background:var(--oktint)">Aa</span></td><td><code>--ok</code> sobre <code>--oktint</code><br>Sello «Correcto» y rótulo «Correcta»</td><td class="ratio">5.54:1</td><td>Pasa (mín. 4.5:1)</td></tr><tr data-fg="bad" data-bg="badtint" data-min="4.5"><td><span class="chip" style="color:var(--bad);background:var(--badtint)">Aa</span></td><td><code>--bad</code> sobre <code>--badtint</code><br>Sello «Incorrecto» y rótulo «Tu respuesta»</td><td class="ratio">5.61:1</td><td>Pasa (mín. 4.5:1)</td></tr><tr data-fg="ink" data-bg="oktint" data-min="4.5"><td><span class="chip" style="color:var(--ink);background:var(--oktint)">Aa</span></td><td><code>--ink</code> sobre <code>--oktint</code><br>Opción correcta y campo acertado</td><td class="ratio">13.03:1</td><td>Pasa (mín. 4.5:1)</td></tr><tr data-fg="ink" data-bg="badtint" data-min="4.5"><td><span class="chip" style="color:var(--ink);background:var(--badtint)">Aa</span></td><td><code>--ink</code> sobre <code>--badtint</code><br>Opción elegida incorrecta</td><td class="ratio">12.45:1</td><td>Pasa (mín. 4.5:1)</td></tr><tr data-fg="line" data-bg="surface" data-min="3"><td><span class="chip" style="color:var(--line);background:var(--surface)">Aa</span></td><td><code>--line</code> sobre <code>--surface</code><br>Borde de opciones, campo y radios</td><td class="ratio">3.92:1</td><td>Pasa (mín. 3:1)</td></tr><tr data-fg="line" data-bg="bg" data-min="3"><td><span class="chip" style="color:var(--line);background:var(--bg)">Aa</span></td><td><code>--line</code> sobre <code>--bg</code><br>Perforación pendiente del progreso</td><td class="ratio">3.54:1</td><td>Pasa (mín. 3:1)</td></tr><tr data-fg="ok" data-bg="bg" data-min="3"><td><span class="chip" style="color:var(--ok);background:var(--bg)">Aa</span></td><td><code>--ok</code> sobre <code>--bg</code><br>Perforación acertada y borde de la opción correcta</td><td class="ratio">5.84:1</td><td>Pasa (mín. 3:1)</td></tr><tr data-fg="bad" data-bg="bg" data-min="3"><td><span class="chip" style="color:var(--bad);background:var(--bg)">Aa</span></td><td><code>--bad</code> sobre <code>--bg</code><br>Perforación fallada y borde de la opción elegida</td><td class="ratio">6.19:1</td><td>Pasa (mín. 3:1)</td></tr><tr data-fg="surface" data-bg="ok" data-min="3"><td><span class="chip" style="color:var(--surface);background:var(--ok)">Aa</span></td><td><code>--surface</code> sobre <code>--ok</code><br>Ícono ✓ dentro de la perforación</td><td class="ratio">6.47:1</td><td>Pasa (mín. 3:1)</td></tr><tr data-fg="surface" data-bg="bad" data-min="3"><td><span class="chip" style="color:var(--surface);background:var(--bad)">Aa</span></td><td><code>--surface</code> sobre <code>--bad</code><br>Ícono ✗ dentro de la perforación</td><td class="ratio">6.85:1</td><td>Pasa (mín. 3:1)</td></tr><tr data-fg="focus" data-bg="bg" data-min="3"><td><span class="chip" style="color:var(--focus);background:var(--bg)">Aa</span></td><td><code>--focus</code> sobre <code>--bg</code><br>Anillo de foco sobre el papel</td><td class="ratio">5.94:1</td><td>Pasa (mín. 3:1)</td></tr><tr data-fg="focus" data-bg="surface" data-min="3"><td><span class="chip" style="color:var(--focus);background:var(--surface)">Aa</span></td><td><code>--focus</code> sobre <code>--surface</code><br>Anillo de foco sobre tarjetas</td><td class="ratio">6.58:1</td><td>Pasa (mín. 3:1)</td></tr></tbody></table>
+      <p class="legend-note">Mínimos: 4.5:1 en texto normal; 3:1 en texto grande, bordes de controles, foco e íconos de estado. Calculado por script desde estos mismos tokens.</p>
+    </div>
+    <div>
+      <h2>Tipografía</h2>
+      <ul><li><b>Fraunces</b> (serif de display, licencia OFL): títulos y <b>todo el inglés</b> (enunciados 24 px, opciones 21 px, respuestas).</li><li><b>Atkinson Hyperlegible</b> (OFL, diseñada para baja visión): interfaz y explicaciones en español, 17 px; nada de texto por debajo de 16 px.</li><li>El idioma se distingue también por la letra, no solo por el marcado.</li></ul>
+      <h2>Forma de los componentes</h2>
+      <ul><li>Tarjetas de papel con borde fino de 1.5 px y radio de 14 px; lomo de color en las tarjetas del inicio.</li><li>Botón píldora terracota con sombra corta.</li><li>Rótulos de estado como sellos con borde.</li></ul>
+      <h2>Movimiento</h2>
+      <ul><li>«Correcto» o «Incorrecto» cae como un sello (340 ms). Nada más se mueve.</li><li>Con <code>prefers-reduced-motion</code>, el sello aparece quieto.</li></ul>
+      <h2>Qué la hace «juego» (sin infantilizar)</h2>
+      <ul><li>Sellos de corrección.</li><li>Perforaciones de progreso: una por pregunta, con ✓ o ✗.</li><li>Un boleto de resultado con el puntaje grande.</li><li>Recompensa sobria, de cuaderno de adulto.</li></ul>
+      <h2>Riesgo</h2>
+      <p>Es la más tranquila: si Jonattan busca energía de juego, puede sentirse «bonita pero de estudio».</p>
+      <p class="legend-note">Contenido real de <code>content/art-2-comparatives-superlatives</code> y <code>art-1</code>. Partida de ejemplo: 12 de 16 (falla las preguntas 4, 6, 10 y 16). Fuentes desde Google Fonts solo en esta maqueta; en producción, <code>next/font</code>. F1 y D2: ver <code>01-spec.md</code>.</p>
+    </div>
+  </div>
+</header>
+<div class="frames">
+<figure class="frame"><figcaption><span>1</span>Inicio</figcaption><div class="phone"><div class="screen"><div class="m home">
+  <div class="hero"><svg class="stamp" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="50" cy="50" r="39" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="3 3"/><text x="50" y="47" text-anchor="middle" font-family="Fraunces, Georgia, serif" font-size="26" font-weight="700" fill="currentColor">Aa</text><text x="50" y="68" text-anchor="middle" font-family="Atkinson Hyperlegible, sans-serif" font-size="10" font-weight="700" letter-spacing="2" fill="currentColor">ES · EN</text></svg>
+    <h1>Práctica de inglés</h1>
+    <p class="lede">Material alternativo para practicar inglés: juegos, audios y videos con ejercicios, pensado para adultos hispanohablantes.</p>
+  </div>
+  <h2>Actividades</h2>
+  <ul class="activity-list"><li><a href="#">Lectura: ¿museo o murales?</a><ul class="activity-meta"><li>Nivel A2</li><li>9 a 11 minutos</li><li>8 preguntas</li></ul></li><li><a href="#">Comparativos y superlativos: comparar arte</a><ul class="activity-meta"><li>Nivel A2</li><li>11 a 13 minutos</li><li>16 preguntas</li></ul></li></ul>
+</div></div></div><p class="note">Solo visual. El <code>h1</code> sigue siendo exactamente «Práctica de inglés» y toda la tarjeta es clicable con el mismo enlace.</p></figure><figure class="frame"><figcaption><span>2</span>Pantalla inicial de art-2</figcaption><div class="phone"><div class="screen"><div class="m act intro">
+  <p class="back"><a href="#">Volver al inicio</a></p>
+  <div class="head"><h1>Comparativos y superlativos: comparar arte</h1><ul class="activity-meta"><li>Nivel A2</li><li>11 a 13 minutos</li><li>16 preguntas</li></ul></div>
+  <section class="block objectives"><h2>Objetivos</h2><ul><li>Escribir el comparativo y el superlativo de adjetivos regulares e irregulares con la ortografía correcta, como <i lang="en" translate="no">bigger</i>, <i lang="en" translate="no">the easiest</i>, <i lang="en" translate="no">more colorful</i> y <i lang="en" translate="no">better</i>.</li><li>Elegir la estructura correcta para comparar y expresar preferencias sin calcar el español: <i lang="en" translate="no">bigger than</i>, <i lang="en" translate="no">the best mural in the city</i>, <i lang="en" translate="no">I prefer murals to paintings</i>.</li></ul></section>
+  <section class="block instructions"><h2>Instrucciones</h2><p>Lee el repaso de reglas. Después responde cada pregunta: en unas eliges una opción y en otras escribes el comparativo o el superlativo de la palabra entre paréntesis. Escribe en el espacio en blanco únicamente lo que falta; si <i lang="en" translate="no">the</i> está inmediatamente antes de ese espacio, no lo vuelvas a escribir. La ortografía cuenta, así que revisa antes de elegir Comprobar. Tienes un solo intento por pregunta y puedes releer el repaso cuando quieras.</p></section>
+  <section class="quiz">
+    <div class="block support"><h2>Repaso: cómo comparar en inglés</h2><div class="support-text"><p>El comparativo compara dos cosas y lleva <i lang="en" translate="no">than</i>: <i lang="en" translate="no">bigger than</i>. El superlativo marca el extremo de un grupo y lleva <i lang="en" translate="no">the</i>: <i lang="en" translate="no">the biggest</i>.</p><p>Adjetivos de una sílaba: agregan <i lang="en" translate="no">-er</i> o <i lang="en" translate="no">-est</i> (<i lang="en" translate="no">old</i>, <i lang="en" translate="no">older</i>, <i lang="en" translate="no">the oldest</i>). Si terminan en consonante, vocal y consonante, duplican la última letra (<i lang="en" translate="no">big</i>, <i lang="en" translate="no">bigger</i>), salvo si terminan en <i lang="en" translate="no">w</i> (<i lang="en" translate="no">new</i>, <i lang="en" translate="no">newer</i>). Si terminan en <i lang="en" translate="no">e</i>, solo agregan <i lang="en" translate="no">-r</i> o <i lang="en" translate="no">-st</i> (<i lang="en" translate="no">nice</i>, <i lang="en" translate="no">nicer</i>).</p><p>De dos sílabas o más: usan <i lang="en" translate="no">more</i> y <i lang="en" translate="no">the most</i> (<i lang="en" translate="no">more colorful</i>, <i lang="en" translate="no">the most famous</i>). Si terminan en <i lang="en" translate="no">y</i>, la <i lang="en" translate="no">y</i> cambia por <i lang="en" translate="no">i</i> y agregan <i lang="en" translate="no">-er</i> o <i lang="en" translate="no">-est</i> (<i lang="en" translate="no">easy</i>, <i lang="en" translate="no">the easiest</i>).</p><p>Nunca se combinan <i lang="en" translate="no">more</i> y <i lang="en" translate="no">-er</i>: se dice <i lang="en" translate="no">bigger</i>, no <i lang="en" translate="no">more bigger</i>.</p><p>Irregulares: <i lang="en" translate="no">good</i>, <i lang="en" translate="no">better</i>, <i lang="en" translate="no">the best</i>; <i lang="en" translate="no">bad</i>, <i lang="en" translate="no">worse</i>, <i lang="en" translate="no">the worst</i>; <i lang="en" translate="no">far</i>, <i lang="en" translate="no">farther</i>, <i lang="en" translate="no">the farthest</i>.</p><p>Con lugares, el superlativo lleva <i lang="en" translate="no">in</i>: <i lang="en" translate="no">the best mural in the city</i>. Preferencias: <i lang="en" translate="no">I prefer murals to paintings</i>, <i lang="en" translate="no">I like murals more than paintings</i>.</p></div></div>
+    <button type="button" class="btn">Empezar</button>
+  </section>
+</div></div></div><p class="note">Solo visual: mismo orden y mismos textos que hoy (objetivos, instrucciones, repaso y Empezar), ahora en bloques con jerarquía.</p></figure><figure class="frame"><figcaption><span>3</span>Opción múltiple: Incorrecto (pregunta 4)</figcaption><div class="phone"><div class="screen"><div class="m act play">
+  <div class="topbar"><p class="back"><a href="#">Volver al inicio</a></p><h1>Comparativos y superlativos: comparar arte</h1></div>
+  <section class="quiz">
+    <div class="progress" aria-hidden="true"><span class="pip ok"></span><span class="pip ok"></span><span class="pip ok"></span><span class="pip bad cur"></span><span class="pip todo"></span><span class="pip todo"></span><span class="pip todo"></span><span class="pip todo"></span><span class="pip todo"></span><span class="pip todo"></span><span class="pip todo"></span><span class="pip todo"></span><span class="pip todo"></span><span class="pip todo"></span><span class="pip todo"></span><span class="pip todo"></span></div>
+    <h2 class="q-heading">Pregunta 4 de 16</h2>
+    <details class="reread"><summary>Releer el texto: Repaso: cómo comparar en inglés</summary><div class="support-text"><p>El comparativo compara dos cosas y lleva <i lang="en" translate="no">than</i>: <i lang="en" translate="no">bigger than</i>. El superlativo marca el extremo de un grupo y lleva <i lang="en" translate="no">the</i>: <i lang="en" translate="no">the biggest</i>.</p><p>Adjetivos de una sílaba: agregan <i lang="en" translate="no">-er</i> o <i lang="en" translate="no">-est</i> (<i lang="en" translate="no">old</i>, <i lang="en" translate="no">older</i>, <i lang="en" translate="no">the oldest</i>). Si terminan en consonante, vocal y consonante, duplican la última letra (<i lang="en" translate="no">big</i>, <i lang="en" translate="no">bigger</i>), salvo si terminan en <i lang="en" translate="no">w</i> (<i lang="en" translate="no">new</i>, <i lang="en" translate="no">newer</i>). Si terminan en <i lang="en" translate="no">e</i>, solo agregan <i lang="en" translate="no">-r</i> o <i lang="en" translate="no">-st</i> (<i lang="en" translate="no">nice</i>, <i lang="en" translate="no">nicer</i>).</p><p>De dos sílabas o más: usan <i lang="en" translate="no">more</i> y <i lang="en" translate="no">the most</i> (<i lang="en" translate="no">more colorful</i>, <i lang="en" translate="no">the most famous</i>). Si terminan en <i lang="en" translate="no">y</i>, la <i lang="en" translate="no">y</i> cambia por <i lang="en" translate="no">i</i> y agregan <i lang="en" translate="no">-er</i> o <i lang="en" translate="no">-est</i> (<i lang="en" translate="no">easy</i>, <i lang="en" translate="no">the easiest</i>).</p><p>Nunca se combinan <i lang="en" translate="no">more</i> y <i lang="en" translate="no">-er</i>: se dice <i lang="en" translate="no">bigger</i>, no <i lang="en" translate="no">more bigger</i>.</p><p>Irregulares: <i lang="en" translate="no">good</i>, <i lang="en" translate="no">better</i>, <i lang="en" translate="no">the best</i>; <i lang="en" translate="no">bad</i>, <i lang="en" translate="no">worse</i>, <i lang="en" translate="no">the worst</i>; <i lang="en" translate="no">far</i>, <i lang="en" translate="no">farther</i>, <i lang="en" translate="no">the farthest</i>.</p><p>Con lugares, el superlativo lleva <i lang="en" translate="no">in</i>: <i lang="en" translate="no">the best mural in the city</i>. Preferencias: <i lang="en" translate="no">I prefer murals to paintings</i>, <i lang="en" translate="no">I like murals more than paintings</i>.</p></div></details>
+    <form class="form"><fieldset class="fieldset" disabled>
+      <legend class="legend"><span lang="en" translate="no">It's the most colorful mural <span class="gap" aria-hidden="true"></span><span class="vh" lang="es">(espacio en blanco)</span> the city.</span></legend>
+      <div class="options"><label class="option is-chosen is-wrong"><input type="radio" name="q4" disabled checked><span class="opt-text" lang="en" translate="no">of</span><span class="badge badge-bad">Tu respuesta</span></label><label class="option is-correct"><input type="radio" name="q4" disabled><span class="opt-text" lang="en" translate="no">in</span><span class="badge badge-ok">Correcta</span></label><label class="option is-dim"><input type="radio" name="q4" disabled><span class="opt-text" lang="en" translate="no">than</span></label></div>
+    </fieldset></form>
+    <div class="feedback is-bad" role="group" aria-label="Retroalimentación">
+      <h3 class="fb-title">Incorrecto</h3>
+      <div class="fb-row is-yours"><p class="fb-label">Tu respuesta: <span lang="en" translate="no">of</span></p><p>En español decimos "el mural más colorido de la ciudad", pero en inglés, con lugares como <i lang="en" translate="no">the city</i> o <i lang="en" translate="no">the world</i>, después del superlativo va <i lang="en" translate="no">in</i>, no <i lang="en" translate="no">of</i>.</p></div>
+      <div class="fb-row is-right"><p class="fb-label">Respuesta correcta: <span lang="en" translate="no">in</span></p><p>Con lugares y grupos, después del superlativo va <i lang="en" translate="no">in</i>: <i lang="en" translate="no">the most colorful mural in the city</i>, <i lang="en" translate="no">the best painter in the class</i>.</p></div>
+    </div>
+    <button type="button" class="btn is-focus-demo">Siguiente</button>
+  </section>
+</div></div></div><p class="note">Cabecera compacta: <b>F1</b> (software-engineer). Rótulos sin paréntesis: <b>D2</b> (cambia una aserción de QuizView.test.tsx). El botón muestra el foco de teclado (V3).</p></figure><figure class="frame"><figcaption><span>4</span>Respuesta escrita: Correcto (pregunta 9)</figcaption><div class="phone"><div class="screen"><div class="m act play">
+  <div class="topbar"><p class="back"><a href="#">Volver al inicio</a></p><h1>Comparativos y superlativos: comparar arte</h1></div>
+  <section class="quiz">
+    <div class="progress" aria-hidden="true"><span class="pip ok"></span><span class="pip ok"></span><span class="pip ok"></span><span class="pip bad"></span><span class="pip ok"></span><span class="pip bad"></span><span class="pip ok"></span><span class="pip ok"></span><span class="pip ok cur"></span><span class="pip todo"></span><span class="pip todo"></span><span class="pip todo"></span><span class="pip todo"></span><span class="pip todo"></span><span class="pip todo"></span><span class="pip todo"></span></div>
+    <h2 class="q-heading">Pregunta 9 de 16</h2>
+    <details class="reread"><summary>Releer el texto: Repaso: cómo comparar en inglés</summary><div class="support-text"><p>El comparativo compara dos cosas y lleva <i lang="en" translate="no">than</i>: <i lang="en" translate="no">bigger than</i>. El superlativo marca el extremo de un grupo y lleva <i lang="en" translate="no">the</i>: <i lang="en" translate="no">the biggest</i>.</p><p>Adjetivos de una sílaba: agregan <i lang="en" translate="no">-er</i> o <i lang="en" translate="no">-est</i> (<i lang="en" translate="no">old</i>, <i lang="en" translate="no">older</i>, <i lang="en" translate="no">the oldest</i>). Si terminan en consonante, vocal y consonante, duplican la última letra (<i lang="en" translate="no">big</i>, <i lang="en" translate="no">bigger</i>), salvo si terminan en <i lang="en" translate="no">w</i> (<i lang="en" translate="no">new</i>, <i lang="en" translate="no">newer</i>). Si terminan en <i lang="en" translate="no">e</i>, solo agregan <i lang="en" translate="no">-r</i> o <i lang="en" translate="no">-st</i> (<i lang="en" translate="no">nice</i>, <i lang="en" translate="no">nicer</i>).</p><p>De dos sílabas o más: usan <i lang="en" translate="no">more</i> y <i lang="en" translate="no">the most</i> (<i lang="en" translate="no">more colorful</i>, <i lang="en" translate="no">the most famous</i>). Si terminan en <i lang="en" translate="no">y</i>, la <i lang="en" translate="no">y</i> cambia por <i lang="en" translate="no">i</i> y agregan <i lang="en" translate="no">-er</i> o <i lang="en" translate="no">-est</i> (<i lang="en" translate="no">easy</i>, <i lang="en" translate="no">the easiest</i>).</p><p>Nunca se combinan <i lang="en" translate="no">more</i> y <i lang="en" translate="no">-er</i>: se dice <i lang="en" translate="no">bigger</i>, no <i lang="en" translate="no">more bigger</i>.</p><p>Irregulares: <i lang="en" translate="no">good</i>, <i lang="en" translate="no">better</i>, <i lang="en" translate="no">the best</i>; <i lang="en" translate="no">bad</i>, <i lang="en" translate="no">worse</i>, <i lang="en" translate="no">the worst</i>; <i lang="en" translate="no">far</i>, <i lang="en" translate="no">farther</i>, <i lang="en" translate="no">the farthest</i>.</p><p>Con lugares, el superlativo lleva <i lang="en" translate="no">in</i>: <i lang="en" translate="no">the best mural in the city</i>. Preferencias: <i lang="en" translate="no">I prefer murals to paintings</i>, <i lang="en" translate="no">I like murals more than paintings</i>.</p></div></details>
+    <form class="form">
+      <p class="prompt" lang="en" translate="no">Diego's new mural is <span class="gap" aria-hidden="true"></span><span class="vh" lang="es">(espacio en blanco)</span> (big) than his first one.</p>
+      <label class="label" for="f-q9-tinta-y-sello">Tu respuesta</label><input id="f-q9-tinta-y-sello" class="field is-ok" type="text" lang="en" value="bigger" readonly autocomplete="off" spellcheck="false">
+    </form>
+    <div class="feedback is-ok" role="group" aria-label="Retroalimentación">
+      <h3 class="fb-title">Correcto</h3>
+      <p><i lang="en" translate="no">Big</i> termina en consonante, vocal y consonante, así que se duplica la última letra antes de <i lang="en" translate="no">-er</i>: <i lang="en" translate="no">bigger</i>, con dos <i lang="en" translate="no">g</i>. No se dice <i lang="en" translate="no">more big</i>.</p>
+    </div>
+    <button type="button" class="btn">Siguiente</button>
+  </section>
+</div></div></div><p class="note">Cabecera compacta: <b>F1</b>. El resto es visual: el progreso se deriva del estado que ya existe.</p></figure><figure class="frame"><figcaption><span>5</span>Resultado (12 de 16)</figcaption><div class="phone"><div class="screen"><div class="m act result">
+  <div class="topbar"><p class="back"><a href="#">Volver al inicio</a></p><h1>Comparativos y superlativos: comparar arte</h1></div>
+  <section class="quiz">
+    <h2 class="result-title">Resultado</h2>
+    <div class="score-box"><div class="tally" aria-hidden="true"><span class="big">12</span><span class="of">/16</span></div><div class="progress final" aria-hidden="true"><span class="pip ok"></span><span class="pip ok"></span><span class="pip ok"></span><span class="pip bad"></span><span class="pip ok"></span><span class="pip bad"></span><span class="pip ok"></span><span class="pip ok"></span><span class="pip ok"></span><span class="pip bad"></span><span class="pip ok"></span><span class="pip ok"></span><span class="pip ok"></span><span class="pip ok"></span><span class="pip ok"></span><span class="pip bad"></span></div><p>Acertaste 12 de 16.</p></div>
+    <h3>Para repasar</h3>
+    <ul class="review"><li><p>Pregunta 4: <span lang="en" translate="no">It's the most colorful mural <span class="gap" aria-hidden="true"></span><span class="vh" lang="es">(espacio en blanco)</span> the city.</span></p><div class="fb-row is-yours"><p class="fb-label">Tu respuesta: <span lang="en" translate="no">of</span></p><p>En español decimos "el mural más colorido de la ciudad", pero en inglés, con lugares como <i lang="en" translate="no">the city</i> o <i lang="en" translate="no">the world</i>, después del superlativo va <i lang="en" translate="no">in</i>, no <i lang="en" translate="no">of</i>.</p></div><div class="fb-row is-right"><p class="fb-label">Respuesta correcta: <span lang="en" translate="no">in</span></p><p>Con lugares y grupos, después del superlativo va <i lang="en" translate="no">in</i>: <i lang="en" translate="no">the most colorful mural in the city</i>, <i lang="en" translate="no">the best painter in the class</i>.</p></div></li><li><p>Pregunta 6: <span lang="en" translate="no">Which sentence is correct?</span></p><div class="fb-row is-yours"><p class="fb-label">Tu respuesta: <span lang="en" translate="no">I like more the murals than the paintings.</span></p><p>Es la traducción palabra por palabra de "me gustan más los murales que las pinturas". En inglés <i lang="en" translate="no">more than</i> va después de lo que te gusta, y para hablar de murales en general no se usa <i lang="en" translate="no">the</i>: <i lang="en" translate="no">I like murals more than paintings</i>.</p></div><div class="fb-row is-right"><p class="fb-label">Respuesta correcta: <span lang="en" translate="no">I like murals more than paintings.</span></p><p>El orden es <i lang="en" translate="no">I like</i>, luego lo que te gusta más y al final <i lang="en" translate="no">more than</i> con lo otro: <i lang="en" translate="no">I like murals more than paintings</i>. También es correcto <i lang="en" translate="no">I like murals better than paintings</i>.</p></div></li><li><p>Pregunta 10: <span lang="en" translate="no">There are many ways to start making art. Drawing with a pencil is the <span class="gap" aria-hidden="true"></span><span class="vh" lang="es">(espacio en blanco)</span> (easy) one.</span></p><div class="fb-row is-yours"><p class="fb-label">Tu respuesta: <span lang="en" translate="no">easyest</span></p></div><div class="fb-row is-right"><p class="fb-label">Respuesta correcta: <span lang="en" translate="no">easiest</span></p><p>Se habla de la forma más fácil entre muchas, así que va el superlativo. <i lang="en" translate="no">Easy</i> termina en <i lang="en" translate="no">y</i>: la <i lang="en" translate="no">y</i> cambia por <i lang="en" translate="no">i</i> y se agrega <i lang="en" translate="no">-est</i>, <i lang="en" translate="no">easiest</i>. Como <i lang="en" translate="no">the</i> ya está en la oración, no se repite.</p></div></li><li><p>Pregunta 16: <span lang="en" translate="no">The new art museum is <span class="gap" aria-hidden="true"></span><span class="vh" lang="es">(espacio en blanco)</span> (far) from my house than the old one, so I take the bus.</span></p><div class="fb-row is-yours"><p class="fb-label">Tu respuesta: <span lang="en" translate="no">farer</span></p></div><div class="fb-row is-right"><p class="fb-label">Respuesta correcta: <span lang="en" translate="no">farther</span></p><p><i lang="en" translate="no">Far</i> es irregular: <i lang="en" translate="no">far</i>, <i lang="en" translate="no">farther</i>, <i lang="en" translate="no">the farthest</i>. En inglés americano se prefiere <i lang="en" translate="no">farther</i> para distancias físicas, aunque <i lang="en" translate="no">further</i> también se acepta. Se comparan dos museos, por eso va el comparativo con <i lang="en" translate="no">than</i>.</p></div></li></ul>
+    <button type="button" class="btn">Repetir actividad</button>
+  </section>
+</div></div></div><p class="note">Cabecera compacta: <b>F1</b>. Puntaje gráfico decorativo (<code>aria-hidden</code>); el texto «Acertaste 12 de 16.» no cambia.</p></figure>
+</div>
+</main>
+</body>
+</html>

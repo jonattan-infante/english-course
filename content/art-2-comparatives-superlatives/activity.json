@@ -20,8 +20,8 @@
     "title": "Repaso: cómo comparar en inglés",
     "paragraphs": [
       "El comparativo compara dos cosas y lleva `than`: `bigger than`. El superlativo marca el extremo de un grupo y lleva `the`: `the biggest`.",
-      "Adjetivos de una sílaba: agregan `-er` o `-est` (`old`, `older`, `the oldest`). Si terminan en consonante, vocal y consonante, duplican la última letra (`big`, `bigger`), salvo si terminan en `w` (`new`, `newer`). Si terminan en `e`, solo agregan `-r` o `-st` (`nice`, `nicer`).",
-      "De dos sílabas o más: usan `more` y `the most` (`more colorful`, `the most famous`). Si terminan en `y`, la `y` cambia por `i` y agregan `-er` o `-est` (`easy`, `the easiest`).",
+      "Adjetivos de una sílaba: agregan `-er` o `-est` (`old`, `older`, `the oldest`). Si terminan en consonante, vocal y consonante, duplican la última letra (`big`, `bigger`), salvo si terminan en «w» (`new`, `newer`). Si terminan en «e», solo agregan `-r` o `-st` (`nice`, `nicer`).",
+      "De dos sílabas o más: usan `more` y `the most` (`more colorful`, `the most famous`). Si terminan en «y», la «y» cambia por «i» y agregan `-er` o `-est` (`easy`, `the easiest`).",
       "Nunca se combinan `more` y `-er`: se dice `bigger`, no `more bigger`.",
       "Irregulares: `good`, `better`, `the best`; `bad`, `worse`, `the worst`; `far`, `farther`, `the farthest`.",
       "Con lugares, el superlativo lleva `in`: `the best mural in the city`. Preferencias: `I prefer murals to paintings`, `I like murals more than paintings`."
@@ -37,7 +37,7 @@
         {
           "text": "that",
           "correct": false,
-          "feedback": "En español se dice \"más grande que\", pero ese \"que\" no se traduce como `that`: después de un comparativo va `than`."
+          "feedback": "En español se dice «más grande que», pero ese «que» no se traduce como `that`: después de un comparativo va `than`."
         },
         {
           "text": "than",
@@ -47,7 +47,7 @@
         {
           "text": "then",
           "correct": false,
-          "feedback": "`Then` significa \"después\" o \"entonces\". Se escribe casi igual que `than`, pero para comparar se usa `than`."
+          "feedback": "`Then` significa «después» o «entonces». Se escribe casi igual que `than`, pero para comparar se usa `than`."
         }
       ]
     },
@@ -70,7 +70,7 @@
         {
           "text": "The new gallery is bigger than the old one.",
           "correct": true,
-          "feedback": "Los adjetivos cortos como `big` forman el comparativo con `-er`, y aquí se duplica la `g`: `bigger than`. No llevan `more`."
+          "feedback": "Los adjetivos cortos como `big` forman el comparativo con `-er`, y aquí se duplica la «g»: `bigger than`. No llevan `more`."
         }
       ]
     },
@@ -88,7 +88,7 @@
         {
           "text": "the most good",
           "correct": false,
-          "feedback": "`Good` es irregular, como \"bueno\" en español, que tiene \"mejor\": su superlativo no se forma con `most`. Se dice `the best`, igual que decimos \"la mejor pintora\"."
+          "feedback": "`Good` es irregular, como «bueno» en español, que tiene «mejor»: su superlativo no se forma con `most`. Se dice `the best`, igual que decimos «la mejor pintora»."
         },
         {
           "text": "the goodest",
@@ -106,7 +106,7 @@
         {
           "text": "of",
           "correct": false,
-          "feedback": "En español decimos \"el mural más colorido de la ciudad\", pero en inglés, con lugares como `the city` o `the world`, después del superlativo va `in`, no `of`."
+          "feedback": "En español decimos «el mural más colorido de la ciudad», pero en inglés, con lugares como `the city` o `the world`, después del superlativo va `in`, no `of`."
         },
         {
           "text": "in",
@@ -134,7 +134,7 @@
         {
           "text": "than",
           "correct": false,
-          "feedback": "En inglés `prefer` va con `to`, no con `than`, igual que en español lo normal es \"prefiero los murales a las pinturas\", con \"a\" y no con \"que\". `Than` acompaña a comparativos como `more` o `bigger`."
+          "feedback": "En inglés `prefer` va con `to`, no con `than`, igual que en español lo normal es «prefiero los murales a las pinturas», con «a» y no con «que». `Than` acompaña a comparativos como `more` o `bigger`."
         },
         {
           "text": "that",
@@ -152,7 +152,7 @@
         {
           "text": "I like more the murals than the paintings.",
           "correct": false,
-          "feedback": "Es la traducción palabra por palabra de \"me gustan más los murales que las pinturas\". En inglés `more than` va después de lo que te gusta, y para hablar de murales en general no se usa `the`: `I like murals more than paintings`."
+          "feedback": "Es la traducción palabra por palabra de «me gustan más los murales que las pinturas». En inglés `more than` va después de lo que te gusta, y para hablar de murales en general no se usa `the`: `I like murals more than paintings`."
         },
         {
           "text": "I more like murals than paintings.",
@@ -191,7 +191,7 @@
       "prompt": "Diego's new mural is ___ than his first one.",
       "hint": "big",
       "answerKey": ["bigger"],
-      "feedback": "`Big` termina en consonante, vocal y consonante, así que se duplica la última letra antes de `-er`: `bigger`, con dos `g`. No se dice `more big`."
+      "feedback": "`Big` termina en consonante, vocal y consonante, así que se duplica la última letra antes de `-er`: `bigger`, con dos «g». No se dice `more big`."
     },
     {
       "id": "q10",
@@ -200,7 +200,7 @@
       "prompt": "There are many ways to start making art. Drawing with a pencil is the ___ one.",
       "hint": "easy",
       "answerKey": ["easiest"],
-      "feedback": "Se habla de la forma más fácil entre muchas, así que va el superlativo. `Easy` termina en `y`: la `y` cambia por `i` y se agrega `-est`, `easiest`. Como `the` ya está en la oración, no se repite."
+      "feedback": "Se habla de la forma más fácil entre muchas, así que va el superlativo. `Easy` termina en «y»: la «y» cambia por «i» y se agrega `-est`, `easiest`. Como `the` ya está en la oración, no se repite."
     },
     {
       "id": "q11",
@@ -209,7 +209,7 @@
       "prompt": "The paintings in the new gallery are ___ than the ones in the old gallery.",
       "hint": "nice",
       "answerKey": ["nicer"],
-      "feedback": "`Nice` ya termina en `e`, así que solo se agrega `-r`: `nicer`. Lo mismo pasa con `large` y `larger`."
+      "feedback": "`Nice` ya termina en «e», así que solo se agrega `-r`: `nicer`. Lo mismo pasa con `large` y `larger`."
     },
     {
       "id": "q12",
@@ -218,7 +218,7 @@
       "prompt": "Street art is usually ___ than the old portraits in the museum.",
       "hint": "colorful",
       "answerKey": ["more colorful"],
-      "feedback": "`Colorful` tiene tres sílabas, por eso forma el comparativo con `more` delante y no con `-er`: `more colorful`. Estas actividades siguen la ortografía americana, que lo escribe sin `u`; la británica sí lleva `u`, así que no es un error en inglés, pero aquí se pide la forma americana."
+      "feedback": "`Colorful` tiene tres sílabas, por eso forma el comparativo con `more` delante y no con `-er`: `more colorful`. Estas actividades siguen la ortografía americana, que lo escribe sin «u»; la británica sí lleva «u», así que no es un error en inglés, pero aquí se pide la forma americana."
     },
     {
       "id": "q13",
@@ -227,7 +227,7 @@
       "prompt": "Marcus says this is the ___ mural in the neighborhood. Everyone takes photos of it.",
       "hint": "famous",
       "answerKey": ["most famous"],
-      "feedback": "`Famous` tiene dos sílabas y no termina en `y`, así que el superlativo se forma con `most`. Como `the` ya está en la oración, se escribe `most famous`. Fíjate también en `in the neighborhood`: con lugares, el superlativo va con `in`."
+      "feedback": "`Famous` tiene dos sílabas y no termina en «y», así que el superlativo se forma con `most`. Como `the` ya está en la oración, se escribe `most famous`. Fíjate también en `in the neighborhood`: con lugares, el superlativo va con `in`."
     },
     {
       "id": "q14",

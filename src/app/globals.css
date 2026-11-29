@@ -1,4 +1,78 @@
-/* Estilos base mínimos: legibles desde 360 px y con foco visible para teclado. */
+/* Identidad «Mosaico» (FEAT-003). Fuente única de los tokens: este :root. Su
+   documentación (valores, usos y contrastes medidos) vive en
+   docs/standards/diseno-visual.md → «Identidad vigente». Ningún color se escribe
+   fuera de este bloque: los CSS Modules usan var(--…). */
+
+:root {
+  /* Color: superficies y texto */
+  --color-bg: #fbf8f3;
+  --color-surface: #ffffff;
+  --color-ink: #151515;
+  --color-muted: #4d4d4d;
+  --color-line: #151515;
+  /* Color: acción, enlace y foco */
+  --color-primary: #2340d9;
+  --color-on-primary: #ffffff;
+  --color-link: #1f38c4;
+  --color-focus: #2340d9;
+  /* Color: estados */
+  --color-ok: #0f6e52;
+  --color-ok-tint: #dcf2e8;
+  --color-bad: #b32e18;
+  --color-bad-tint: #fce4de;
+  /* Color: inglés dentro de un texto en español */
+  --color-en-bg: #ffe69e;
+  /* Color: teselas decorativas (nunca con texto que no sea --color-ink, salvo cobalto) */
+  --color-tomato: #f0552f;
+  --color-sun: #ffc93c;
+  --color-teal: #14a38b;
+  --color-pink: #f7a1c4;
+
+  /* Tipografía: tamaños (las familias se definen en body, con next/font) */
+  --text-sm: 1rem; /* 16 px: metadatos, rótulos, etiquetas; nunca menos */
+  --text-body: 1.0625rem; /* 17 px: interfaz y explicaciones en español */
+  --text-lg: 1.1875rem; /* 19 px: botones, encabezado de pregunta */
+  --text-option: 1.375rem; /* 22 px: opciones y campo, en inglés */
+  --text-prompt: 1.625rem; /* 26 px: enunciados en inglés */
+  --text-h2: 1.375rem; /* 22 px */
+  --text-h1: 2.0625rem; /* 33 px: título de la actividad en la pantalla inicial */
+  --text-hero: 2.875rem; /* 46 px: título del inicio */
+  --leading-body: 1.55;
+  --leading-tight: 1.1;
+
+  /* Espaciado (múltiplos de 4 px) */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+
+  /* Forma: bordes de tinta, radios y sombra sólida desplazada */
+  --border-width: 2px;
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 14px;
+  --radius-pill: 999px;
+  --shadow-sm: 3px 3px 0 var(--color-ink);
+  --shadow-md: 4px 4px 0 var(--color-ink);
+  --shadow-lg: 5px 5px 0 var(--color-ink);
+  --tap-min: 44px;
+  --content-max: 40rem;
+
+  /* Íconos: SVG propios como máscara; el color sale de currentColor o de un token */
+  --icon-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --icon-cross: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6.5 6.5l11 11M17.5 6.5l-11 11' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --icon-arrow-right: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 12h15M13 6l6 6-6 6' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --icon-arrow-left: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M20 12H5M11 6l-6 6 6 6' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --icon-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8 10l4 4 4-4' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --icon-book: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 6.5C10.3 5.3 7.8 4.6 4 4.6V18c3.8 0 6.3.7 8 1.9M12 6.5c1.7-1.2 4.2-1.9 8-1.9V18c-3.8 0-6.3.7-8 1.9M12 6.5v13.4' fill='none' stroke='black' stroke-width='2.4' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --icon-alert: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 3.5l9.5 16.5h-19z' fill='none' stroke='black' stroke-width='2.4' stroke-linejoin='round'/%3E%3Cpath d='M12 10v4.5' stroke='black' stroke-width='2.6' stroke-linecap='round'/%3E%3Ccircle cx='12' cy='17.4' r='1.4' fill='black'/%3E%3C/svg%3E");
+  --icon-clock: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='9' fill='none' stroke='black' stroke-width='2.6'/%3E%3Cpath d='M12 7v5l3 2' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --icon-list: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 6h11M9 12h11M9 18h11' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='4.5' cy='6' r='1.7' fill='black'/%3E%3Ccircle cx='4.5' cy='12' r='1.7' fill='black'/%3E%3Ccircle cx='4.5' cy='18' r='1.7' fill='black'/%3E%3C/svg%3E");
+  --icon-level: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='3' y='13' width='4.5' height='8' rx='1' fill='black'/%3E%3Crect x='9.75' y='8' width='4.5' height='13' rx='1' fill='black'/%3E%3Crect x='16.5' y='3' width='4.5' height='18' rx='1' fill='black' opacity='.35'/%3E%3C/svg%3E");
+}
 
 *,
 *::before,
@@ -6,56 +80,128 @@
   box-sizing: border-box;
 }
 
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+/* next/font pone --font-bricolage y --font-figtree en <body>; los tokens de familia se
+   definen aquí (y no en :root) para que esas variables ya existan al resolverlos. */
 body {
+  --font-display: var(--font-bricolage, system-ui), "Segoe UI", system-ui, sans-serif;
+  --font-body: var(--font-figtree, system-ui), system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   margin: 0;
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  font-size: 1rem;
-  line-height: 1.6;
-  color: #1a1a1a;
-  background-color: #ffffff;
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+  color: var(--color-ink);
+  background-color: var(--color-bg);
 }
 
 main {
-  max-width: 40rem;
+  max-width: var(--content-max);
   margin: 0 auto;
-  padding: 1.5rem 1rem;
+  padding: var(--space-4) var(--space-4) var(--space-8);
 }
 
-h1 {
-  font-size: 1.75rem;
-  line-height: 1.2;
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: 800;
+  line-height: var(--leading-tight);
+  letter-spacing: -0.02em;
   overflow-wrap: anywhere;
+}
+
+p {
+  overflow-wrap: anywhere;
+}
+
+a {
+  color: var(--color-link);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
 }
 
 :focus-visible {
-  outline: 3px solid #1d4ed8;
-  outline-offset: 2px;
+  outline: 3px solid var(--color-focus);
+  outline-offset: 3px;
 }
 
-/* Metadatos de una actividad (FEAT-002): lista en línea, sin separadores
-   tipográficos que el lector de pantalla pronuncie. */
+/* Inglés dentro de un texto en español (ADR-0004: <i lang="en">): ficha amarilla en
+   vez de cursiva, para que el alumno lo vea de un vistazo. */
+i[lang="en"] {
+  font-style: normal;
+  font-weight: 700;
+  padding: 0 3px;
+  border-radius: 4px;
+  background-color: var(--color-en-bg);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* Metadatos de una actividad (FEAT-002): lista en línea, sin separadores tipográficos
+   que el lector de pantalla pronuncie. FEAT-003: fichas con ícono por CSS; el marcado
+   (<li>Nivel A2</li>…) no cambia. */
 .activity-meta {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.25rem 1.25rem;
-  margin: 0.25rem 0 1rem;
+  gap: var(--space-2);
+  margin: var(--space-4) 0 0;
   padding: 0;
   list-style: none;
-  color: #374151;
-}
-
-.activity-list {
-  padding: 0;
-  list-style: none;
-}
-
-.activity-list > li {
-  padding: 0.75rem 0;
-  border-bottom: 1px solid #d1d5db;
-  overflow-wrap: anywhere;
-}
-
-.activity-list a {
-  font-size: 1.125rem;
+  font-size: var(--text-sm);
   font-weight: 600;
+}
+
+.activity-meta > li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 12px 3px 9px;
+  background-color: var(--color-surface);
+  border: var(--border-width) solid var(--color-line);
+  border-radius: var(--radius-pill);
+}
+
+.activity-meta > li::before {
+  content: "";
+  flex: none;
+  width: 16px;
+  height: 16px;
+  background-color: currentColor;
+  -webkit-mask: var(--icon-level) center / contain no-repeat;
+  mask: var(--icon-level) center / contain no-repeat;
+}
+
+.activity-meta > li:nth-child(2)::before {
+  -webkit-mask-image: var(--icon-clock);
+  mask-image: var(--icon-clock);
+}
+
+.activity-meta > li:nth-child(3)::before {
+  -webkit-mask-image: var(--icon-list);
+  mask-image: var(--icon-list);
+}
+
+/* Alto contraste del sistema: el ícono de cada ficha toma el color del texto del sistema
+   (si no, el sistema forzaría su fondo a Canvas y desaparecería). */
+@media (forced-colors: active) {
+  .activity-meta > li::before {
+    forced-color-adjust: none;
+    background-color: CanvasText;
+  }
+}
+
+/* V6: sin animaciones ni transiciones si el sistema pide reducir el movimiento. Las
+   animaciones de entrada usan fill "both", así que el estado final queda visible. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
 }

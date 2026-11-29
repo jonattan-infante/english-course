@@ -16,6 +16,8 @@ los documentos enlazados. Mantenerlo por debajo de ~100 líneas.
 3. Cargar contexto según la tarea:
    - Material nuevo o cambio de contenido → skill `/nueva-actividad` + `docs/standards/calidad-contenido.md`.
    - Código o infraestructura → `ARCHITECTURE.md` + `docs/adr/`.
+   - Interfaz o aspecto visual → agente `ui-designer` + `docs/standards/diseno-visual.md`.
+   - Juegos e historias → agente `game-designer` + ADR-0005 (competitivo asíncrono con ranking).
    - Producto, público o alcance → `PRODUCT.md`.
 4. Al cerrar: checklist de fin de sesión en `claude-progress.md`.
 
@@ -29,6 +31,7 @@ los documentos enlazados. Mantenerlo por debajo de ~100 líneas.
 | `claude-progress.md` | Bitácora de sesiones de desarrollo y próximo paso |
 | `AGENTS.md` | Catálogo de agentes (maker/checker) y flujo por feature |
 | `docs/standards/calidad-contenido.md` | Rúbrica de calidad lingüística y pedagógica |
+| `docs/standards/diseno-visual.md` | Principios visuales, requisitos V1-V8 e identidad vigente |
 | `docs/features/TEMPLATE/` | Plantillas por feature (brief, spec, diseño, QA, revisión) |
 | `docs/adr/` | Decisiones durables, numeradas, insert-once |
 

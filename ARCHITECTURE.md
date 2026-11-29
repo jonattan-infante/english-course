@@ -32,7 +32,9 @@ regla de aquí se viola con frecuencia, la corrección es un guardrail mecánico
 | Runtime | Node 26.x (`engines.node`) + npm | LTS activa y versión por defecto de Vercel; la misma en local, CI y producción |
 | Contenido | Archivos JSON en `content/` validados con Zod 4 (`src/content-schema/activity.ts`) | El esquema es el juez mecánico de que cada actividad tiene nivel, objetivo, público y clave de respuestas |
 | Lint | ESLint 9 + `eslint-config-next` | Reglas de Next, React Hooks y un subconjunto de jsx-a11y (accesibilidad) |
-| Tests | Vitest (esquema, scripts, lógica de motores y marcado con `react-dom/server`). Playwright sigue diferido (FEAT-002, decisión de Jonattan del 2026-11-28): foco, teclado y 360 px los verifica `qa-engineer` a mano | Cubren los casos de los specs; Playwright o Testing Library entran cuando QA encuentre regresiones de foco o lleguen más motores (`docs/features/FEAT-002-arte-y-expresion-creativa/02-design.md`, §7) |
+| Estilos | CSS propio, sin framework: tokens en `src/app/globals.css` (`:root`, único lugar con colores literales), componentes comunes en `src/engines/shared/ui.module.css` y CSS Modules por página o motor (FEAT-003) | La identidad vigente vive en `docs/standards/diseno-visual.md`; un motor nuevo reutiliza tokens y componentes, no inventa estilos |
+| Fuentes | Bricolage Grotesque y Figtree (OFL) con `next/font/google` en `src/app/layout.tsx`, clase en `<body>` (FEAT-003) | Se descargan en el build y se sirven desde el propio sitio: ninguna solicitud a terceros en tiempo de ejecución (V7). El build necesita red, como `npm ci` |
+| Tests | Vitest (esquema, scripts, lógica de motores y marcado con `react-dom/server`). Un test que renderiza `layout.tsx` sustituye `next/font/google` con `vi.mock` (`src/app/page.test.tsx`), porque el módulo real solo existe dentro del compilador de Next. Playwright sigue diferido (FEAT-002, decisión de Jonattan del 2026-11-28): foco, teclado y 360 px los verifica `qa-engineer` a mano | Cubren los casos de los specs; Playwright o Testing Library entran cuando QA encuentre regresiones de foco o lleguen más motores (`docs/features/FEAT-002-arte-y-expresion-creativa/02-design.md`, §7) |
 | Hosting | Vercel (Hobby mientras alcance); vinculación diferida (FEAT-001, Caso 4) | Pedido por Jonattan |
 | Auth | Pendiente (D1) | — |
 | Persistencia | Pendiente (D4) | Solo se necesita para el registro de alumnos |
@@ -48,7 +50,8 @@ src/
                     respuestas y convención de content/
   engines/          Motores de juego reutilizables
     quiz/           Opción múltiple + respuesta escrita, con texto de apoyo (FEAT-002)
-    shared/         Piezas comunes a motores y app (marcado de idioma)
+    shared/         Piezas comunes a motores y app (marcado de idioma y componentes visuales
+                    comunes: ui.module.css)
   app/              Rutas y páginas; compone engines + content
     _lib/           Carga y valida content/ en el build (no es una ruta)
 content/            Actividades pregeneradas (datos, no código): content/<id>/activity.json,
@@ -90,7 +93,7 @@ producir solo contenido; un motor nuevo es la excepción y requiere `02-design.m
 | Forma del contenido | `src/content-schema/activity.ts` | Esquema Zod; lo aplica `scripts/validate-content.ts` |
 | Sin IA en tiempo de ejecución (ADR-0001) | `scripts/check-dependencies.ts` + `scripts/approved-dependencies.json` | Lista blanca de dependencias: cualquier paquete nuevo (p. ej. un SDK de IA) se aprueba con motivo en el mismo PR |
 | Sin API de Anthropic en producción | `scripts/check-no-anthropic.ts` | Defensa en profundidad: fuente (`package.json`, código del repo, `public/`) y lo publicado (`.next/`, `public/`, `out/`) |
-| Control de acceso | Pendiente (D1) | `EXECUTION-PLAN.md` → decisiones abiertas |
+| Control de acceso | Abierto, sin restricción (ADR-0006); identidad para el ranking pendiente (D7) | `docs/adr/0006-acceso-abierto-y-dominio.md` |
 | Secretos | Variables de entorno de Vercel | Nunca en git |
 
 ## Verificación (el juez mecánico)

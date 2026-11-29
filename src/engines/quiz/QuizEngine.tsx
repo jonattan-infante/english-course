@@ -1,14 +1,16 @@
 "use client";
 
 // Motor de cuestionario (FEAT-002): opción múltiple y respuesta escrita, con texto
-// de apoyo. No conoce ninguna actividad: recibe solo los ítems y el texto de apoyo.
+// de apoyo. No conoce ninguna actividad: recibe los ítems, el texto de apoyo y, desde
+// FEAT-003 (F1), la cabecera y el bloque inicial ya armados por la página, que pinta
+// según la fase (el bloque inicial, solo antes de "Empezar").
 // Corrige en el navegador contra la clave pregenerada, sin red ni IA (ADR-0001).
 //
 // Foco (02-design.md §5): solo se mueve tras una acción del alumno, nunca al
 // cargar. Empezar, Siguiente y Repetir -> "Pregunta k de N"; Comprobar -> el
 // resultado ("Correcto"/"Incorrecto"), o el control si falta la respuesta; Ver
 // resultado -> "Resultado".
-import { useEffect, useReducer, useRef } from "react";
+import { type ReactNode, useEffect, useReducer, useRef } from "react";
 import type { ActivityItem, SupportText } from "../../content-schema/activity.ts";
 import { QuizView } from "./QuizView.tsx";
 import { type QuizAction, type QuizState, initialQuizState, quizReducer } from "./state.ts";
@@ -23,9 +25,13 @@ const ACTIONS_THAT_MOVE_FOCUS: ReadonlySet<QuizAction["type"]> = new Set([
 export interface QuizEngineProps {
   items: ActivityItem[];
   supportText?: SupportText;
+  /** Cabecera de la actividad, en todas las fases (FEAT-003, F1). */
+  header?: ReactNode;
+  /** Metadatos, objetivos e instrucciones: solo en la pantalla inicial (FEAT-003, F1). */
+  intro?: ReactNode;
 }
 
-export function QuizEngine({ items, supportText }: QuizEngineProps) {
+export function QuizEngine({ items, supportText, header, intro }: QuizEngineProps) {
   const [state, dispatch] = useReducer(
     (current: QuizState, action: QuizAction) => quizReducer(items, current, action),
     initialQuizState,
@@ -63,6 +69,8 @@ export function QuizEngine({ items, supportText }: QuizEngineProps) {
     <QuizView
       items={items}
       supportText={supportText}
+      header={header}
+      intro={intro}
       state={state}
       onAction={handleAction}
       questionHeadingRef={questionHeadingRef}

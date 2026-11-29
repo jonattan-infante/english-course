@@ -1,9 +1,94 @@
-/* Motor de cuestionario (FEAT-002). Usable desde 360 px: flujo normal, sin
-   posiciones fijas ni alturas de viewport; áreas táctiles de al menos 44 px;
-   el foco visible lo da :focus-visible de globals.css y aquí no se quita. */
+/* Motor de cuestionario (FEAT-002) con la identidad «Mosaico» (FEAT-003). Usable desde
+   360 px: flujo normal, sin posiciones fijas ni sticky ni alturas de viewport (M2);
+   objetivos táctiles de al menos 44 px; el foco visible lo da :focus-visible de
+   globals.css y aquí no se quita. Solo tokens: ningún color literal.
+
+   Varios elementos se estilan por estructura porque los tests fijan su marcado sin
+   atributos: el h2 «Pregunta k de N» y «Resultado», el h1 y el enlace de la cabecera,
+   el <summary>, el <p> «Acertaste X de N.» y el <h3> «Para repasar». */
+
+/* ---------- Contenedor y cabecera (F1) ---------- */
+
+/* data-phase="intro" | "question" | "result": la cabecera se compacta durante el juego. */
+.activity {
+  min-width: 0;
+}
+
+.header {
+  min-width: 0;
+}
+
+.header > p:first-child {
+  margin: 0;
+}
+
+/* «Volver al inicio»: 44 px de alto (V4), flecha decorativa por CSS. */
+.header > p:first-child > a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--tap-min);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.header > p:first-child > a::before {
+  content: "";
+  flex: none;
+  width: 18px;
+  height: 18px;
+  background-color: currentColor;
+  -webkit-mask: var(--icon-arrow-left) center / contain no-repeat;
+  mask: var(--icon-arrow-left) center / contain no-repeat;
+}
+
+.header > p:first-child > a:hover {
+  text-decoration: underline;
+}
+
+.header h1 {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-h1);
+}
+
+/* Pantalla inicial: tira de teselas decorativa sobre el título (pseudo-elemento sin
+   texto: no cambia el nombre del h1). */
+.activity[data-phase="intro"] .header h1::before {
+  content: "";
+  display: block;
+  width: 134px;
+  height: 22px;
+  margin-bottom: var(--space-3);
+  background:
+    linear-gradient(var(--color-primary), var(--color-primary)) 0 0 / 22px 22px no-repeat,
+    radial-gradient(circle closest-side, var(--color-tomato) 96%, transparent 100%) 28px 0 / 22px 22px no-repeat,
+    radial-gradient(circle at 100% 100%, var(--color-sun) 21px, transparent 22px) 56px 0 / 22px 22px no-repeat,
+    linear-gradient(var(--color-teal), var(--color-teal)) 84px 0 / 22px 22px no-repeat,
+    radial-gradient(circle at 50% 0, var(--color-pink) 10.5px, transparent 11.5px) 112px 0 / 22px 22px no-repeat;
+}
+
+/* Cabecera compacta tras «Empezar» (F1): título pequeño y una línea de tinta. */
+.activity:not([data-phase="intro"]) .header {
+  padding-bottom: var(--space-3);
+  border-bottom: var(--border-width) solid var(--color-line);
+}
+
+.activity:not([data-phase="intro"]) .header h1 {
+  margin: 0;
+  font-size: 1.125rem;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+/* Metadatos, objetivos e instrucciones (solo en la pantalla inicial). */
+.intro {
+  min-width: 0;
+}
+
+/* ---------- Sección del motor ---------- */
 
 .quiz {
-  margin-top: 2rem;
+  margin-top: var(--space-4);
 }
 
 .visuallyHidden {
@@ -18,23 +103,217 @@
   border: 0;
 }
 
+/* «Pregunta k de N»: encabezado corto bajo las teselas. */
+.activity[data-phase="question"] .quiz > h2 {
+  margin: 0;
+  font-size: var(--text-lg);
+}
+
+/* ---------- Texto de apoyo (lectura en inglés o repaso en español) ---------- */
+
 .supportText {
   overflow-wrap: anywhere;
 }
 
+.supportText > p {
+  margin: 0;
+}
+
+/* Lectura en inglés: párrafos corridos, un poco más grandes (el inglés manda). */
+.supportText[lang="en"] {
+  font-size: 1.125rem;
+  line-height: 1.6;
+}
+
+.supportText[lang="en"] > p + p {
+  margin-top: var(--space-3);
+}
+
+/* Repaso en español: reglas numeradas con teselas. El número no se lee: el texto
+   alternativo de content es vacío (en navegadores sin soporte se lee, y es inocuo). */
+.supportText:not([lang="en"]) {
+  counter-reset: rule;
+}
+
+.supportText:not([lang="en"]) > p {
+  position: relative;
+  padding: var(--space-3) 0 var(--space-3) 46px;
+  border-top: var(--border-width) solid var(--color-bg);
+  counter-increment: rule;
+}
+
+.supportText:not([lang="en"]) > p:first-child {
+  border-top: 0;
+}
+
+.supportText:not([lang="en"]) > p::before {
+  content: counter(rule);
+  content: counter(rule) / "";
+  position: absolute;
+  top: var(--space-3);
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--color-ink);
+  background-color: var(--color-sun);
+  border: var(--border-width) solid var(--color-line);
+  border-radius: var(--radius-sm);
+}
+
+.supportText:not([lang="en"]) > p:nth-child(4n + 2)::before {
+  background-color: var(--color-teal);
+}
+
+.supportText:not([lang="en"]) > p:nth-child(4n + 3)::before {
+  background-color: var(--color-tomato);
+}
+
+.supportText:not([lang="en"]) > p:nth-child(4n)::before {
+  color: var(--color-on-primary);
+  background-color: var(--color-primary);
+}
+
+/* «Releer el texto» durante las preguntas. El summary es un bloque (no flex): así
+   «Releer el texto: » y el título en su <span lang> fluyen como un solo párrafo (H2 de
+   QA). Los íconos van posicionados en los márgenes. */
 .details {
-  margin: 1rem 0;
-  padding: 0 0.75rem;
-  border: 1px solid #6b7280;
-  border-radius: 0.375rem;
+  margin: var(--space-3) 4px var(--space-5) 0;
+  background-color: var(--color-surface);
+  border: var(--border-width) solid var(--color-line);
+  border-radius: var(--radius-md);
 }
 
 .details > summary {
-  padding: 0.6rem 0;
-  font-weight: 600;
+  position: relative;
+  display: block;
+  min-height: 48px;
+  padding: var(--space-3) 46px var(--space-3) 50px;
+  font-weight: 700;
   cursor: pointer;
+  list-style: none;
   overflow-wrap: anywhere;
 }
+
+.details > summary::-webkit-details-marker {
+  display: none;
+}
+
+.details > summary::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: var(--space-4);
+  width: 22px;
+  height: 22px;
+  margin-top: -11px;
+  background-color: var(--color-primary);
+  -webkit-mask: var(--icon-book) center / contain no-repeat;
+  mask: var(--icon-book) center / contain no-repeat;
+}
+
+.details > summary::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: var(--space-4);
+  width: 18px;
+  height: 18px;
+  margin-top: -9px;
+  background-color: currentColor;
+  -webkit-mask: var(--icon-chevron) center / contain no-repeat;
+  mask: var(--icon-chevron) center / contain no-repeat;
+  transition: transform 0.15s ease;
+}
+
+.details[open] > summary {
+  border-bottom: var(--border-width) solid var(--color-line);
+}
+
+.details[open] > summary::after {
+  transform: rotate(180deg);
+}
+
+.details > .supportText {
+  padding: var(--space-2) var(--space-4) var(--space-3);
+}
+
+/* ---------- Progreso (decorativo, aria-hidden) ---------- */
+
+.progress {
+  display: flex;
+  gap: 3px;
+  margin: var(--space-1) 0 var(--space-3);
+}
+
+.tile {
+  position: relative;
+  display: block;
+  background-color: var(--color-surface);
+  border: var(--border-width) solid var(--color-line);
+  border-radius: 4px;
+}
+
+/* Acertada: cuadrado verde con ✓. Fallada: círculo rojo con ✗. La forma y el ícono
+   distinguen el estado además del color (V2). */
+.tile[data-state="ok"] {
+  background-color: var(--color-ok);
+}
+
+.tile[data-state="bad"] {
+  background-color: var(--color-bad);
+  border-radius: 50%;
+}
+
+.tile[data-state="ok"]::before,
+.tile[data-state="bad"]::before {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  background-color: var(--color-on-primary);
+  -webkit-mask: var(--icon-check) center / contain no-repeat;
+  mask: var(--icon-check) center / contain no-repeat;
+}
+
+.tile[data-state="bad"]::before {
+  -webkit-mask-image: var(--icon-cross);
+  mask-image: var(--icon-cross);
+}
+
+.progress > .tile {
+  flex: 1 1 0;
+  max-width: 20px;
+  aspect-ratio: 1;
+}
+
+/* Pregunta actual: levantada y con contorno cobalto; al comprobarla, se voltea. */
+.progress > .tile[data-current] {
+  transform: translateY(-3px);
+  box-shadow: 0 3px 0 var(--color-ink);
+  outline: var(--border-width) solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.progress > .tile[data-current][data-state="ok"],
+.progress > .tile[data-current][data-state="bad"] {
+  animation: tile-flip 0.4s ease-out both;
+}
+
+@keyframes tile-flip {
+  from {
+    transform: translateY(-3px) rotateY(90deg);
+  }
+  to {
+    transform: translateY(-3px) rotateY(0);
+  }
+}
+
+/* ---------- Pregunta ---------- */
 
 .form {
   margin: 0;
@@ -47,133 +326,562 @@
   border: 0;
 }
 
+/* Enunciado en inglés: lo más grande de la pantalla después del título. */
 .legend,
 .prompt {
   padding: 0;
-  margin: 0 0 0.75rem;
-  font-size: 1.125rem;
+  margin: 0 0 var(--space-4);
+  font-family: var(--font-display);
+  font-size: var(--text-prompt);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
   overflow-wrap: anywhere;
 }
 
 .gap {
   display: inline-block;
-  width: 3.5em;
-  margin: 0 0.15em;
-  border-bottom: 2px solid currentColor;
+  width: 3em;
+  height: 1em;
+  margin: 0 0.14em;
+  vertical-align: -0.16em;
+  border-bottom: 4px solid var(--color-primary);
 }
 
 .options {
   display: grid;
-  gap: 0.5rem;
+  gap: var(--space-3);
+  padding-right: 4px;
 }
 
 .option {
   display: flex;
-  gap: 0.75rem;
-  align-items: flex-start;
-  min-height: 44px;
-  padding: 0.6rem 0.75rem;
-  border: 2px solid #6b7280;
-  border-radius: 0.375rem;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 58px;
+  padding: var(--space-3) var(--space-4);
+  background-color: var(--color-surface);
+  border: var(--border-width) solid var(--color-line);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
   cursor: pointer;
   overflow-wrap: anywhere;
+  transition:
+    transform 0.1s ease,
+    box-shadow 0.1s ease;
 }
 
-.option:has(input:checked) {
-  border-color: #1d4ed8;
-  background-color: #eff6ff;
+.option:has(input:enabled):hover {
+  transform: translate(-1px, -1px);
+  box-shadow: var(--shadow-md);
 }
 
+/* Radio propio: círculo con borde de tinta; elegido = punto de tinta. */
 .option input {
   flex: none;
-  width: 1.25rem;
-  height: 1.25rem;
-  margin: 0.2rem 0 0;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  background-color: var(--color-surface);
+  border: var(--border-width) solid var(--color-line);
+  border-radius: 50%;
+  -webkit-appearance: none;
+  appearance: none;
 }
 
-.mark {
-  font-weight: 600;
+.option input:checked {
+  background-color: var(--color-ink);
+  box-shadow: inset 0 0 0 4px var(--color-surface);
+}
+
+/* Elegida antes de comprobar: borde y sombra cobalto (además del punto del radio). Solo
+   sin data-outcome: una vez comprobada, manda el estado (rojo o verde). */
+.option:not([data-outcome]):has(input:checked) {
+  border-color: var(--color-primary);
+  box-shadow: 3px 3px 0 var(--color-primary);
+}
+
+/* Texto de la opción + rótulos de estado (D2). */
+.option > span {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  min-width: 0;
+}
+
+.option > span > span[lang="en"] {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-option);
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.badges {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-left: auto;
+  font-weight: 700;
+}
+
+/* Rótulo: ficha sólida con ícono. El ícono es una máscara en un pseudo-elemento sin
+   texto: no cambia el nombre accesible del radio («than Tu respuesta»). */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px 3px 7px;
+  font-size: var(--text-sm);
+  line-height: 1.2;
+  color: var(--color-on-primary);
+  white-space: nowrap;
+  background-color: var(--color-ok);
+  border: var(--border-width) solid var(--color-line);
+  border-radius: var(--radius-sm);
+}
+
+.badge::before {
+  content: "";
+  flex: none;
+  width: 16px;
+  height: 16px;
+  background-color: currentColor;
+  -webkit-mask: var(--icon-check) center / contain no-repeat;
+  mask: var(--icon-check) center / contain no-repeat;
+}
+
+.option[data-outcome="wrong"] .badge[data-badge="chosen"] {
+  background-color: var(--color-bad);
+}
+
+.option[data-outcome="wrong"] .badge[data-badge="chosen"]::before {
+  -webkit-mask-image: var(--icon-cross);
+  mask-image: var(--icon-cross);
+}
+
+/* Opción comprobada: elegida y fallada en rojo, correcta en verde, el resto atenuado
+   (con contraste AA). El significado lo dicen los rótulos (V2). */
+.fieldset:disabled .option {
+  cursor: default;
+}
+
+.option[data-outcome="wrong"] {
+  background-color: var(--color-bad-tint);
+  border-color: var(--color-bad);
+  box-shadow: 3px 3px 0 var(--color-bad);
+}
+
+.option[data-outcome="wrong"] input:checked {
+  background-color: var(--color-bad);
+  border-color: var(--color-bad);
+  box-shadow: inset 0 0 0 4px var(--color-bad-tint);
+}
+
+.option[data-outcome="correct"] {
+  background-color: var(--color-ok-tint);
+  border-color: var(--color-ok);
+  box-shadow: 3px 3px 0 var(--color-ok);
+}
+
+.option[data-outcome="correct"] input:checked {
+  background-color: var(--color-ok);
+  border-color: var(--color-ok);
+  box-shadow: inset 0 0 0 4px var(--color-ok-tint);
+}
+
+.option[data-outcome="other"] {
+  border-color: var(--color-muted);
+  box-shadow: none;
+}
+
+.option[data-outcome="other"] > span > span[lang="en"] {
+  color: var(--color-muted);
+}
+
+/* Aviso de opción múltiple sin respuesta: el grupo se marca en rojo además del texto. */
+.fieldset[aria-invalid="true"] .option {
+  border-color: var(--color-bad);
 }
 
 .label {
   display: block;
-  margin-bottom: 0.25rem;
-  font-weight: 600;
+  margin: 0 0 6px;
+  font-weight: 700;
 }
 
 /* font-size >= 16 px: iOS no hace zoom al enfocar el campo. */
 .field {
   display: block;
-  width: 100%;
-  min-height: 44px;
-  padding: 0.5rem 0.75rem;
-  font: inherit;
-  font-size: 1rem;
-  color: inherit;
-  border: 2px solid #4b5563;
-  border-radius: 0.375rem;
+  width: calc(100% - 4px);
+  min-height: 56px;
+  padding: 10px 14px;
+  font-family: var(--font-display);
+  font-size: var(--text-option);
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--color-ink);
+  background-color: var(--color-surface);
+  border: var(--border-width) solid var(--color-line);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
 }
 
-.field[readonly] {
-  background-color: #f3f4f6;
+.field[aria-invalid="true"] {
+  border-color: var(--color-bad);
+  box-shadow: 3px 3px 0 var(--color-bad);
+}
+
+.field[data-outcome="correct"] {
+  background-color: var(--color-ok-tint);
+  border-color: var(--color-ok);
+  box-shadow: 3px 3px 0 var(--color-ok);
+}
+
+.field[data-outcome="wrong"] {
+  background-color: var(--color-bad-tint);
+  border-color: var(--color-bad);
+  box-shadow: 3px 3px 0 var(--color-bad);
+  text-decoration: line-through;
+  text-decoration-thickness: 2px;
 }
 
 .error {
-  margin: 0 0 0.5rem;
-  font-weight: 600;
-  color: #b42318;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  font-weight: 700;
+  color: var(--color-bad);
+  background-color: var(--color-bad-tint);
+  border: var(--border-width) solid var(--color-bad);
+  border-radius: var(--radius-sm);
 }
 
-.button {
-  display: block;
-  width: 100%;
-  min-height: 44px;
-  margin-top: 1rem;
-  padding: 0.6rem 1.25rem;
-  font: inherit;
-  font-weight: 600;
-  color: #ffffff;
-  background-color: #1d4ed8;
-  border: 2px solid #1d4ed8;
-  border-radius: 0.375rem;
-  cursor: pointer;
+.error::before {
+  content: "";
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+  background-color: currentColor;
+  -webkit-mask: var(--icon-alert) center / contain no-repeat;
+  mask: var(--icon-alert) center / contain no-repeat;
 }
 
-@media (min-width: 30rem) {
-  .button {
-    display: inline-block;
-    width: auto;
-  }
-}
+/* ---------- Retroalimentación ---------- */
 
 .feedback {
-  margin-top: 1rem;
-  padding: 0.25rem 1rem;
-  border: 1px solid #d1d5db;
-  border-left-width: 6px;
-  border-radius: 0.25rem;
-  background-color: #f9fafb;
+  margin: var(--space-5) 5px 0 0;
+  padding: var(--space-4);
+  border: var(--border-width) solid var(--color-line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
   overflow-wrap: anywhere;
+}
+
+.feedback > p {
+  margin: 0;
 }
 
 .feedbackCorrect {
-  border-left-color: #15803d;
+  background-color: var(--color-ok-tint);
 }
 
 .feedbackIncorrect {
-  border-left-color: #b42318;
+  background-color: var(--color-bad-tint);
 }
 
+/* «Correcto» / «Incorrecto» con una tesela que gira al aparecer: cuadrado verde con ✓
+   o círculo rojo con ✗. Pseudo-elementos sin texto: el h3 se sigue llamando igual. */
 .feedbackTitle {
-  margin: 0.5rem 0;
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  margin: 0 0 var(--space-3);
+  padding-left: 62px;
+  font-size: 1.875rem;
+}
+
+.feedbackTitle::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 48px;
+  height: 48px;
+  margin-top: -24px;
+  background-color: var(--color-ok);
+  border: var(--border-width) solid var(--color-line);
+  border-radius: 10px;
+  animation: tile-turn 0.45s ease-out both;
+}
+
+.feedbackTitle::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 12px;
+  width: 24px;
+  height: 24px;
+  margin-top: -12px;
+  background-color: var(--color-on-primary);
+  -webkit-mask: var(--icon-check) center / contain no-repeat;
+  mask: var(--icon-check) center / contain no-repeat;
+}
+
+.feedbackIncorrect .feedbackTitle::before {
+  background-color: var(--color-bad);
+  border-radius: 50%;
+}
+
+.feedbackIncorrect .feedbackTitle::after {
+  -webkit-mask-image: var(--icon-cross);
+  mask-image: var(--icon-cross);
+}
+
+.feedbackTitle:focus-visible {
+  outline-offset: 4px;
+}
+
+@keyframes tile-turn {
+  from {
+    transform: rotateY(90deg);
+  }
+  to {
+    transform: rotateY(0);
+  }
+}
+
+/* Filas «Tu respuesta» / «Respuesta correcta» (en la retroalimentación y en el repaso). */
+.answerRow > p {
+  margin: 0;
+}
+
+.answerRow > p + p {
+  margin-top: var(--space-2);
+}
+
+.answerRow + .answerRow {
+  margin-top: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: var(--border-width) solid var(--color-line);
+}
+
+.answerRow + p {
+  margin-top: var(--space-4);
+}
+
+.answerLabel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px var(--space-2);
+  font-weight: 700;
+}
+
+.answerLabel > span[lang="en"] {
+  padding: 0 8px;
+  font-family: var(--font-display);
   font-size: 1.25rem;
+  background-color: var(--color-surface);
+  border: var(--border-width) solid currentColor;
+  border-radius: var(--radius-sm);
+}
+
+/* La tuya, tachada en rojo; la correcta, en verde (además de la palabra que las nombra). */
+.answerRow[data-row="yours"] .answerLabel > span[lang="en"] {
+  color: var(--color-bad);
+  text-decoration: line-through;
+  text-decoration-thickness: 2px;
+}
+
+.answerRow[data-row="right"] .answerLabel > span[lang="en"] {
+  color: var(--color-ok);
+}
+
+/* ---------- Resultado ---------- */
+
+.activity[data-phase="result"] .quiz > h2 {
+  margin: 0;
+  font-size: 2.125rem;
+}
+
+.scoreBox {
+  margin: var(--space-4) 5px var(--space-6) 0;
+  padding: var(--space-4);
+  background-color: var(--color-surface);
+  border: var(--border-width) solid var(--color-line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+}
+
+.scoreBox > p {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: 700;
+}
+
+.board {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-5);
+  margin-bottom: var(--space-4);
+}
+
+/* Mural: una tesela por pregunta, en filas de cuatro, que aparecen en cascada. */
+.mural {
+  display: grid;
+  grid-template-columns: repeat(4, 40px);
+  gap: 5px;
+  flex: none;
+}
+
+.mural > .tile {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-sm);
+  animation: tile-pop 0.35s ease-out both;
+  animation-delay: calc(var(--tile-order, 0) * 45ms);
+}
+
+.mural > .tile[data-state="bad"] {
+  border-radius: 50%;
+}
+
+.mural > .tile[data-state="ok"]::before,
+.mural > .tile[data-state="bad"]::before {
+  inset: 8px;
+}
+
+@keyframes tile-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.scoreNumber {
+  display: grid;
+  font-family: var(--font-display);
+  line-height: 0.9;
+}
+
+.scoreNumber > b {
+  font-size: 5rem;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+
+.scoreNumber > span {
+  font-size: 1.375rem;
+  font-weight: 700;
+  color: var(--color-muted);
+}
+
+/* Sin fallos: franja verde con ✓. */
+.allDone {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0 5px 0 0;
+  padding: var(--space-3) var(--space-4);
+  font-weight: 700;
+  background-color: var(--color-ok-tint);
+  border: var(--border-width) solid var(--color-ok);
+  border-radius: var(--radius-md);
+}
+
+.allDone::before {
+  content: "";
+  flex: none;
+  width: 22px;
+  height: 22px;
+  background-color: var(--color-ok);
+  -webkit-mask: var(--icon-check) center / contain no-repeat;
+  mask: var(--icon-check) center / contain no-repeat;
+}
+
+.activity[data-phase="result"] .quiz > h3 {
+  margin: var(--space-6) 0 var(--space-4);
+  font-size: 1.625rem;
 }
 
 .review {
-  padding-left: 1.25rem;
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0 5px 0 0;
+  list-style: none;
   overflow-wrap: anywhere;
 }
 
-.review > li + li {
-  margin-top: 1rem;
+.review > li {
+  padding: var(--space-4);
+  background-color: var(--color-surface);
+  border: var(--border-width) solid var(--color-line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+}
+
+.review > li > p:first-child {
+  margin: 0 0 var(--space-3);
+  font-weight: 700;
+}
+
+.review > li > p:first-child > span[lang="en"] {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+}
+
+/* ---------- Pantalla ancha ---------- */
+
+@media (min-width: 30rem) {
+  .legend,
+  .prompt {
+    font-size: 1.75rem;
+  }
+}
+
+/* ---------- Modo de alto contraste del sistema ---------- */
+
+/* Los íconos son máscaras sobre un fondo de color: el sistema forzaría ese fondo a Canvas
+   y desaparecerían. Cada uno pasa a un color del sistema, sin ajuste automático. Los
+   selectores repiten la especificidad de su regla base (H1 de QA: .tile[data-state=…]
+   le ganaba a .tile). */
+@media (forced-colors: active) {
+  .option input {
+    -webkit-appearance: auto;
+    appearance: auto;
+  }
+
+  /* Flecha de «Volver al inicio»: sigue al texto del enlace, que el sistema pinta con
+     LinkText o, si ya se visitó, VisitedText (H4 de QA). Con el ajuste desactivado, el
+     pseudo-elemento hereda ese color forzado y currentColor lo toma. */
+  .header > p:first-child > a::before {
+    forced-color-adjust: none;
+    background-color: currentColor;
+  }
+
+  .details > summary::before,
+  .details > summary::after,
+  .tile[data-state="ok"]::before,
+  .tile[data-state="bad"]::before,
+  .badge::before,
+  .feedbackTitle::after,
+  .error::before,
+  .allDone::before {
+    forced-color-adjust: none;
+    background-color: CanvasText;
+  }
 }
