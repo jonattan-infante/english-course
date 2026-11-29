@@ -20,7 +20,7 @@
   --color-ok-tint: #dcf2e8;
   --color-bad: #b32e18;
   --color-bad-tint: #fce4de;
-  /* Color: inglés dentro de un texto en español */
+  /* Color: ficha de la forma mencionada, la palabra que se estudia (i[lang="en"]) */
   --color-en-bg: #ffe69e;
   /* Color: teselas decorativas (nunca con texto que no sea --color-ink, salvo cobalto) */
   --color-tomato: #f0552f;
@@ -30,7 +30,7 @@
 
   /* Tipografía: tamaños (las familias se definen en body, con next/font) */
   --text-sm: 1rem; /* 16 px: metadatos, rótulos, etiquetas; nunca menos */
-  --text-body: 1.0625rem; /* 17 px: interfaz y explicaciones en español */
+  --text-body: 1.0625rem; /* 17 px: interfaz y explicaciones */
   --text-lg: 1.1875rem; /* 19 px: botones, encabezado de pregunta */
   --text-option: 1.375rem; /* 22 px: opciones y campo, en inglés */
   --text-prompt: 1.625rem; /* 26 px: enunciados en inglés */
@@ -129,21 +129,61 @@ a {
   outline-offset: 3px;
 }
 
-/* Inglés dentro de un texto en español (ADR-0004: <i lang="en">): ficha amarilla en
-   vez de cursiva, para que el alumno lo vea de un vistazo. */
+/* Marcas de InlineText en la interfaz y las explicaciones (ADR-0010, punto 4). Tres
+   niveles: la forma estudiada manda, la prosa acompaña y el español es apoyo. Se
+   distinguen por peso, estilo y signos, no solo por color (V2).
+
+   Forma mencionada (`than` → <i lang="en" translate="no">): la palabra que se estudia,
+   dentro de un texto en inglés. Ficha amarilla de resaltador, en negrita y sin cursiva.
+   Siempre en tinta, también dentro de un texto atenuado (instrucciones). Relleno de 2 px
+   para no despegar la puntuación que la sigue («bigger,»). */
 i[lang="en"] {
   font-style: normal;
   font-weight: 700;
-  padding: 0 3px;
+  color: var(--color-ink);
+  padding: 0 2px;
   border-radius: 4px;
   background-color: var(--color-en-bg);
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
 }
 
+/* Cita en español («más grande que» → <i lang="es" translate="no">): solo en
+   explicaciones, tras «Check». Cursiva de peso normal, en gris atenuado y entre comillas
+   angulares, sin ficha: se lee como apoyo y no compite con la forma en inglés. Las
+   comillas las dibuja el CSS (el contenido las usa como marca y no llegan al DOM); su
+   texto alternativo es vacío, así que el lector de pantalla no las anuncia (en
+   navegadores sin esa sintaxis vale la primera declaración, y es inocuo). La cursiva es
+   sintética: Figtree se carga sin cursiva. */
+i[lang="es"] {
+  font-style: italic;
+  font-weight: 400;
+  color: var(--color-muted);
+}
+
+/* \ab = «, \bb = » */
+i[lang="es"]::before {
+  content: "\ab";
+  content: "\ab" / "";
+}
+
+i[lang="es"]::after {
+  content: "\bb";
+  content: "\bb" / "";
+}
+
+/* Alto contraste del sistema: el sistema quita la ficha amarilla (fondo Canvas) y pinta
+   todo el texto con CanvasText. La forma recupera su caja con un borde del sistema; la
+   cita conserva la cursiva y las comillas. */
+@media (forced-colors: active) {
+  i[lang="en"] {
+    border: 1px solid CanvasText;
+  }
+}
+
 /* Metadatos de una actividad (FEAT-002): lista en línea, sin separadores tipográficos
    que el lector de pantalla pronuncie. FEAT-003: fichas con ícono por CSS; el marcado
-   (<li>Nivel A2</li>…) no cambia. */
+   (<li>Level A2</li>…) no cambia. */
 .activity-meta {
   display: flex;
   flex-wrap: wrap;
