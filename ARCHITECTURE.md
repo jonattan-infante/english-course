@@ -35,8 +35,8 @@ regla de aquí se viola con frecuencia, la corrección es un guardrail mecánico
 | Estilos | CSS propio, sin framework: tokens en `src/app/globals.css` (`:root`, único lugar con colores literales), componentes comunes en `src/engines/shared/ui.module.css` y CSS Modules por página o motor (FEAT-003) | La identidad vigente vive en `docs/standards/diseno-visual.md`; un motor nuevo reutiliza tokens y componentes, no inventa estilos |
 | Fuentes | Bricolage Grotesque y Figtree (OFL) con `next/font/google` en `src/app/layout.tsx`, clase en `<body>` (FEAT-003) | Se descargan en el build y se sirven desde el propio sitio: ninguna solicitud a terceros en tiempo de ejecución (V7). El build necesita red, como `npm ci` |
 | Tests | Vitest (esquema, scripts, lógica de motores y marcado con `react-dom/server`). Un test que renderiza `layout.tsx` sustituye `next/font/google` con `vi.mock` (`src/app/page.test.tsx`), porque el módulo real solo existe dentro del compilador de Next. Playwright sigue diferido (FEAT-002, decisión de Jonattan del 2026-11-28): foco, teclado y 360 px los verifica `qa-engineer` a mano | Cubren los casos de los specs; Playwright o Testing Library entran cuando QA encuentre regresiones de foco o lleguen más motores (`docs/features/FEAT-002-arte-y-expresion-creativa/02-design.md`, §7) |
-| Hosting | Vercel (Hobby mientras alcance); vinculación diferida (FEAT-001, Caso 4) | Pedido por Jonattan |
-| Auth | Pendiente (D1) | — |
+| Hosting | Vercel (Hobby mientras alcance), enlazado al repo: cada merge a `main` publica en https://english.jonattan.dev, con el DNS en Cloudflare y su proxy delante (ADR-0006, ADR-0007) | Pedido por Jonattan |
+| Auth | Sin control de acceso (ADR-0006); identidad para el ranking pendiente (D7) | — |
 | Persistencia | Pendiente (D4) | Solo se necesita para el registro de alumnos |
 
 Versiones y justificación de cada dependencia: `docs/features/FEAT-001-esqueleto-y-gate/02-design.md`.

@@ -5,24 +5,52 @@ La sesión nueva confía en lo escrito solo si dice cómo se verificó.
 
 ## Estado verificado actual
 
-- Rama base: `main` @ `e70c564` (merge de PR #4, FEAT-002) en
+- Rama base: `main` @ `f0b65fe` (merge de PR #5, FEAT-003) en
   https://github.com/jonattan-infante/english-course (público), verificado con
-  `gh pr view 4` (`MERGED 2026-11-29T15:35:09Z`); CI verde en `main` sobre `e70c564`
-  (https://github.com/jonattan-infante/english-course/actions/runs/46279246333).
-- FEAT-001 y FEAT-002 `DONE`. Dos actividades A2 en el catálogo, sin desplegar.
-  ADR-0001 a ADR-0004 aceptados.
-- Riesgo aceptado: M1 (lector de pantalla) y M2 (móvil real) de FEAT-002 aplazadas a FEAT-003.
-- Decisiones abiertas: D1–D5 en `EXECUTION-PLAN.md`.
+  `gh pr view 5` (`MERGED 2026-11-29T18:08:23Z`); CI verde en `main` sobre `f0b65fe`
+  (https://github.com/jonattan-infante/english-course/actions/runs/46293510539).
+- FEAT-001, FEAT-002 y FEAT-003 `DONE`. Dos actividades A2 publicadas en
+  https://english.jonattan.dev (Vercel, cada merge a `main` publica; DNS en Cloudflare
+  con proxy). ADR-0001 a ADR-0007 aceptados.
+- Identidad visual vigente: «Mosaico» (`docs/standards/diseno-visual.md`). Agentes nuevos:
+  `ui-designer` y `game-designer`.
+- Decisiones abiertas: D2, D3, D4 y D7 en `EXECUTION-PLAN.md`.
 - Material base de FEAT-002: copia local ignorada en `materials/private/FEAT-002/`.
 
 ## Próximo paso
 
-FEAT-003 identidad visual en la rama `feat/FEAT-003-identidad-visual`: agente nuevo
-`ui-designer`, maquetas para que Jonattan elija dirección, luego M1, M2 y H5.
+FEAT-004 material didáctico en la unidad de arte (hoja de ruta en `EXECUTION-PLAN.md` →
+Backlog): `/nueva-actividad`, Fase A de `learning-designer` y aprobación de Jonattan.
 
 ---
 
 ## Historial (más reciente primero)
+
+### 2026-11-29 — Despliegue en english.jonattan.dev
+
+- Jonattan autorizó el repo en la app de Vercel en GitHub. Proyecto `english-course`
+  creado con la integración de GitHub, sin variables de entorno (`envs: []`).
+- Deployment de producción `READY` sobre `f0b65fe`; dominio agregado y, tras el CNAME de
+  Jonattan en Cloudflare, `misconfigured: false`. Verificado con `curl`: inicio y
+  actividades 200, `/no-existe` 404, ninguna URL externa en el HTML, fuentes servidas desde
+  el sitio, sin inyecciones de Cloudflare.
+- El registro quedó con proxy (ADR-0006 pedía sin proxy); Jonattan: "no importa lo del dns
+  only". Se registra en ADR-0007, con la excepción de V7 por los headers NEL de Cloudflare.
+
+### 2026-11-29 — FEAT-003 identidad visual y cierre
+
+- Harness: agentes nuevos `ui-designer` (maker visual) y `game-designer` (juegos con
+  historia), estándar `docs/standards/diseno-visual.md` (V1-V8) y ADR-0005 (competitivo
+  asíncrono con ranking) y ADR-0006 (acceso abierto y dominio).
+- Jonattan eligió la dirección C «Mosaico» entre tres maquetas. QA en verde en la ronda 3;
+  M1 y M2 por declaración de Jonattan ("Sí, todo OK").
+- PR #5 mergeada (`f0b65fe`), CI verde en `main`. Done: Jonattan aprobó el resultado ("Si me
+  gusta, aunque le falta material didactico") y pidió el merge ("mergealo tu").
+- Hoja de ruta acordada: material didáctico (FEAT-004), luego el primer juego (FEAT-005),
+  luego D7 y D4, luego el ranking.
+- Incidente de proceso: durante la QA, el orquestador detuvo el servidor del puerto 3000 y
+  borró una copia del scratchpad para liberar espacio; QA lo vio como externo. Regla: no
+  limpiar copias ni detener servidores mientras un subagente trabaja.
 
 ### 2026-11-29 — Cierre de FEAT-002
 
