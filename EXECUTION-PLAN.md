@@ -55,7 +55,7 @@ desplegada. Solo se agrega una fila con `07-review` aprobado y `05-qa-report` en
 | Feature | Evidencia |
 |---|---|
 | Harness fundacional | Commit `1c02f55` (firmado) en `main`, publicado el 2026-11-24 |
-| Despliegue en https://english.jonattan.dev | Proyecto de Vercel enlazado al repo (cada merge a `main` publica), sin variables de entorno (`envs: []`, sin claves de IA). Deployment de producción `READY` sobre `f0b65fe` y dominio con `misconfigured: false`, verificado el 2026-11-29: inicio y actividades 200, ruta inexistente 404, ninguna URL externa en el HTML, fuentes `woff2` servidas desde el sitio. DNS en Cloudflare con proxy (`docs/adr/0006-acceso-abierto-y-dominio.md`, `docs/adr/0007-proxy-de-cloudflare.md`) |
+| Despliegue en https://english.jonattan.dev | Proyecto de Vercel enlazado al repo (cada merge a `main` publica), sin variables de entorno (`envs: []`, sin claves de IA). Deployment de producción `READY` sobre `f0b65fe` y dominio con `misconfigured: false`, verificado el 2026-11-29: inicio y actividades 200, ruta inexistente 404, ninguna URL externa en el HTML, fuentes `woff2` servidas desde el sitio. DNS en Cloudflare, CNAME en modo DNS only (`docs/adr/0006-acceso-abierto-y-dominio.md`, `docs/adr/0009-dns-sin-proxy.md`); el proxy de ADR-0007 provocó un bucle de redirecciones y se retiró el 2026-11-29 |
 | FEAT-003 Identidad visual «Mosaico» y agentes `ui-designer` y `game-designer` | PR #5 (merge `f0b65fe`, 2026-11-29), CI verde en `main` (https://github.com/jonattan-infante/english-course/actions/runs/46293510539); revisión en `docs/features/FEAT-003-identidad-visual/07-review.md`, QA en `05-qa-report.md` (ronda 3 en verde; M1 y M2 por declaración de Jonattan); done declarado por Jonattan ("Si me gusta, aunque le falta material didactico" y "mergealo tu", 2026-11-29) |
 | FEAT-002 Primer motor (quiz) y actividades de arte | PR #4 (merge `e70c564`, 2026-11-29), CI verde en `main` (https://github.com/jonattan-infante/english-course/actions/runs/46279246333); revisión en `docs/features/FEAT-002-arte-y-expresion-creativa/07-review.md`, QA en `05-qa-report.md`; done declarado por Jonattan ("Mérgeala y arranca FEAT-003", 2026-11-29) |
 | FEAT-001 Esqueleto y gate | PR #1 (merge `a54c64c`, 2026-11-28), CI verde en `main` (https://github.com/jonattan-infante/english-course/actions/runs/46197069542); QA en `docs/features/FEAT-001-esqueleto-y-gate/05-qa-report.md`; done declarado por Jonattan ("Hazlo tú", 2026-11-28) |
@@ -70,8 +70,9 @@ desplegada. Solo se agrega una fila con `07-review` aprobado y `05-qa-report` en
 - **La app de Vercel en GitHub tiene acceso restringido a repos elegidos**: Jonattan
   autorizó `english-course` el 2026-11-29 y el deploy automático funciona. Un repo nuevo
   necesita la misma autorización.
-- **Proxy de Cloudflare delante de Vercel** (ADR-0007): activar Rocket Loader, ofuscación
-  de correos o Web Analytics de Cloudflare inyectaría scripts de terceros (rompe V7).
+- **DNS en Cloudflare sin proxy** (ADR-0009): reactivar el proxy exige el modo SSL/TLS
+  "Full (strict)"; con "Flexible" el sitio entra en un bucle de redirecciones (pasó el
+  2026-11-29, entre las 20:27 y las 21:38 UTC aproximadamente).
 - **La clave de respuestas llega al navegador** (corrección local, ADR-0001): aceptable
   mientras no haya puntajes; el ranking (R10) obliga a revisarlo con D7 y D4.
 - **Clave SSH con passphrase en el `ssh-agent` de systemd**: se vacía con cada
