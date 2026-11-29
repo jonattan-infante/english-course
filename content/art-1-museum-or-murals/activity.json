@@ -16,7 +16,7 @@
   "format": "individual-game",
   "estimatedMinutes": { "min": 9, "max": 11 },
   "supportText": {
-    "lang": "en",
+    "kind": "reading",
     "title": "Museum or Murals?",
     "paragraphs": [
       "I'm Sofía. I'm from Colombia, and now I live in a big American city. Last Saturday, I spent the whole day looking at art. In the morning, I went to the art museum downtown. In the afternoon, I took a street art tour.",

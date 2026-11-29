@@ -49,11 +49,19 @@ describe("pantalla inicial", () => {
     expect(html).toContain(">Start</button>");
   });
 
-  it("un repaso en español marca sus fragmentos en inglés", () => {
-    const spanish: SupportText = { lang: "es", title: "Repaso", paragraphs: ["Agrega `-er`: `older`."] };
-    const html = render({ phase: "intro" }, spanish);
+  // FEAT-004 (ADR-0010): el repaso en español pasa a ser un resumen en inglés (`kind: "summary"`).
+  it("un resumen marca sus formas en inglés y sus citas en español, y se puede traducir", () => {
+    const summary: SupportText = {
+      kind: "summary",
+      title: "Review",
+      paragraphs: ["Add `-er`: `older`.", "In Spanish you say «más viejo que»."],
+    };
+    const html = render({ phase: "intro" }, summary);
     // FEAT-003: el sufijo con guion lleva además una clase que impide cortarlo tras el guion.
-    expect(html).toMatch(/<p>Agrega <i lang="en" translate="no" class="[^"]+">-er<\/i>: <i lang="en" translate="no">older<\/i>\.<\/p>/);
+    expect(html).toMatch(/<p>Add <i lang="en" translate="no" class="[^"]+">-er<\/i>: <i lang="en" translate="no">older<\/i>\.<\/p>/);
+    expect(html).toContain('<p>In Spanish you say <i lang="es" translate="no">más viejo que</i>.</p>');
+    // Título y párrafos heredan el inglés del documento y quedan traducibles (N4).
+    expect(html).toMatch(/<h2 id="[^"]+">Review<\/h2><div class="[^"]+"><p>Add /);
   });
 });
 

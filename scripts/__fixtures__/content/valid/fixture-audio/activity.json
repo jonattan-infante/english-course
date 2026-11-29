@@ -1,6 +1,6 @@
 {
-  "title": "Fixture: audio válido",
-  "instructions": "Datos sintéticos de prueba. Escucha y responde.",
+  "title": "Fixture: valid audio",
+  "instructions": "Synthetic test data. Listen and answer.",
   "level": "B1",
   "objectives": [{ "id": "O1", "description": "Fixture objective" }],
   "audience": "Adultos hispanohablantes",

@@ -1,6 +1,6 @@
 {
   "title": "Fixture: sin nivel CEFR",
-  "instructions": "Datos sintéticos de prueba.",
+  "instructions": "Synthetic test data.",
   "objectives": [{ "id": "O1", "description": "Fixture objective" }],
   "audience": "Adultos hispanohablantes",
   "format": "individual-game",

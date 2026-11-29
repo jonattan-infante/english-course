@@ -1,6 +1,6 @@
 {
-  "title": "Fixture: video válido",
-  "instructions": "Datos sintéticos de prueba. Mira el video y responde.",
+  "title": "Fixture: valid video",
+  "instructions": "Synthetic test data. Watch the video and answer.",
   "level": "C1",
   "objectives": [{ "id": "O1", "description": "Fixture objective" }],
   "audience": "Adultos hispanohablantes",

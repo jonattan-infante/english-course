@@ -45,7 +45,7 @@ describe("página de actividad (FEAT-002, Caso 9)", () => {
   it("muestra la cabecera común y el motor en su pantalla inicial", async () => {
     withContent({
       "art-1-reading": syntheticActivity({
-        supportText: { lang: "en", title: "Fixture Reading", paragraphs: ["Fixture paragraph."] },
+        supportText: { kind: "reading", title: "Fixture Reading", paragraphs: ["Fixture paragraph."] },
       }),
     });
     const html = await renderPage("art-1-reading");
@@ -55,7 +55,7 @@ describe("página de actividad (FEAT-002, Caso 9)", () => {
     expect(html).toMatch(/<a [^>]*href="\/"[^>]*>Back to all activities<\/a>/);
     expect(html).toContain("<li>Level A2</li><li>9 to 11 minutes</li><li>1 question</li>");
     expect(html).toContain("<h2>Goals</h2><ul><li>Fixture objective</li></ul>");
-    expect(html).toContain("<h2>What to do</h2><p>Datos sintéticos de prueba. Elige Comprobar.</p>");
+    expect(html).toContain("<h2>What to do</h2><p>Synthetic test data. Choose Check.</p>");
     expect(html).toContain('<span lang="en" translate="no">Fixture Reading</span>');
     expect(html).toContain(">Start</button>");
   });

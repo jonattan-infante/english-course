@@ -151,8 +151,8 @@ la prosa (`café`); se cita como forma (`` `café` ``) o se reformula.
 ### 1.6 Ejemplo válido de la Entrega 1
 
 Ejemplo de forma, no contenido de la feature. Lo valida `src/content-schema/activity.test.ts`
-(§1.8), que lo busca por la etiqueta `json entrega-1` del bloque. Hasta implementar, solo está
-verificado que es JSON válido y que sus campos de interfaz no disparan la heurística de §1.3.
+(§1.8), que lo busca por la etiqueta `json entrega-1` del bloque. Desde E1.3, ese test lo
+valida sin problemas.
 
 ```json entrega-1
 {
@@ -277,6 +277,23 @@ el inventario línea por línea lo hace QA (Caso 16).
 Tests nuevos (Caso 4): marcas en contenido (`` ` `` y `«»`), cita en español en `UiText`,
 comilla angular sin cerrar, vacía o mezclada, español sin marcar (por tilde y por palabra),
 `SpanishText` con marcas y la cita mostrada como `<i lang="es" translate="no">`.
+
+**Cómo quedó en E1.3:**
+
+- `checkInlineMarks` devuelve `"mention"`, `"spanish"` o `"spanish-not-allowed"`, y el esquema
+  traduce cada uno al mensaje de §1.3. Cada campo da un solo problema: el primero de marcado en
+  orden de lectura y, solo con las marcas bien, el de español sin marcar.
+- Cuenta como comilla angular mal puesta (mensaje "mezclada") una cita dentro de una forma
+  (`` `bigger «que»` ``) o una forma dentro de una cita. También una cita anidada y un `»` suelto.
+- `findUnmarkedSpanish` devuelve la palabra completa que contiene el carácter (`¿Dónde`,
+  `gramática`) o la palabra de la lista.
+- Los cuatro tipos se exportan como esquemas (`contentTextSchema`, `uiTextSchema`,
+  `explanationTextSchema`, `spanishTextSchema`). Así `SpanishText` se prueba (Caso 4) antes de
+  que la Entrega 2 lo use en un campo.
+- Fixtures: cambian 7 de los 8 (todos menos `fixture-malformed-json`), no 6: los 7 JSON llevaban
+  `sintéticos` en `instructions`. Solo cambian los textos con tilde.
+- Test extra: se rechaza la forma de FEAT-002 (`supportText.lang` sin `kind`), con
+  `supportText.kind: falta el campo obligatorio`.
 
 ### 1.9 El traductor del navegador y React
 

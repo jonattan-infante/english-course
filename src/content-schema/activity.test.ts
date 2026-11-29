@@ -7,6 +7,7 @@ import {
   CEFR_LEVELS,
   activitySchema,
   formatPath,
+  spanishTextSchema,
   validateActivity,
 } from "./activity.ts";
 
@@ -487,29 +488,124 @@ describe("FEAT-002 Caso 10: cada ítem declara un objetivo y cada objetivo tiene
   });
 });
 
-describe("FEAT-002: idioma de cada texto (comillas invertidas)", () => {
-  it("acepta inglés marcado en textos en español", () => {
-    const item = shortAnswer({ feedback: "Se dice `bigger`, no `more big`." });
+// FEAT-004 (ADR-0010, punto 4): las mismas tres aserciones de FEAT-002 con entradas en
+// inglés (los textos de interfaz y de explicación ya no son español), más los casos del
+// marcado nuevo (Caso 4).
+describe("FEAT-002/FEAT-004: idioma de cada texto (comillas invertidas)", () => {
+  it("acepta formas mencionadas en textos de interfaz y de explicación", () => {
+    const item = shortAnswer({ feedback: "Say `bigger`, not `more big`." });
     expect(validateActivity({ ...gameWith(item), title: "Fixture: `bigger`" }).success).toBe(true);
   });
 
-  it("rechaza comillas invertidas sin cerrar o vacías en textos en español", () => {
+  it("rechaza comillas invertidas sin cerrar o vacías en textos de interfaz y de explicación", () => {
     const expected = {
       field: "items[0].feedback",
       message: "comilla invertida (`) sin cerrar o vacía: marca el inglés así: `bigger`",
     };
-    expect(issuesOf(gameWith(shortAnswer({ feedback: "Se dice `bigger." })))).toEqual([expected]);
-    expect(issuesOf(gameWith(shortAnswer({ feedback: "Se dice `` aquí." })))).toEqual([expected]);
-    expect(issuesOf({ ...validGame(), instructions: "Elige `una." })).toContainEqual({
+    expect(issuesOf(gameWith(shortAnswer({ feedback: "Say `bigger." })))).toEqual([expected]);
+    expect(issuesOf(gameWith(shortAnswer({ feedback: "Say `` here." })))).toEqual([expected]);
+    expect(issuesOf({ ...validGame(), instructions: "Choose `one." })).toContainEqual({
       ...expected,
       field: "instructions",
     });
   });
 
-  it("rechaza comillas invertidas en textos en inglés", () => {
+  it("rechaza comillas invertidas en el contenido de aprendizaje", () => {
     expect(issuesOf(gameWith(shortAnswer({ prompt: "Fixture `___` sentence." })))).toEqual([
       { field: "items[0].prompt", message: "el texto en inglés no lleva comillas invertidas (`)" },
     ]);
+  });
+});
+
+describe("FEAT-004 Caso 4: citas en español y tipos de texto", () => {
+  const ANGLE_IN_CONTENT = "este campo no lleva comillas angulares (« »)";
+  const SPANISH_IN_UI = "aquí no va español: las citas «…» solo van en retroalimentación, reglas, notas y resumen";
+  const BAD_ANGLE =
+    "comilla angular sin cerrar, vacía o mezclada con comillas invertidas: cita el español así: «más grande que»";
+  const unmarked = (fragment: string) =>
+    `posible español sin marcar ("${fragment}"): escribe en inglés o cita el español entre «…»`;
+
+  it("acepta citas en español en la retroalimentación de opciones y de ítems escritos", () => {
+    const options = [
+      { text: "that", correct: false, feedback: "In Spanish you say «más grande que», but «que» is not `that`." },
+      { text: "than", correct: true, feedback: "After a comparative like `bigger`, use `than`." },
+    ];
+    const item = shortAnswer({ id: "sa-2", feedback: "In Spanish, «pintura» can mean both." });
+    expect(validateActivity(gameWith(multipleChoice({ options }), item)).success).toBe(true);
+  });
+
+  it("rechaza comillas angulares en cada campo de contenido de aprendizaje", () => {
+    const quoted = "Fixture «quote»";
+    const cases: [Json, string][] = [
+      [gameWith(multipleChoice({ prompt: `${quoted}?` })), "items[0].prompt"],
+      [gameWith(multipleChoice({ options: [option(quoted, true), option("Fixture B", false)] })), "items[0].options[0].text"],
+      [gameWith(shortAnswer({ hint: quoted })), "items[0].hint"],
+      [gameWith(shortAnswer({ answerKey: ["fixtures", quoted] })), "items[0].answerKey[1]"],
+    ];
+    for (const [input, field] of cases) {
+      expect(issuesOf(input), field).toEqual([{ field, message: ANGLE_IN_CONTENT }]);
+    }
+  });
+
+  it("rechaza citas en español en textos de interfaz, aunque estén bien cerradas", () => {
+    const quoted = "Fixture «que»";
+    const cases: [Json, string][] = [
+      [{ ...validGame(), title: quoted }, "title"],
+      [{ ...validGame(), instructions: quoted }, "instructions"],
+      [{ ...validGame(), objectives: [{ id: "O1", description: quoted }] }, "objectives[0].description"],
+    ];
+    for (const [input, field] of cases) {
+      expect(issuesOf(input), field).toEqual([{ field, message: SPANISH_IN_UI }]);
+    }
+  });
+
+  it("rechaza la cita sin cerrar, vacía o mezclada con comillas invertidas en una explicación", () => {
+    for (const feedback of ["You say «más grande que.", "You say « » here.", "You say «más `big` que»."]) {
+      expect(issuesOf(gameWith(shortAnswer({ feedback }))), feedback).toEqual([
+        { field: "items[0].feedback", message: BAD_ANGLE },
+      ]);
+    }
+  });
+
+  it("rechaza español sin marcar por tilde o por palabra, en interfaz y en explicación, y cita el fragmento", () => {
+    expect(issuesOf({ ...validGame(), title: "Fixture: gramática" })).toEqual([
+      { field: "title", message: unmarked("gramática") },
+    ]);
+    expect(issuesOf({ ...validGame(), instructions: "Choose the word para the space." })).toEqual([
+      { field: "instructions", message: unmarked("para") },
+    ]);
+    expect(issuesOf(gameWith(shortAnswer({ feedback: "Use `than` porque it is a comparative." })))).toEqual([
+      { field: "items[0].feedback", message: unmarked("porque") },
+    ]);
+    const options = [option("Fixture A", true), { text: "Fixture B", correct: false, feedback: "¿Por qué? Use `than`." }];
+    expect(issuesOf(gameWith(multipleChoice({ options })))).toEqual([
+      { field: "items[0].options[1].feedback", message: unmarked("¿Por") },
+    ]);
+  });
+
+  it("el mismo español dentro de una cita o de una forma mencionada pasa", () => {
+    const item = shortAnswer({ feedback: "You say «porque es más grande», and a borrowed word like `café` is a form." });
+    expect(validateActivity({ ...gameWith(item), title: "Fixture: Los Angeles and Las Vegas" }).success).toBe(true);
+  });
+
+  it("da un solo problema por campo: con las marcas mal, no suma el de español sin marcar", () => {
+    expect(issuesOf(gameWith(shortAnswer({ feedback: "Se dice «más grande que." })))).toEqual([
+      { field: "items[0].feedback", message: BAD_ANGLE },
+    ]);
+  });
+
+  it("no aplica la heurística al contenido de aprendizaje: un nombre propio con tilde pasa", () => {
+    expect(validateActivity(gameWith(multipleChoice({ prompt: "Where did Sofía go?" }))).success).toBe(true);
+  });
+
+  it("el texto en español (glosas de la Entrega 2) no admite marcas", () => {
+    expect(spanishTextSchema.safeParse("más grande que").success).toBe(true);
+    const messages = (text: string) => {
+      const result = spanishTextSchema.safeParse(text);
+      return result.success ? [] : result.error.issues.map((issue) => issue.message);
+    };
+    expect(messages("más `grande` que")).toEqual(["el texto en español no lleva comillas invertidas (`)"]);
+    expect(messages("«más grande que»")).toEqual([ANGLE_IN_CONTENT]);
   });
 });
 
@@ -539,44 +635,68 @@ describe("FEAT-002: duración estimada", () => {
   });
 });
 
-describe("FEAT-002: texto de apoyo", () => {
-  it("es opcional y acepta inglés o español", () => {
-    const english = { lang: "en", title: "Fixture Title", paragraphs: ["Fixture paragraph."] };
-    const spanish = { lang: "es", title: "Repaso", paragraphs: ["Agrega `-er`: `old`, `older`."] };
-    expect(validateActivity({ ...validGame(), supportText: english }).success).toBe(true);
-    expect(validateActivity({ ...validGame(), supportText: spanish }).success).toBe(true);
+// FEAT-004 (ADR-0010): el texto de apoyo se distingue por `kind` (reading o summary) y
+// no por idioma. Mismas aserciones que en FEAT-002, con el campo nuevo.
+describe("FEAT-002/FEAT-004: texto de apoyo", () => {
+  it("es opcional y acepta una lectura o un resumen", () => {
+    const reading = { kind: "reading", title: "Fixture Title", paragraphs: ["Fixture paragraph."] };
+    const summary = { kind: "summary", title: "Review", paragraphs: ["Add `-er`: `old`, `older`."] };
+    expect(validateActivity({ ...validGame(), supportText: reading }).success).toBe(true);
+    expect(validateActivity({ ...validGame(), supportText: summary }).success).toBe(true);
   });
 
-  it("aplica la regla de idioma según lang", () => {
-    const englishWithMarks = { lang: "en", title: "Fixture", paragraphs: ["The `old` one."] };
-    expect(issuesOf({ ...validGame(), supportText: englishWithMarks })).toEqual([
+  it("aplica la regla de cada tipo de texto según kind", () => {
+    const readingWithMarks = { kind: "reading", title: "Fixture", paragraphs: ["The `old` one."] };
+    expect(issuesOf({ ...validGame(), supportText: readingWithMarks })).toEqual([
       {
         field: "supportText.paragraphs[0]",
         message: "el texto en inglés no lleva comillas invertidas (`)",
       },
     ]);
+    // El resumen: título de interfaz (sin citas) y párrafos de explicación (con citas).
+    const summaryWithQuote = { kind: "summary", title: "Review", paragraphs: ["You say «más oscuro que»: `darker than`."] };
+    expect(validateActivity({ ...validGame(), supportText: summaryWithQuote }).success).toBe(true);
+    expect(issuesOf({ ...validGame(), supportText: { ...summaryWithQuote, title: "Review «repaso»" } })).toEqual([
+      {
+        field: "supportText.title",
+        message: "aquí no va español: las citas «…» solo van en retroalimentación, reglas, notas y resumen",
+      },
+    ]);
+    expect(issuesOf({ ...validGame(), supportText: { ...readingWithMarks, paragraphs: ["The «old» one."] } })).toEqual([
+      { field: "supportText.paragraphs[0]", message: "este campo no lleva comillas angulares (« »)" },
+    ]);
   });
 
-  it("rechaza un idioma distinto de en o es y la lista de párrafos vacía", () => {
+  it("rechaza un tipo distinto de reading o summary y la lista de párrafos vacía", () => {
     expect(
-      issuesOf({ ...validGame(), supportText: { lang: "fr", title: "Fixture", paragraphs: ["x"] } }),
+      issuesOf({ ...validGame(), supportText: { kind: "poem", title: "Fixture", paragraphs: ["x"] } }),
     ).toEqual([
-      { field: "supportText.lang", message: "idioma del texto de apoyo inválido: se esperaba en o es" },
+      { field: "supportText.kind", message: "tipo de texto de apoyo inválido: se esperaba reading o summary" },
     ]);
     expect(
-      issuesOf({ ...validGame(), supportText: { lang: "en", title: "Fixture", paragraphs: [] } }),
+      issuesOf({ ...validGame(), supportText: { kind: "reading", title: "Fixture", paragraphs: [] } }),
     ).toEqual([{ field: "supportText.paragraphs", message: "debe incluir al menos un párrafo" }]);
+  });
+
+  it("rechaza la forma de FEAT-002 con lang en lugar de kind", () => {
+    const legacy = { lang: "en", title: "Fixture Title", paragraphs: ["Fixture paragraph."] };
+    expect(issuesOf({ ...validGame(), supportText: legacy })).toEqual([
+      { field: "supportText.kind", message: "falta el campo obligatorio" },
+    ]);
   });
 });
 
-describe("FEAT-002: el ejemplo del contrato (02-design.md §1.6) es válido", () => {
-  it("valida el JSON de ejemplo que recibió learning-designer", () => {
+// FEAT-004: el ejemplo vigente del contrato es el de FEAT-004/02-design.md §1.6 (bloque
+// `json entrega-1`). El de FEAT-002 §1.6 documenta el contrato reemplazado por ADR-0010
+// (español con tildes y `lang`) y ya no valida.
+describe("FEAT-004: el ejemplo del contrato (02-design.md §1.6) es válido", () => {
+  it("valida el JSON de ejemplo de la Entrega 1 que recibe learning-designer", () => {
     const here = path.dirname(fileURLToPath(import.meta.url));
     const design = readFileSync(
-      path.join(here, "../../docs/features/FEAT-002-arte-y-expresion-creativa/02-design.md"),
+      path.join(here, "../../docs/features/FEAT-004-material-didactico-arte/02-design.md"),
       "utf8",
     );
-    const json = /```json\n([\s\S]*?)\n```/.exec(design)?.[1];
+    const json = /```json entrega-1\n([\s\S]*?)\n```/.exec(design)?.[1];
     expect(json).toBeDefined();
     const result = validateActivity(JSON.parse(json ?? "null"));
     expect(result.success ? [] : result.issues).toEqual([]);

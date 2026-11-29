@@ -1,6 +1,6 @@
 {
-  "title": "Fixture: juego individual válido",
-  "instructions": "Datos sintéticos de prueba. Elige la respuesta correcta.",
+  "title": "Fixture: valid individual game",
+  "instructions": "Synthetic test data. Choose the correct answer.",
   "level": "A2",
   "objectives": [{ "id": "O1", "description": "Fixture objective" }],
   "audience": "Adultos hispanohablantes",

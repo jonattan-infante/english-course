@@ -1,6 +1,6 @@
 {
-  "title": "Fixture: ítem sin clave de respuestas",
-  "instructions": "Datos sintéticos de prueba.",
+  "title": "Fixture: item without answer key",
+  "instructions": "Synthetic test data.",
   "level": "B2",
   "objectives": [{ "id": "O1", "description": "Fixture objective" }],
   "audience": "Adultos hispanohablantes",

@@ -16,7 +16,7 @@
   "format": "individual-game",
   "estimatedMinutes": { "min": 11, "max": 13 },
   "supportText": {
-    "lang": "es",
+    "kind": "summary",
     "title": "Review: Comparatives and Superlatives",
     "paragraphs": [
       "`Darker than` is for two things. It is a comparative, with `than`. `The darkest` is for one thing in a group. It is a superlative, with `the`.",
