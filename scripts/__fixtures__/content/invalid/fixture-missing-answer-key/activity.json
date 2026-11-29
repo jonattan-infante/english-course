@@ -2,11 +2,12 @@
   "title": "Fixture: ítem sin clave de respuestas",
   "instructions": "Datos sintéticos de prueba.",
   "level": "B2",
-  "objectives": ["Fixture objective"],
+  "objectives": [{ "id": "O1", "description": "Fixture objective" }],
   "audience": "Adultos hispanohablantes",
   "format": "competitive-game",
+  "estimatedMinutes": { "min": 1, "max": 2 },
   "items": [
-    { "id": "item-1", "prompt": "Fixture prompt 1", "answerKey": ["fixture answer"] },
-    { "id": "item-2", "prompt": "Fixture prompt 2" }
+    { "id": "item-1", "type": "short-answer", "objective": "O1", "prompt": "Fixture prompt ___ 1", "hint": "fixture hint", "answerKey": ["fixture answer"], "feedback": "Fixture feedback." },
+    { "id": "item-2", "type": "short-answer", "objective": "O1", "prompt": "Fixture prompt ___ 2", "hint": "fixture hint", "feedback": "Fixture feedback." }
   ]
 }

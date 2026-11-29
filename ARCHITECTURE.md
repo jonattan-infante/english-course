@@ -4,9 +4,10 @@ Principios, límites y direcciones de dependencia. Router, no enciclopedia. Si u
 regla de aquí se viola con frecuencia, la corrección es un guardrail mecánico
 (validación de esquema, test, hook), no más prosa.
 
-> Estado al 2026-11-24: esqueleto de la app y gate mecánico implementados en
-> FEAT-001. El stack de abajo queda confirmado por esa implementación y se propone
-> como ADR-0002 (estado: Propuesto, pendiente de Jonattan).
+> Estado al 2026-11-29: esqueleto de la app y gate mecánico implementados en
+> FEAT-001; primer motor (`src/engines/quiz/`) en FEAT-002. El stack de abajo está
+> registrado en ADR-0002 (aceptado por Jonattan el 2026-11-28) y el contrato de
+> ítems en ADR-0004.
 
 ## Flujo de punta a punta
 
@@ -31,7 +32,7 @@ regla de aquí se viola con frecuencia, la corrección es un guardrail mecánico
 | Runtime | Node 26.x (`engines.node`) + npm | LTS activa y versión por defecto de Vercel; la misma en local, CI y producción |
 | Contenido | Archivos JSON en `content/` validados con Zod 4 (`src/content-schema/activity.ts`) | El esquema es el juez mecánico de que cada actividad tiene nivel, objetivo, público y clave de respuestas |
 | Lint | ESLint 9 + `eslint-config-next` | Reglas de Next, React Hooks y un subconjunto de jsx-a11y (accesibilidad) |
-| Tests | Vitest (esquema, scripts, páginas); Playwright llega con el primer motor | Cubren los casos de los specs |
+| Tests | Vitest (esquema, scripts, lógica de motores y marcado con `react-dom/server`). Playwright sigue diferido (FEAT-002, decisión de Jonattan del 2026-11-28): foco, teclado y 360 px los verifica `qa-engineer` a mano | Cubren los casos de los specs; Playwright o Testing Library entran cuando QA encuentre regresiones de foco o lleguen más motores (`docs/features/FEAT-002-arte-y-expresion-creativa/02-design.md`, §7) |
 | Hosting | Vercel (Hobby mientras alcance); vinculación diferida (FEAT-001, Caso 4) | Pedido por Jonattan |
 | Auth | Pendiente (D1) | — |
 | Persistencia | Pendiente (D4) | Solo se necesita para el registro de alumnos |
@@ -42,13 +43,23 @@ Versiones y justificación de cada dependencia: `docs/features/FEAT-001-esquelet
 
 ```
 src/
-  content-schema/   Esquemas de actividad (fuente de verdad de la forma del contenido)
-  engines/          Motores de juego reutilizables (quiz, matching, fill-in, listening…)
+  content-schema/   Esquemas de actividad (fuente de verdad de la forma del contenido),
+                    sintaxis del contenido (hueco ___, inglés entre `…`), normalización de
+                    respuestas y convención de content/
+  engines/          Motores de juego reutilizables
+    quiz/           Opción múltiple + respuesta escrita, con texto de apoyo (FEAT-002)
+    shared/         Piezas comunes a motores y app (marcado de idioma)
   app/              Rutas y páginas; compone engines + content
-content/            Actividades pregeneradas (datos, no código), una carpeta por actividad
+    _lib/           Carga y valida content/ en el build (no es una ruta)
+content/            Actividades pregeneradas (datos, no código): content/<id>/activity.json,
+                    publicada en /actividades/<id> (ADR-0004)
 scripts/            Herramientas del gate: validador de content/ y guardrail ADR-0001
 docs/features/      Trabajo por feature (brief → spec → diseño → QA → revisión)
 ```
+
+Contrato de ítems, idioma de cada campo y objetivos con id: ADR-0004. Las páginas
+de actividad son HTML estático generado en `next build` (`generateStaticParams` +
+`dynamicParams = false`); en tiempo de ejecución no se lee `content/`.
 
 Un **motor** es código genérico (p. ej. "quiz de opción múltiple"); una
 **actividad** es contenido que usa un motor. La mayoría de los briefs deberían
@@ -97,7 +108,7 @@ Encadena estos pasos con `&&`; el primero que falla corta con código distinto d
 |---|---|---|
 | Lista blanca de dependencias | `npm run check:deps` | Toda dependencia de `package.json` (las cuatro secciones) está en `scripts/approved-dependencies.json` con `reason` y `approvedIn`, y usa una versión del registro (sin alias, `file:`, git ni URL). Un aprobado que ya no se usa también falla |
 | Guardrail ADR-0001 (fuente) | `npm run check:anthropic` | Ninguna dependencia de `package.json` tiene "anthropic" en el nombre o la especificación. Ningún archivo de código del repo (no solo `src/`; también enlaces simbólicos) ni de `public/` (cualquier extensión) importa un módulo con "anthropic" en el nombre ni menciona `@anthropic-ai/`, `ANTHROPIC_API_KEY` o `api.anthropic.com`. `content/` no se revisa: son datos validados por el esquema |
-| Contenido | `npm run validate:content` | Cada `.json` de `content/` cumple el esquema; reporta archivo y campo. `content/` vacío o inexistente pasa |
+| Contenido | `npm run validate:content` | Cada `.json` de `content/` cumple el esquema y está en `content/<id>/activity.json` con un id válido (minúsculas, números y guiones); reporta archivo y campo. `content/` vacío o inexistente pasa |
 | Lint | `npm run lint` | ESLint sin errores ni advertencias (`--max-warnings=0`) |
 | Typecheck | `npm run typecheck` | `next typegen && tsc --noEmit` sobre todo el proyecto |
 | Tests | `npm run test` | Vitest (`vitest run`) |

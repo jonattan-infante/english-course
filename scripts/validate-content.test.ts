@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { formatReport, validateContentDir } from "./validate-content.ts";
+import { findLayoutProblems, formatReport, validateContentDir } from "./validate-content.ts";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(here, "..");
@@ -145,5 +145,72 @@ describe("CLI validate-content", () => {
     const result = run(path.join(fixtures, "valid"));
     expect(result.status).toBe(0);
     expect(result.stdout).toContain("Contenido válido: 3 archivo(s)");
+  });
+});
+
+// FEAT-002 (ADR-0004): solo content/<id>/activity.json se publica.
+describe("convención de ubicación content/<id>/activity.json", () => {
+  const validActivity = path.join(fixtures, "valid", "fixture-individual-game", "activity.json");
+
+  async function contentWith(relativeFiles: string[]): Promise<{ dir: string; content: string }> {
+    const dir = await mkdtemp(path.join(tmpdir(), "validate-content-layout-"));
+    const content = path.join(dir, "content");
+    const valid = await readFile(validActivity, "utf8");
+    for (const relative of relativeFiles) {
+      await mkdir(path.dirname(path.join(content, relative)), { recursive: true });
+      await writeFile(path.join(content, relative), valid);
+    }
+    return { dir, content };
+  }
+
+  it("acepta content/<id>/activity.json con un id válido", async () => {
+    const { dir, content } = await contentWith(["art-1-museum/activity.json", "art-2/activity.json"]);
+    try {
+      const report = await validateContentDir(content, dir);
+      expect(findLayoutProblems(report, content, dir)).toEqual([]);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("señala cada archivo fuera de la convención, aunque cumpla el esquema", async () => {
+    const { dir, content } = await contentWith([
+      "suelto.json",
+      "Art_1/activity.json",
+      "art-1/otro.json",
+      "unidad/art-1/activity.json",
+    ]);
+    try {
+      const report = await validateContentDir(content, dir);
+      expect(report.problems).toEqual([]);
+      expect(findLayoutProblems(report, content, dir)).toEqual(
+        [
+          "content/Art_1/activity.json",
+          "content/art-1/otro.json",
+          "content/suelto.json",
+          "content/unidad/art-1/activity.json",
+        ].map((file) => ({
+          file,
+          field: "(archivo)",
+          message:
+            "fuera de la convención content/<id>/activity.json (id: minúsculas, números y guiones)",
+        })),
+      );
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("el CLI termina en 1 si un archivo está fuera de la convención", async () => {
+    const { dir } = await contentWith(["art-1.json"]);
+    try {
+      const result = spawnSync(process.execPath, [script], { cwd: dir, encoding: "utf8" });
+      expect(result.status).toBe(1);
+      expect(result.stderr).toContain(
+        "content/art-1.json -> (archivo): fuera de la convención content/<id>/activity.json",
+      );
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
   });
 });

@@ -5,21 +5,42 @@ La sesión nueva confía en lo escrito solo si dice cómo se verificó.
 
 ## Estado verificado actual
 
-- Rama base: `main` @ `a54c64c` (merge de PR #1, FEAT-001) en
-  https://github.com/jonattan-infante/english-course (público), verificado con
-  `git log` y `gh pr view 1` (`MERGED 2026-11-28T22:31:18Z`).
-- Gate: `npm run gate` (8 pasos); CI verde en `main` sobre `a54c64c` (https://github.com/jonattan-infante/english-course/actions/runs/46197069542).
-- FEAT-001 `DONE`. ADR-0001 y ADR-0002 aceptados.
-- Decisiones abiertas: D1–D5 en `EXECUTION-PLAN.md`. D6 cerrada: inglés americano (ADR-0003).
+- Rama base: `main` @ `661abbe` (merge de PR #3, ADR-0003) en
+  https://github.com/jonattan-infante/english-course (público); CI verde en `main`
+  sobre `661abbe` (https://github.com/jonattan-infante/english-course/actions/runs/46222054165).
+- FEAT-002 en `REVISIÓN`: PR #4 (https://github.com/jonattan-infante/english-course/pull/4),
+  rama `feat/FEAT-002-arte-y-expresion-creativa`. Gate en 0 en `bd99d11` (8 pasos, 195 tests).
+  `07-review.md` aprobado; `05-qa-report.md` verde con riesgo aceptado (M1 y M2 aplazadas a FEAT-003).
+- FEAT-001 `DONE`. ADR-0001 a ADR-0004 aceptados.
+- Decisiones abiertas: D1–D5 en `EXECUTION-PLAN.md`.
+- Material base de FEAT-002: copia local ignorada en `materials/private/FEAT-002/`.
 
 ## Próximo paso
 
-Jonattan elige el tema de FEAT-002 (primer motor de juego + primera actividad,
-vía `/nueva-actividad`).
+Jonattan revisa la PR #4 y declara done (merge con merge commit). Después: FEAT-003
+identidad visual con el agente nuevo `ui-designer`, que incluye M1, M2 y H5 de FEAT-002.
 
 ---
 
 ## Historial (más reciente primero)
+
+### 2026-11-28 a 2026-11-29 — FEAT-002 primer motor y actividades de arte
+
+- Material base: taller "Art and Creative Expression" (A2.2), ajeno; copia local fuera
+  de git. El enlace de Drive no se publica.
+- `learning-designer` propuso el spec y Jonattan lo aprobó con las opciones recomendadas;
+  `software-engineer` diseñó e implementó el motor `quiz` (ADR-0004, sin dependencias nuevas).
+- Revisión lingüística: rechazada en ronda 1 (H1-H2 mayores); ronda 2 cerró H1-H8;
+  como el autor adoptó textos del auditor, una instancia independiente los revisó
+  (H9-H11 menores); ronda 3 aprobada. QA: rojo en ronda 1 (H1 Media: un test de
+  FEAT-001 perdió cobertura al migrar fixtures), verde con riesgo aceptado en ronda 3.
+- Decisiones de Jonattan: pruebas sin Playwright (opción A), ADR-0004, aplicar
+  menores, aceptar el cambio de aserción del Caso 14, límite de 120 palabras solo en
+  español, M1 y M2 aplazadas a FEAT-003 tras ver que la interfaz "está muy fea".
+- Aprendizajes: (1) faltaba un rol de diseño visual: nadie tenía la estética y ningún
+  criterio la evaluaba. (2) Un revisor que propone redacciones literales no puede
+  aprobarlas; pedir al autor redacción propia evita la revisión extra. (3) Migrar
+  fixtures puede vaciar un test sin tocar su aserción: QA lo detectó con mutaciones.
 
 ### 2026-11-28 — D6 cerrada: inglés americano
 

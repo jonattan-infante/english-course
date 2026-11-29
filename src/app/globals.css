@@ -31,3 +31,31 @@ h1 {
   outline: 3px solid #1d4ed8;
   outline-offset: 2px;
 }
+
+/* Metadatos de una actividad (FEAT-002): lista en línea, sin separadores
+   tipográficos que el lector de pantalla pronuncie. */
+.activity-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  margin: 0.25rem 0 1rem;
+  padding: 0;
+  list-style: none;
+  color: #374151;
+}
+
+.activity-list {
+  padding: 0;
+  list-style: none;
+}
+
+.activity-list > li {
+  padding: 0.75rem 0;
+  border-bottom: 1px solid #d1d5db;
+  overflow-wrap: anywhere;
+}
+
+.activity-list a {
+  font-size: 1.125rem;
+  font-weight: 600;
+}
