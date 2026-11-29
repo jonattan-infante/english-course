@@ -32,6 +32,9 @@ evaluaba.
 | V7 | Ninguna solicitud a terceros en tiempo de ejecución (fuentes con `next/font`, sin CDN) | Panel de red |
 | V8 | Imágenes originales o con licencia libre citada; nunca obras protegidas | Revisión de cada recurso |
 
+V7 se exige sobre el HTML, CSS y JS que produce la app. Los headers `nel` y `report-to` que
+agrega el proxy de Cloudflare en producción son una excepción aceptada (ADR-0007).
+
 ## Severidades
 
 | Severidad | Definición |
