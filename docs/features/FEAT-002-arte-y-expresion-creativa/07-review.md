@@ -233,7 +233,7 @@ Lo que no puedo juzgar con independencia es si esa redacción es la más clara y
 
 ## Veredicto vigente (ronda 2)
 
-- [ ] Aprobado (sin bloqueantes ni mayores abiertos)
+- [x] Aprobado (sin bloqueantes ni mayores abiertos)
 - [ ] Rechazado — corregir: —
 - **Estado: H1 a H8 cerrados y sin hallazgos nuevos.** No hay bloqueantes ni mayores abiertos. Apruebo todo el contenido que no redacté yo: los ítems que no cambiaron y los añadidos propios del autor en H4, H5 y H8. No marco "Aprobado" para la actividad completa porque los 7 textos de "Independencia" son redacción mía. Si una revisión independiente de esos textos (otra instancia de `language-auditor` sin este contexto, o Jonattan) no encuentra hallazgos, el veredicto pasa a **Aprobado** sin otra ronda mía.
 
@@ -278,3 +278,72 @@ Fuentes de esta ronda:
 - Respuesta del autor, H9: aplicado con redacción propia. La oración de la instrucción de art-2 pasa a ser "Escribe en el espacio en blanco únicamente lo que falta; si `the` está inmediatamente antes de ese espacio, no lo vuelvas a escribir." Usa el mismo nombre que anuncia el lector de pantalla (`PromptText.tsx`, líneas 17-19) y limita el caso a los 4 enunciados con `the` justo antes del espacio (q8, q10, q13 y q15).
 - Respuesta del autor, H10: aplicado con redacción propia. La primera oración de la retroalimentación de q12 queda con un solo signo de dos puntos: "`Colorful` tiene tres sílabas, por eso forma el comparativo con `more` delante y no con `-er`: `more colorful`." Revisé con un script las oraciones en español de las dos actividades y no queda otra con dos puntos repetidos.
 - Respuesta del autor, H11: aplicado con redacción propia. Se quita "la variante de este curso" y se agrega lo que sugería el revisor para quien escriba la `u`: "Estas actividades siguen la ortografía americana, que lo escribe sin `u`; la británica sí lleva `u`, así que no es un error en inglés, pero aquí se pide la forma americana." No escribe la forma británica completa (Caso 11) y no enseña que sea un error (ADR-0003).
+
+## Ronda 3
+
+- Fecha: 2026-11-29 · Revisor: `language-auditor`, la misma instancia de la ronda 2b. No redacté los dos textos nuevos (ver "Autoría"). HEAD `4972738`. Diff revisado: `git diff 049d446 4972738 -- content/`. Solo cambian dos textos de art-2: la tercera oración de `instructions` (H9) y la retroalimentación de q12 (H10 y H11).
+- Versión revisada (coincide con `git ls-tree HEAD`; árbol de trabajo limpio):
+
+  | Archivo | `git hash-object` |
+  |---|---|
+  | `content/art-1-museum-or-murals/activity.json` | `3c808813e049347216540ee070c7330b60c0c06a` (sin cambios desde la ronda 2) |
+  | `content/art-2-comparatives-superlatives/activity.json` | `292da6caa4175136fe3baa8890b1c828e21e4092` |
+
+- Comprobaciones mecánicas:
+  - `npm run validate:content` → `Contenido válido: 2 archivo(s) de actividad revisado(s).`
+  - `grep -rniE "colour|favourite|centre|grey|theatre|neighbour|metre" content/` no encuentra nada (código de salida 1).
+  - Revisé con un script todas las oraciones en español de las dos actividades: ninguna tiene dos veces dos puntos.
+  - En los ítems escritos, `the` está inmediatamente antes del hueco solo en q8, q10, q13 y q15, y ninguna de esas claves lo lleva (`tallest`, `easiest`, `most famous`, `worst`).
+  - `src/engines/quiz/PromptText.tsx` no cambió: el lector de pantalla sigue anunciando "(espacio en blanco)".
+- Decisión de Jonattan del 2026-11-29 (`01-spec.md`, "Decisiones durante la producción"): el límite de 120 palabras del repaso cuenta solo el español. El repaso tiene 74, así que cumple. Esto cierra la duda 1 de la ronda 1.
+
+### Autoría
+
+Comparé, palabra por palabra, los textos nuevos con lo que propuse en la ronda 2b. No son iguales. El tramo común más largo con mi propuesta para H9 es "en el espacio en blanco", 5 palabras, que es el término del propio motor (`PromptText.tsx`, línea 18). Con mi propuesta para H10 y H11, el tramo común más largo es ", así que no", 4 palabras gramaticales. Cambian la sintaxis, los conectores y el contenido: la frase "no es un error en inglés, pero aquí se pide la forma americana" no estaba en mi propuesta. Es redacción propia del autor, así que la puedo juzgar.
+
+### Estado de H9 a H11
+
+| # | Qué hay ahora en el contenido | Juicio | Estado |
+|---|---|---|---|
+| H9 | art-2 `instructions`: "Escribe en el espacio en blanco únicamente lo que falta; si `the` está inmediatamente antes de ese espacio, no lo vuelvas a escribir." | Es correcta y natural. El punto y coma une dos oraciones independientes muy relacionadas (DPD, *punto y coma*, 3a). "Espacio en blanco" es lo mismo que anuncia el lector de pantalla. "Inmediatamente antes de ese espacio" abarca justo q8, q10, q13 y q15, y no afecta a los comparativos. Sigue encajando con los 16 ítems: en q1-q6 se elige una opción y en q7-q16 se escribe la forma pedida. El alumno no escribe dentro de la oración sino en el único campo, "Tu respuesta". Como hay un solo campo por ítem, "escribe en el espacio en blanco" no deja dudas | Cerrado |
+| H10 | art-2 q12, primera oración: "`Colorful` tiene tres sílabas, por eso forma el comparativo con `more` delante y no con `-er`: `more colorful`." | Ahora hay un solo signo de dos puntos. La coma delante de "por eso" es admisible en un periodo corto (DPD, *punto y coma*, 2 y 3c: "Si el periodo [...] es corto, se usa la coma"). Lo que afirma es verdad: los adjetivos de tres sílabas o más forman el comparativo con *more* (Cambridge, gramática "Comparison: adjectives"). También es coherente con el repaso ("De dos sílabas o más: usan `more`") | Cerrado |
+| H11 | art-2 q12, segunda oración: "Estas actividades siguen la ortografía americana, que lo escribe sin `u`; la británica sí lleva `u`, así que no es un error en inglés, pero aquí se pide la forma americana." | Ya no dice "curso". "Estas actividades siguen la ortografía americana" es verdad para todo el contenido (ADR-0003). La puntuación es correcta: coma delante de "así que" (DPD, *coma*, 2.5.3) y coma delante de un "pero" corto. Una nota de naturalidad, sin severidad: en "la británica sí lleva `u`", el sujeto de "lleva" es la ortografía y no la palabra. Es una metonimia corriente y se entiende sin esfuerzo. No pido cambiarla | Cerrado |
+
+### Grafía británica en la retroalimentación de q12: ADR-0003, Caso 11 y claridad
+
+- **Cumple el Caso 11 y ADR-0003.**
+  - No escribe ninguna forma británica: solo nombra la variante y la letra (`grep` sin coincidencias).
+  - El ADR no deja que el alumno aprenda "que algo válido en otra variante es un error", y el texto dice expresamente que la `u` "no es un error en inglés".
+  - El ADR deja que la clave acepte la forma británica solo "cuando la actividad no evalúa ortografía". Art-2 sí la evalúa ("La ortografía cuenta"), así que la clave `["more colorful"]` puede rechazar la `u`.
+- **Es clara para quien escribió la `u`.** El motor le muestra "Incorrecto", "Tu respuesta: more colourful", "Respuesta correcta: more colorful" y esta retroalimentación. El texto separa las dos cosas:
+  - Lo que hizo bien: poner `more` delante.
+  - Por qué se marca: la actividad pide la forma americana, aunque la británica no sea un error.
+
+  Así se entiende el "Incorrecto" sin enseñar nada falso. Además, la pista mostraba `(colorful)` sin `u`, así que la forma pedida estaba a la vista. Quien acertó lee un dato cierto y no le hace daño.
+
+### Hallazgos nuevos
+
+Ninguno: ni bloqueantes, ni mayores, ni menores.
+
+### Veredicto final consolidado de la revisión lingüística de FEAT-002
+
+| Ronda | Hallazgos | Estado en art-1 `3c808813…` y art-2 `292da6ca…` |
+|---|---|---|
+| 1 | H1 y H2 (mayores); H3 a H8 (menores) | Cerrados en la ronda 2 y comprobados contra el JSON. Siguen así: q12 tiene la clave `["more colorful"]` y la instrucción pide el comparativo o el superlativo |
+| 2 | Ninguno nuevo. Quedaban 7 textos del revisor pendientes de una revisión independiente | Resuelto en la ronda 2b |
+| 2b | Los 7 textos, aprobados; H9 a H11 (menores) | Cerrados en esta ronda, con redacción propia del autor |
+| 3 | Ninguno | — |
+
+Dudas pendientes de otras rondas:
+
+- Ronda 1, duda 1: la cerró Jonattan (solo cuenta el español).
+- Ronda 1, duda 2: no cambia el veredicto, porque ese vocabulario está justificado en O2 y marcado en "Ítems por encima de A2".
+- Ronda 1, duda 3: resuelta. En la ronda 2b leí directamente en rae.es el DPD (*bueno*, *preferir*) y en el Cambridge Dictionary la gramática de comparativos.
+- Ronda 1, duda 4: fuera del alcance lingüístico (`qa-engineer`).
+- Ronda 2, duda 1: es H10, ya cerrada.
+
+- [x] **Aprobado** (sin bloqueantes ni mayores abiertos): la revisión lingüística y pedagógica de FEAT-002, sobre los blobs indicados arriba.
+- [ ] Rechazado.
+- Casilla marcada: "Aprobado" en "Veredicto vigente (ronda 2)", que es la sección de veredicto en el formato de la plantilla que sigue vigente. No marqué "Veredicto (ronda 1, histórico)", que viene de la sección "Veredicto" original de la plantilla, porque registra el rechazo de esa ronda: marcarla dejaría "Aprobado" y "Rechazado" a la vez.
+- Independencia: no queda en el contenido ningún texto que haya redactado y aprobado la misma instancia. Los 7 textos del revisor de las rondas 1 y 2 los aprobé yo, que no los escribí (ronda 2b). Las correcciones de H9 a H11 son redacción del autor.
+- Alcance: esto aprueba solo la parte lingüística (`07-review`). Para "done" faltan el `05-qa-report` en verde, las verificaciones manuales M1 y M2 de Jonattan y su declaración (CLAUDE.md, límites 1 y 8). Cualquier cambio posterior en `content/`, es decir, otro `git hash-object`, deja sin efecto esta aprobación para lo que cambie.
