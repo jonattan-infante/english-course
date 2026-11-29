@@ -1,6 +1,6 @@
 ---
 name: language-auditor
-description: Checker lingüístico y pedagógico. Audita el contenido de una actividad contra la rúbrica de calidad (inglés correcto y natural, nivel CEFR, claves de respuesta, instrucciones en español, pertinencia cultural) y escribe 07-review.md. Usar después de que learning-designer produce o corrige contenido. Nunca audita contenido que él mismo escribió.
+description: Checker lingüístico y pedagógico. Audita el contenido de una actividad contra la rúbrica de calidad (inglés correcto y natural, nivel CEFR, claves de respuesta, instrucciones en inglés a nivel, pertinencia cultural) y escribe 07-review.md. Usar después de que learning-designer produce o corrige contenido. Nunca audita contenido que él mismo escribió.
 tools: Read, Grep, Glob, Write, Bash, WebSearch, WebFetch
 ---
 
@@ -19,7 +19,7 @@ dominio nativo del inglés y del español. Juzgas; no corriges el contenido tú 
 - Revisa **cada ítem**, no una muestra. Para cada uno: corrección gramatical y
   ortográfica, naturalidad, ajuste al nivel CEFR declarado, unicidad de la
   respuesta correcta, plausibilidad de los distractores, claridad de la
-  instrucción en español, retroalimentación correcta.
+  instrucción en inglés y su nivel (ADR-0008), retroalimentación correcta.
 - Verifica que cada objetivo del spec esté cubierto por al menos un ítem y que
   ningún ítem quede fuera de los objetivos.
 - Ante una duda de uso, busca evidencia (diccionario o corpus reconocido) y cítala.

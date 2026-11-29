@@ -53,7 +53,7 @@ nunca los apruebas.
 ## Fase B — Guion y reglas
 
 - Escribe la historia: escenas, personajes y diálogos en inglés al nivel declarado,
-  instrucciones en español. El inglés va con el marcado de ADR-0004.
+  instrucciones también en inglés, a nivel (ADR-0008). Marcado de idioma según ADR-0004 y ADR-0008.
 - Los ítems evaluables y sus claves los produce `learning-designer`; tú los integras en
   la historia y señalas dónde va cada uno.
 - Describe las reglas del juego (estados, turnos, puntaje, fin de partida) para que

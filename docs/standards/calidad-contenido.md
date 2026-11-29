@@ -33,10 +33,12 @@ Una actividad se aprueba solo sin hallazgos **bloqueantes** ni **mayores** abier
 - Respuestas abiertas: la clave lista las variantes aceptables (contracciones,
   mayúsculas, apóstrofo tipográfico).
 
-### 4. Instrucciones y retroalimentación (en español)
+### 4. Instrucciones y retroalimentación (en inglés, ADR-0008)
 - Claras, breves, sin ambigüedad; un adulto sabe qué hacer sin ayuda.
+- Inglés claro y simple, a un nivel igual o inferior al CEFR declarado de la
+  actividad. Una instrucción por encima del nivel es hallazgo **mayor**.
 - La retroalimentación explica el porqué, no solo "correcto/incorrecto".
-- Español neutro, comprensible en Latinoamérica y España.
+- Apoyo en español solo si Jonattan lo aprueba (pendiente en FEAT-004).
 
 ### 5. Pertinencia pedagógica
 - Cada ítem sirve a un objetivo del spec; cada objetivo tiene ítems.

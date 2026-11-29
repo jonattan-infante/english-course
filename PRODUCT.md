@@ -21,7 +21,7 @@ propia.
 
 | Consumidor | Qué recibe |
 |---|---|
-| Alumnos (adultos hispanohablantes); acceso abierto (ADR-0006) | Actividades jugables/escuchables con instrucciones en español |
+| Alumnos (adultos hispanohablantes); acceso abierto (ADR-0006) | Actividades jugables/escuchables, con interfaz e instrucciones en inglés simple (ADR-0008) |
 | Jonattan (autor y curador) | Propuestas de los agentes, specs para aprobar, reportes de auditoría |
 | Agentes de desarrollo | Artefactos en disco: brief, spec, rúbrica, reportes |
 

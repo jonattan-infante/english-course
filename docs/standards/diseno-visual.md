@@ -13,7 +13,7 @@ evaluaba.
 1. **Juego para adultos.** Practicar debe sentirse como un juego cuidado: progreso
    visible, respuesta inmediata y satisfactoria, recompensas sobrias. Nada infantil.
 2. **El inglés es el protagonista.** Enunciados, opciones y lecturas en inglés tienen
-   la mayor jerarquía visual; las instrucciones en español acompañan, no compiten.
+   la mayor jerarquía visual; las instrucciones acompañan, no compiten.
 3. **Claridad antes que decoración.** Un adulto entiende qué hacer en cada pantalla
    sin leer un párrafo. La pantalla inicial de una actividad no es un muro de texto.
 4. **Una sola identidad.** Todas las pantallas y motores usan los mismos tokens y
