@@ -3,7 +3,7 @@
 Fuente de verdad del estado de features y del catálogo de actividades. Cada
 sesión de agente **lee este archivo antes de empezar y lo actualiza antes de terminar.**
 
-> Estados verificados el 2026-11-28 contra GitHub (`gh pr view 1`, `gh run view`). CI activo en PRs y en `main`.
+> Estados verificados el 2026-11-29 contra GitHub (`gh pr view`, `gh run view`). CI activo en PRs y en `main`.
 > Regla: ninguna fila cambia de estado sin evidencia (PR, run, comando, reporte).
 
 ## Prioridad 0 — Salud de la línea base
@@ -36,7 +36,7 @@ Cada una se cierra con un ADR. Las que bloquean algo lo indican.
 
 | Feature | Estado | Rama/PR | Evidencia |
 |---|---|---|---|
-| FEAT-002 Arte y expresión creativa (primer motor + primera actividad) | `PRODUCCIÓN` | `feat/FEAT-002-arte-y-expresion-creativa` (sin PR) | `01-spec.md` aprobado por Jonattan el 2026-11-28 ("Lo recomendado."); `02-design.md` escrito, con dos decisiones de Jonattan del 2026-11-28 (pruebas opción A, sin dependencias nuevas; ADR-0004 aprobado). Motor y contenido en producción |
+| FEAT-002 Arte y expresión creativa (primer motor + primera actividad) | `REVISIÓN` | [PR #4](https://github.com/jonattan-infante/english-course/pull/4) | `07-review.md` aprobado (3 rondas + revisión independiente); `05-qa-report.md` verde con riesgo aceptado (M1 y M2 aplazadas a FEAT-003); gate en 0 en `bd99d11` (195 tests). Falta que Jonattan declare done |
 
 ## Catálogo de actividades publicadas
 
@@ -64,6 +64,11 @@ Registro de toda actividad que llegó a producción. Solo se agrega una fila con
   (`git_namespaces`: `jonattan-infante`, `isAccessRestricted: true`, verificado
   2026-11-24). Cuando se decida desplegar, hay que autorizar `english-course`
   en esa app para que funcione el deploy automático.
+- **FEAT-002 sin verificar con lector de pantalla ni móvil real** (M1 y M2): riesgo
+  aceptado por Jonattan el 2026-11-29 hasta FEAT-003. No desplegar antes de cerrarlo.
+  Relacionado: H5 (letras y sufijos marcados como inglés en el repaso de art-2).
+- **La clave de respuestas llega al navegador** (corrección local, ADR-0001): aceptable
+  mientras no haya puntajes; el ranking (R10) obliga a revisarlo con D1 y D4.
 - **Clave SSH con passphrase en el `ssh-agent` de systemd**: se vacía con cada
   reinicio; el push y la firma de commits fallan hasta correr `ssh-add`.
 
@@ -74,10 +79,13 @@ Registro de toda actividad que llegó a producción. Solo se agrega una fila con
   registro, validar `approvedIn` en el propio chequeo, solo `.json` en `content/`.
 - Despliegue en Vercel (ex Caso 4 de FEAT-001): diferido por Jonattan el
   2026-11-24. Requiere autorizar el repo en la app de Vercel en GitHub.
+- FEAT-003 Identidad visual (decidido por Jonattan el 2026-11-29: "FEAT-002 ahora,
+  FEAT-003 visual"): agente nuevo `ui-designer` (maker) y estándar visual en
+  `docs/standards/diseno-visual.md`; Jonattan elige entre 2-3 maquetas. Incluye las
+  verificaciones manuales M1 y M2 y el hallazgo H5 de FEAT-002.
 - Cerrar D1–D5 con ADRs (D1 primero: desbloquea el registro de alumnos).
 - `.claude/rules/` por path (`content/**`, `src/engines/**`) cuando exista código.
 - Hook de pre-flight que corra el gate antes de commitear.
-- CI en GitHub Actions con el mismo gate.
 
 ## Cómo se agrega una feature
 
