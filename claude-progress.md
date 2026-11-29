@@ -11,7 +11,8 @@ La sesión nueva confía en lo escrito solo si dice cómo se verificó.
   (https://github.com/jonattan-infante/english-course/actions/runs/46293510539).
 - FEAT-001, FEAT-002 y FEAT-003 `DONE`. Dos actividades A2 publicadas en
   https://english.jonattan.dev (Vercel, cada merge a `main` publica; DNS en Cloudflare
-  con proxy). ADR-0001 a ADR-0007 aceptados.
+  sin proxy). En `main`: ADR-0001 a ADR-0007 y ADR-0009 aceptados. ADR-0008 (la app en
+  inglés) está en la rama de FEAT-004.
 - Identidad visual vigente: «Mosaico» (`docs/standards/diseno-visual.md`). Agentes nuevos:
   `ui-designer` y `game-designer`.
 - Decisiones abiertas: D2, D3, D4 y D7 en `EXECUTION-PLAN.md`.
@@ -19,12 +20,21 @@ La sesión nueva confía en lo escrito solo si dice cómo se verificó.
 
 ## Próximo paso
 
-FEAT-004 material didáctico en la unidad de arte (hoja de ruta en `EXECUTION-PLAN.md` →
-Backlog): `/nueva-actividad`, Fase A de `learning-designer` y aprobación de Jonattan.
+FEAT-004 en la rama `feat/FEAT-004-material-didactico-arte`: spec aprobado por Jonattan el
+2026-11-29; `software-engineer` escribe `02-design.md` y el ADR-0010 propuesto (bloques no
+evaluados y marcado de idioma). Después, la Entrega 1 (migración a inglés).
 
 ---
 
 ## Historial (más reciente primero)
+
+### 2026-11-29 — Caída por el proxy de Cloudflare y vuelta a DNS only
+
+- Entre las 20:27 y las 21:38 UTC (aprox.) el sitio quedó en un bucle de `308`: Cloudflare
+  se conectaba a Vercel por HTTP (modo "Flexible") y Vercel redirigía a HTTPS. Vercel
+  directo respondía 200 con su certificado. No se sabe qué cambió en Cloudflare.
+- Jonattan pasó el registro `english` a DNS only. Verificado: CNAME a Vercel en el NS
+  autoritativo, páginas 200, `server: Vercel`, sin headers NEL. ADR-0009 reemplaza ADR-0007.
 
 ### 2026-11-29 — Despliegue en english.jonattan.dev
 
