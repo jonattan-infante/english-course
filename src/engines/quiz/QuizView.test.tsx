@@ -64,8 +64,9 @@ describe("Caso 7: opción múltiple con controles nativos", () => {
   });
 
   it("fieldset con el enunciado en inglés como legend y radios con label", () => {
-    expect(html).toContain("<fieldset");
-    expect(html).toMatch(/<legend class="[^"]+"><span lang="en" translate="no">Which fixture is <span/);
+    expect(html).toMatch(/<fieldset class="[^"]+" role="radiogroup" aria-labelledby="([^"]+)"><legend id="\1"/);
+    expect(html).not.toContain("aria-invalid");
+    expect(html).toMatch(/<legend id="[^"]+" class="[^"]+"><span lang="en" translate="no">Which fixture is <span/);
     expect(html.match(/<input [^>]*type="radio"/g)).toHaveLength(2);
     expect(html).toMatch(/<label for="([^"]+)"[^>]*><input [^>]*id="\1"/);
     expect(html).toContain('<span lang="en" translate="no">Fixture right</span>');
@@ -84,11 +85,22 @@ describe("Caso 7: opción múltiple con controles nativos", () => {
     expect(html).toMatch(/<span class="[^"]+" aria-hidden="true"><\/span><span class="[^"]+" lang="es">\(espacio en blanco\)<\/span>/);
   });
 
-  it("si falta la respuesta, avisa en el grupo sin consumir el intento", () => {
+  it("si falta la respuesta, avisa sin consumir el intento (H4)", () => {
     const withError = render(atQuestion(0, { emptyError: true }));
-    expect(withError).toMatch(/<fieldset class="[^"]+" aria-describedby="([^"]+)">[\s\S]*<p id="\1"/);
     expect(withError).toContain("Elige una opción antes de comprobar.");
     expect(withError).toContain(">Comprobar</button>");
+    // El grupo queda inválido (ARIA 1.2 lo admite en radiogroup, no en radio)...
+    expect(withError).toMatch(/<fieldset [^>]*role="radiogroup"[^>]*aria-invalid="true"/);
+    // ...y cada radio, empezando por el primero (el que recibe el foco), lee el aviso.
+    const errorId = /<p id="([^"]+)" class="[^"]+">Elige una opción/.exec(withError)?.[1];
+    expect(errorId).toBeDefined();
+    const radios = withError.match(/<input [^>]*type="radio"[^>]*>/g) ?? [];
+    expect(radios).toHaveLength(2);
+    for (const radio of radios) {
+      expect(radio).toContain(`aria-describedby="${errorId}"`);
+    }
+    // El aviso no se vincula también al grupo: se leería dos veces.
+    expect(withError).not.toMatch(/<fieldset [^>]*aria-describedby/);
   });
 });
 
@@ -152,7 +164,7 @@ describe("Caso 5: retroalimentación inmediata y en texto", () => {
 
   it("la respuesta comprobada queda bloqueada y marcada en texto, no solo con color", () => {
     const html = render(atQuestion(0, { draft: { optionIndex: 0, text: "" }, current: wrongChoice }));
-    expect(html).toMatch(/<fieldset class="[^"]+" disabled="">/);
+    expect(html).toMatch(/<fieldset class="[^"]+" disabled="" role="radiogroup"/);
     expect(html).toContain("Fixture wrong</span><span class=");
     expect(html).toContain("> (tu respuesta)</span>");
     expect(html).toContain("> (respuesta correcta)</span>");
@@ -177,6 +189,25 @@ describe("Caso 5: retroalimentación inmediata y en texto", () => {
     expect(html).toContain('<i lang="en" translate="no">big</i> duplica la consonante');
     expect(html.toLowerCase()).toMatch(/<input [^>]*readonly=""/);
     expect(html).toContain(">Ver resultado</button>");
+  });
+
+  it("con varias respuestas aceptadas muestra answerKey[0] como respuesta correcta (H2)", () => {
+    const far = syntheticShortAnswer({ hint: "far", answerKey: ["farther", "further"] });
+    const wrongFar: CheckedAnswer = { response: { type: "short-answer", text: "farer" }, correct: false };
+    const feedback = renderToStaticMarkup(
+      <QuizView
+        items={[far]}
+        state={atQuestion(0, { draft: { optionIndex: null, text: "farer" }, current: wrongFar })}
+        onAction={noop}
+      />,
+    );
+    expect(feedback).toContain('Respuesta correcta: <span lang="en" translate="no">farther</span>');
+    expect(feedback).not.toContain("further");
+    const review = renderToStaticMarkup(
+      <QuizView items={[far]} state={{ phase: "result", answers: [wrongFar] }} onAction={noop} />,
+    );
+    expect(review).toContain('Respuesta correcta: <span lang="en" translate="no">farther</span>');
+    expect(review).not.toContain("further");
   });
 
   it("respuesta escrita acertada: Correcto y la explicación, sin respuesta correcta", () => {

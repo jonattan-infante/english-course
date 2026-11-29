@@ -11,6 +11,7 @@
 // sin compilar): no uses el alias `@/` y escribe las importaciones relativas con
 // extensión `.ts`.
 import * as z from "zod";
+import { normalizeAnswer } from "./answer-normalization.ts";
 import { ENGLISH_MARK, countGaps, hasBalancedMarks } from "./inline-text.ts";
 
 export const CEFR_LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"] as const;
@@ -78,11 +79,6 @@ const objectivesSchema = z
     });
   });
 
-/** Comparación de textos de opción: sin distinguir mayúsculas ni espacios. */
-function optionKey(text: string): string {
-  return text.trim().replace(/\s+/g, " ").toLowerCase();
-}
-
 export const optionSchema = z.strictObject({
   text: englishText,
   correct: z.boolean(),
@@ -109,7 +105,9 @@ const optionsSchema = z
     }
     const seen = new Set<string>();
     options.forEach((option, index) => {
-      const key = optionKey(option.text);
+      // Misma normalización que las respuestas escritas (H3 de QA): dos opciones que
+      // el alumno no podría distinguir ("it's" e "it’s") cuentan como repetidas.
+      const key = normalizeAnswer(option.text);
       if (seen.has(key)) {
         ctx.addIssue({
           code: "custom",

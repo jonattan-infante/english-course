@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { normalizeAnswer as contractNormalizeAnswer } from "../../content-schema/answer-normalization.ts";
 import {
   correctAnswerText,
   evaluate,
@@ -62,6 +63,25 @@ describe("Caso 4: respuestas escritas, normalización sí, coincidencia aproxima
 
   it("normaliza en el orden documentado", () => {
     expect(normalizeAnswer("  It’s   THE Best. ")).toBe("it's the best");
+  });
+
+  it("usa la misma normalización que el esquema para las opciones repetidas (H3)", () => {
+    expect(normalizeAnswer).toBe(contractNormalizeAnswer);
+  });
+});
+
+describe("H2: la respuesta correcta que se muestra es answerKey[0]", () => {
+  it("con varias respuestas aceptadas muestra la primera (la forma canónica)", () => {
+    const far = syntheticShortAnswer({ hint: "far", answerKey: ["farther", "further"] });
+    expect(correctAnswerText(far)).toBe("farther");
+    const colorful = syntheticShortAnswer({ hint: "colorful", answerKey: ["more colorful", "more colourful"] });
+    expect(correctAnswerText(colorful)).toBe("more colorful");
+  });
+
+  it("acepta las demás variantes sin mostrarlas como respuesta correcta", () => {
+    const far = syntheticShortAnswer({ hint: "far", answerKey: ["farther", "further"] });
+    expect(evaluate(far, { type: "short-answer", text: "further" })).toBe(true);
+    expect(correctAnswerText(far)).not.toBe("further");
   });
 });
 

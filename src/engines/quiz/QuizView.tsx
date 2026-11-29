@@ -164,15 +164,21 @@ function MultipleChoiceForm({
   const chosen = current?.response.type === "multiple-choice" ? current.response.optionIndex : null;
   const selected = checked ? chosen : draft.optionIndex;
   const errorId = `${idPrefix}-error`;
+  const legendId = `${idPrefix}-legend`;
 
   return (
     <form noValidate className={styles.form} onSubmit={submitHandler(onAction)}>
+      {/* Sin respuesta (H4 de QA): ARIA 1.2 no admite aria-invalid en un radio, sí en
+          un radiogroup; el aviso se vincula a cada radio (el foco va al primero) y no
+          al grupo, para que no se lea dos veces. */}
       <fieldset
         className={styles.fieldset}
         disabled={checked}
-        aria-describedby={emptyError ? errorId : undefined}
+        role="radiogroup"
+        aria-labelledby={legendId}
+        aria-invalid={emptyError ? true : undefined}
       >
-        <legend className={styles.legend}>
+        <legend id={legendId} className={styles.legend}>
           <span lang="en" translate="no">
             <PromptText text={item.prompt} />
           </span>
@@ -193,6 +199,7 @@ function MultipleChoiceForm({
                   type="radio"
                   name={`${idPrefix}-choice`}
                   value={index}
+                  aria-describedby={emptyError ? errorId : undefined}
                   checked={selected === index}
                   onChange={() => onAction({ type: "select", optionIndex: index })}
                 />

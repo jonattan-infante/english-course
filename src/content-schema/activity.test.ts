@@ -132,15 +132,19 @@ describe("validateActivity: campos obligatorios (Caso 2)", () => {
   });
 
   it("rechaza respuestas, textos y objetivos vacíos o solo con espacios", () => {
+    // FEAT-002 (H1 de QA, ronda 1): el texto del objetivo pasó de objectives[0] a
+    // objectives[0].description. Con `objectives: [""]` el test fallaba por tipo y
+    // ya no probaba la regla de texto vacío; la entrada y la ruta esperada siguen
+    // ahora a ese texto. Misma regla, misma comparación exacta de la lista.
     const issues = issuesOf({
       ...validGame(),
       title: "   ",
-      objectives: [""],
+      objectives: [{ id: "O1", description: "" }],
       items: [{ id: "item-1", ...ITEM_EXTRAS, prompt: "Fixture prompt ___", answerKey: [" "] }],
     });
     expect(issues.map((issue) => issue.field)).toEqual([
       "title",
-      "objectives[0]",
+      "objectives[0].description",
       "items[0].answerKey[0]",
     ]);
   });
@@ -315,6 +319,26 @@ describe("FEAT-002 Caso 2: opción múltiple con una sola respuesta correcta", (
     ]);
   });
 
+  it("trata como repetidas las opciones que solo difieren en el apóstrofo, el espacio duro o el punto final (H3)", () => {
+    const cases: [string, string][] = [
+      ["It's bigger", "It’s bigger"],
+      ["it's bigger", "IT‘S BIGGER"],
+      ["the biggest", "the biggest"],
+      ["The biggest", "The biggest."],
+    ];
+    for (const [first, second] of cases) {
+      const options = [option(first, true), option(second, false)];
+      expect(issuesOf(gameWith(multipleChoice({ options })))).toEqual([
+        { field: "items[0].options[1].text", message: `opción repetida: "${second}"` },
+      ]);
+    }
+  });
+
+  it("no confunde opciones que difieren en una letra", () => {
+    const options = [option("bigger", true), option("biger", false), option("big", false)];
+    expect(validateActivity(gameWith(multipleChoice({ options }))).success).toBe(true);
+  });
+
   it("exige correct en cada opción", () => {
     const options = [option("Fixture A", true), { text: "Fixture B", feedback: "Fixture feedback." }];
     expect(issuesOf(gameWith(multipleChoice({ options })))).toContainEqual({
@@ -439,6 +463,21 @@ describe("FEAT-002 Caso 10: cada ítem declara un objetivo y cada objetivo tiene
     expect(issuesOf({ ...gameWith(multipleChoice()), objectives: repeated })).toEqual([
       { field: "objectives[1].id", message: 'id de objetivo repetido: "O1"' },
     ]);
+  });
+
+  it("rechaza la descripción de un objetivo vacía o solo con espacios (H1)", () => {
+    for (const description of ["", "   ", " \t"]) {
+      expect(issuesOf({ ...validGame(), objectives: [{ id: "O1", description }] })).toEqual([
+        { field: "objectives[0].description", message: "no puede estar vacío" },
+      ]);
+    }
+  });
+
+  it("rechaza objetivos como texto suelto, la forma de FEAT-001 (H1)", () => {
+    const issues = issuesOf({ ...validGame(), objectives: ["Fixture objective"] });
+    expect(issues).toHaveLength(1);
+    expect(issues[0]?.field).toBe("objectives[0]");
+    expect(issues[0]?.message).toContain("se esperaba objeto");
   });
 
   it("exige objetivo en cada ítem", () => {

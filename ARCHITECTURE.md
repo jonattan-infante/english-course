@@ -44,7 +44,8 @@ Versiones y justificación de cada dependencia: `docs/features/FEAT-001-esquelet
 ```
 src/
   content-schema/   Esquemas de actividad (fuente de verdad de la forma del contenido),
-                    sintaxis del contenido (hueco ___, inglés entre `…`) y convención de content/
+                    sintaxis del contenido (hueco ___, inglés entre `…`), normalización de
+                    respuestas y convención de content/
   engines/          Motores de juego reutilizables
     quiz/           Opción múltiple + respuesta escrita, con texto de apoyo (FEAT-002)
     shared/         Piezas comunes a motores y app (marcado de idioma)

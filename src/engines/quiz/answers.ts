@@ -1,33 +1,16 @@
 // Corrección de respuestas del motor de cuestionario (FEAT-002, ADR-0004).
 // Lógica pura: compara contra la clave pregenerada, sin red ni IA (ADR-0001).
 import type { ActivityItem } from "../../content-schema/activity.ts";
+import { normalizeAnswer } from "../../content-schema/answer-normalization.ts";
+
+// La normalización es parte del contrato del contenido (el esquema la usa para
+// detectar opciones repetidas): vive en content-schema y se reexporta aquí.
+export { normalizeAnswer };
 
 /** Lo que respondió el alumno en un ítem. */
 export type Response =
   | { type: "multiple-choice"; optionIndex: number }
   | { type: "short-answer"; text: string };
-
-/**
- * Normalización de respuestas escritas (02-design.md §4.1). Se aplica a la vez a
- * lo que escribe el alumno y a cada respuesta aceptada:
- * 1. Representación Unicode NFC (no cambia letras).
- * 2. Apóstrofos tipográficos ‘ ’ -> '.
- * 3. Todo tramo de espacios en blanco (incluidos el espacio duro y el tabulador)
- *    -> un espacio; sin espacios al inicio ni al final.
- * 4. Un punto final opcional.
- * 5. Minúsculas.
- * Nada más: sin coincidencia aproximada, porque la ortografía es parte del objetivo.
- */
-export function normalizeAnswer(raw: string): string {
-  return raw
-    .normalize("NFC")
-    .replace(/[‘’]/g, "'")
-    .replace(/\s+/g, " ")
-    .trim()
-    .replace(/\.$/, "")
-    .trim()
-    .toLowerCase();
-}
 
 /** Respuesta que queda vacía tras normalizar: no consume el intento. */
 export function isBlankAnswer(raw: string): boolean {

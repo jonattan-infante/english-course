@@ -109,7 +109,7 @@ Mensajes en español con la ruta del campo, como en FEAT-001. Los tests afirman 
 | 2 a 4 opciones | `items[i].options` | `debe tener al menos 2 opciones` / `debe tener como máximo 4 opciones` | 2 |
 | Ninguna correcta | `items[i].options` | `ninguna opción es correcta: marca exactamente una con "correct": true` | 2 |
 | Dos o más correctas | `items[i].options` | `hay N opciones correctas: debe haber exactamente una` | 2 |
-| Texto de opción repetido (sin distinguir mayúsculas ni espacios) | `items[i].options[j].text` | `opción repetida: "<texto>"` | 2 |
+| Texto de opción repetido, comparado con la normalización de §4.1 (mayúsculas, espacios, apóstrofo tipográfico, punto final; H3 de QA, ronda 1) | `items[i].options[j].text` | `opción repetida: "<texto>"` | 2 |
 | `feedback` ausente o vacío (opción o ítem escrito) | `...feedback` | `falta el campo obligatorio` / `no puede estar vacío` | 3 |
 | Escrito: exactamente un hueco | `items[i].prompt` | `debe tener exactamente un hueco (___)` | 4 |
 | Opción múltiple: como máximo un hueco | `items[i].prompt` | `puede tener como máximo un hueco (___)` | — |
@@ -253,8 +253,13 @@ tengan la forma nueva:
 - `src/content-schema/activity.test.ts`: `validGame()` (el ejemplo válido, como
   permite el Caso 14) y los ítems escritos en línea de "sin clave", "vacíos" e "ids
   repetidos", que pasan a ser ítems `short-answer` completos salvo el campo que
-  cada test quita. En "vacíos", `objectives: [""]` sigue reportando `objectives[0]`
-  (ahora por tipo, antes por texto vacío; el test no afirma el mensaje).
+  cada test quita. En "vacíos", la versión inicial dejó `objectives: [""]`, que
+  ahora fallaba por tipo y no por texto vacío (H1 de QA, ronda 1). Corregido: la
+  entrada es `[{ id: "O1", description: "" }]` y la ruta esperada,
+  `objectives[0].description`, la nueva ubicación del texto del objetivo. Es la misma
+  regla con la misma comparación exacta de la lista, y más estricta: la ruta anterior
+  también aceptaba un rechazo por tipo. Dos tests nuevos cubren la descripción en
+  blanco (con mensaje) y la forma vieja de texto suelto.
 - `scripts/__fixtures__/content/**`: los 8 fixtures se migran; cada inválido sigue
   produciendo exactamente su único problema esperado.
 - `src/app/page.test.tsx`, `src/app/not-found.test.tsx` y
@@ -334,7 +339,11 @@ Por fase del motor:
 
 ## 4. Lógica pura y testeable
 
-### 4.1 Normalización de respuestas escritas (`src/engines/quiz/answers.ts`)
+### 4.1 Normalización de respuestas escritas (`src/content-schema/answer-normalization.ts`)
+
+Ronda 1 de QA (H3): vive en `content-schema` porque es parte del contrato del
+contenido; el esquema la usa para detectar opciones repetidas y el motor la
+reexporta desde `src/engines/quiz/answers.ts` para corregir.
 
 `normalizeAnswer(raw)` se aplica a la vez a lo que escribe el alumno y a cada
 elemento de `answerKey`. Se acepta si alguna coincide exactamente. Pasos, en orden:
@@ -414,7 +423,7 @@ alumno, nunca al cargar la página.
 | Acción | Foco va a | Qué oye el lector de pantalla |
 |---|---|---|
 | Empezar | h2 "Pregunta 1 de N" (`tabIndex={-1}`) | "Pregunta 1 de N, encabezado" |
-| Comprobar sin respuesta | El campo o el primer radio, con `aria-invalid` y el mensaje vinculado por `aria-describedby` | La etiqueta y el mensaje |
+| Comprobar sin respuesta | Escrito: el campo, con `aria-invalid` y el mensaje en `aria-describedby`. Opción múltiple: el primer radio; el grupo (`<fieldset role="radiogroup">`) lleva `aria-invalid` y cada radio, el mensaje en `aria-describedby` (ver nota) | La etiqueta y el mensaje |
 | Comprobar con respuesta | Encabezado del panel: "Correcto" o "Incorrecto" (`tabIndex={-1}`) | El resultado, sin buscarlo; con flecha abajo, la respuesta correcta y la explicación |
 | Siguiente | h2 "Pregunta k de N" | El número de pregunta |
 | Ver resultado | h2 "Resultado" | "Resultado"; luego "Acertaste X de N" |
@@ -423,6 +432,15 @@ alumno, nunca al cargar la página.
 Mover el foco al resultado, en vez de a "Siguiente", tiene una ventaja más: un
 doble Enter sobre "Comprobar" no se salta la retroalimentación, porque el segundo
 Enter cae en un encabezado y no en un botón.
+
+**Nota de la ronda 1 de QA (H4), corrige una afirmación de este diseño.** La versión
+anterior de la tabla pedía `aria-invalid` en el primer radio. ARIA 1.2 no admite
+`aria-invalid` en el rol `radio` (sí en `radiogroup`); la regla
+`jsx-a11y/role-supports-aria-props` del gate lo rechaza (verificado con aria-query
+5.3.2). Por eso el estado inválido va en el grupo, que pasa a `role="radiogroup"` con
+`aria-labelledby` hacia su leyenda, y el mensaje se vincula a cada radio: el foco va al
+primero, y quien entra con Mayús+Tab cae en el último. El grupo no repite el mensaje
+en `aria-describedby`, para que no se lea dos veces.
 
 **Respuesta bloqueada tras comprobar.** Opción múltiple: `<fieldset disabled>`.
 Escrito: `readOnly`, que sigue siendo legible y enfocable. Las etiquetas suman
