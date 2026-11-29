@@ -5,24 +5,30 @@ La sesión nueva confía en lo escrito solo si dice cómo se verificó.
 
 ## Estado verificado actual
 
-- Rama base: `main` @ `661abbe` (merge de PR #3, ADR-0003) en
-  https://github.com/jonattan-infante/english-course (público); CI verde en `main`
-  sobre `661abbe` (https://github.com/jonattan-infante/english-course/actions/runs/46222054165).
-- FEAT-002 en `REVISIÓN`: PR #4 (https://github.com/jonattan-infante/english-course/pull/4),
-  rama `feat/FEAT-002-arte-y-expresion-creativa`. Gate en 0 en `bd99d11` (8 pasos, 195 tests).
-  `07-review.md` aprobado; `05-qa-report.md` verde con riesgo aceptado (M1 y M2 aplazadas a FEAT-003).
-- FEAT-001 `DONE`. ADR-0001 a ADR-0004 aceptados.
+- Rama base: `main` @ `e70c564` (merge de PR #4, FEAT-002) en
+  https://github.com/jonattan-infante/english-course (público), verificado con
+  `gh pr view 4` (`MERGED 2026-11-29T15:35:09Z`); CI verde en `main` sobre `e70c564`
+  (https://github.com/jonattan-infante/english-course/actions/runs/46279246333).
+- FEAT-001 y FEAT-002 `DONE`. Dos actividades A2 en el catálogo, sin desplegar.
+  ADR-0001 a ADR-0004 aceptados.
+- Riesgo aceptado: M1 (lector de pantalla) y M2 (móvil real) de FEAT-002 aplazadas a FEAT-003.
 - Decisiones abiertas: D1–D5 en `EXECUTION-PLAN.md`.
 - Material base de FEAT-002: copia local ignorada en `materials/private/FEAT-002/`.
 
 ## Próximo paso
 
-Jonattan revisa la PR #4 y declara done (merge con merge commit). Después: FEAT-003
-identidad visual con el agente nuevo `ui-designer`, que incluye M1, M2 y H5 de FEAT-002.
+FEAT-003 identidad visual en la rama `feat/FEAT-003-identidad-visual`: agente nuevo
+`ui-designer`, maquetas para que Jonattan elija dirección, luego M1, M2 y H5.
 
 ---
 
 ## Historial (más reciente primero)
+
+### 2026-11-29 — Cierre de FEAT-002
+
+- PR #4 mergeada con merge commit (`e70c564`); los 11 SHAs citados en los reportes
+  están en `main` (`git merge-base --is-ancestor`). CI verde en `main`.
+- Done de FEAT-002: Jonattan pidió el merge y arrancar FEAT-003 ("Mérgeala y arranca FEAT-003").
 
 ### 2026-11-28 a 2026-11-29 — FEAT-002 primer motor y actividades de arte
 

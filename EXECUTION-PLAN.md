@@ -36,21 +36,24 @@ Cada una se cierra con un ADR. Las que bloquean algo lo indican.
 
 | Feature | Estado | Rama/PR | Evidencia |
 |---|---|---|---|
-| FEAT-002 Arte y expresión creativa (primer motor + primera actividad) | `REVISIÓN` | [PR #4](https://github.com/jonattan-infante/english-course/pull/4) | `07-review.md` aprobado (3 rondas + revisión independiente); `05-qa-report.md` verde con riesgo aceptado (M1 y M2 aplazadas a FEAT-003); gate en 0 en `bd99d11` (195 tests). Falta que Jonattan declare done |
 
 ## Catálogo de actividades publicadas
 
-Registro de toda actividad que llegó a producción. Solo se agrega una fila con
-`07-review` aprobado y `05-qa-report` en verde.
+Registro de toda actividad mergeada en `main`; la columna "Publicada" dice si ya está
+desplegada. Solo se agrega una fila con `07-review` aprobado y `05-qa-report` en verde
+(o verde con riesgo aceptado por Jonattan, que se indica en la fila).
 
 | Actividad | Feature | Formato | Nivel | Revisión | QA | Publicada |
 |---|---|---|---|---|---|---|
+| Lectura: ¿museo o murales? (`art-1-museum-or-murals`) | FEAT-002 | Juego individual (quiz) | A2 | [07-review](docs/features/FEAT-002-arte-y-expresion-creativa/07-review.md) aprobado | [05-qa-report](docs/features/FEAT-002-arte-y-expresion-creativa/05-qa-report.md) verde con riesgo aceptado (M1, M2) | En `main` (`e70c564`); sin desplegar |
+| Comparativos y superlativos: comparar arte (`art-2-comparatives-superlatives`) | FEAT-002 | Juego individual (quiz) | A2 | [07-review](docs/features/FEAT-002-arte-y-expresion-creativa/07-review.md) aprobado | [05-qa-report](docs/features/FEAT-002-arte-y-expresion-creativa/05-qa-report.md) verde con riesgo aceptado (M1, M2) | En `main` (`e70c564`); sin desplegar |
 
 ## Entregado (verificado — no re-trabajar)
 
 | Feature | Evidencia |
 |---|---|
 | Harness fundacional | Commit `1c02f55` (firmado) en `main`, publicado el 2026-11-24 |
+| FEAT-002 Primer motor (quiz) y actividades de arte | PR #4 (merge `e70c564`, 2026-11-29), CI verde en `main` (https://github.com/jonattan-infante/english-course/actions/runs/46279246333); revisión en `docs/features/FEAT-002-arte-y-expresion-creativa/07-review.md`, QA en `05-qa-report.md`; done declarado por Jonattan ("Mérgeala y arranca FEAT-003", 2026-11-29) |
 | FEAT-001 Esqueleto y gate | PR #1 (merge `a54c64c`, 2026-11-28), CI verde en `main` (https://github.com/jonattan-infante/english-course/actions/runs/46197069542); QA en `docs/features/FEAT-001-esqueleto-y-gate/05-qa-report.md`; done declarado por Jonattan ("Hazlo tú", 2026-11-28) |
 
 ## Riesgos y deuda conocida
