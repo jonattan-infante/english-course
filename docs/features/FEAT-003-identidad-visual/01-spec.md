@@ -433,6 +433,10 @@ Los scripts están en el scratchpad de la sesión, no en el repo.
   `QuizView.test.tsx` (ahora exige además la clase de sufijo) como equivalente y más
   estricto; los hallazgos menores H1-H3 de `05-qa-report.md` se corrigen en esta feature.
 
+- M1 y M2 (2026-11-29): Jonattan los hizo sobre el build de `d200a0f` servido en su red
+  local y reportó "Sí, todo OK" (dispositivo y lector no especificados). Paso 9: "Todo se
+  entiende bien". D4: los sufijos (`-er`, `-est`, `-r`, `-st`) quedan como están (opción 3).
+
 ## Definición de terminado
 
 - [ ] Jonattan eligió la dirección y decidió D2 y D3 (este spec)
