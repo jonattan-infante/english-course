@@ -1,7 +1,12 @@
 // Vista del motor de cuestionario para cada fase (02-design.md §3 y §5). Sin estado
 // propio: recibe el estado del reductor y avisa las acciones. QuizEngine le agrega
 // el estado y el manejo del foco; los tests la renderizan en cualquier fase.
-import { type FormEvent, type Ref, useId } from "react";
+//
+// FEAT-003 (F1, cabecera compacta): la página entrega la cabecera y el bloque de la
+// pantalla inicial como nodos ya armados; la vista pinta la cabecera en todas las
+// fases y el bloque inicial solo en la fase inicial. El contenedor expone la fase en
+// data-phase para que los estilos compacten la cabecera sin :has().
+import { type FormEvent, type ReactNode, type Ref, useId } from "react";
 import type {
   ActivityItem,
   MultipleChoiceItem,
@@ -19,6 +24,10 @@ export interface QuizViewProps {
   supportText?: SupportText;
   state: QuizState;
   onAction: (action: QuizAction) => void;
+  /** Cabecera de la actividad ("Volver al inicio" y el h1): se pinta en todas las fases. */
+  header?: ReactNode;
+  /** Bloque de la pantalla inicial (metadatos, objetivos, instrucciones): solo en esa fase. */
+  intro?: ReactNode;
   // Destinos del foco (QuizEngine los usa tras cada acción del alumno).
   questionHeadingRef?: Ref<HTMLHeadingElement>;
   feedbackHeadingRef?: Ref<HTMLHeadingElement>;
@@ -27,7 +36,19 @@ export interface QuizViewProps {
   firstControlRef?: Ref<HTMLInputElement>;
 }
 
-export function QuizView({
+export function QuizView({ header, intro, state, ...phaseProps }: QuizViewProps) {
+  return (
+    <div className={styles.activity} data-phase={state.phase}>
+      {header === undefined ? null : <div className={styles.header}>{header}</div>}
+      {state.phase === "intro" && intro !== undefined ? <div className={styles.intro}>{intro}</div> : null}
+      <PhaseView state={state} {...phaseProps} />
+    </div>
+  );
+}
+
+type PhaseViewProps = Omit<QuizViewProps, "header" | "intro">;
+
+function PhaseView({
   items,
   supportText,
   state,
@@ -36,7 +57,7 @@ export function QuizView({
   feedbackHeadingRef,
   resultHeadingRef,
   firstControlRef,
-}: QuizViewProps) {
+}: PhaseViewProps) {
   const baseId = useId();
 
   if (state.phase === "intro") {
@@ -207,9 +228,29 @@ function MultipleChoiceForm({
                   <span lang="en" translate="no">
                     {option.text}
                   </span>
-                  {checked && index === chosen ? <span className={styles.mark}> (tu respuesta)</span> : null}
-                  {checked && option.correct ? (
-                    <span className={styles.mark}> (respuesta correcta)</span>
+                  {/* Rótulos de estado (FEAT-003, D2): texto dentro del label, así forman
+                      parte del nombre accesible del radio. El espacio inicial separa el
+                      rótulo del texto de la opción ("than Tu respuesta"); data-badge permite
+                      el ícono y el color por CSS. */}
+                  {checked && (index === chosen || option.correct) ? (
+                    <span className={styles.badges}>
+                      {index === chosen ? (
+                        <>
+                          {" "}
+                          <span className={styles.badge} data-badge="chosen">
+                            Tu respuesta
+                          </span>
+                        </>
+                      ) : null}
+                      {option.correct ? (
+                        <>
+                          {" "}
+                          <span className={styles.badge} data-badge="correct">
+                            Correcta
+                          </span>
+                        </>
+                      ) : null}
+                    </span>
                   ) : null}
                 </span>
               </label>

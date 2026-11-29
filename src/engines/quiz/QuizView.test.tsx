@@ -166,8 +166,8 @@ describe("Caso 5: retroalimentación inmediata y en texto", () => {
     const html = render(atQuestion(0, { draft: { optionIndex: 0, text: "" }, current: wrongChoice }));
     expect(html).toMatch(/<fieldset class="[^"]+" disabled="" role="radiogroup"/);
     expect(html).toContain("Fixture wrong</span><span class=");
-    expect(html).toContain("> (tu respuesta)</span>");
-    expect(html).toContain("> (respuesta correcta)</span>");
+    expect(html).toContain(">Tu respuesta</span>");
+    expect(html).toContain(">Correcta</span>");
     expect(html).not.toContain(">Comprobar</button>");
     expect(html).toContain(">Siguiente</button>");
   });
@@ -215,6 +215,113 @@ describe("Caso 5: retroalimentación inmediata y en texto", () => {
     expect(html).toContain(">Correcto</h3>");
     expect(html).not.toContain("Respuesta correcta:");
     expect(html).toContain("duplica la consonante");
+  });
+});
+
+describe("FEAT-003 D2: rótulos de estado sin paréntesis, dentro del label", () => {
+  // Cada <label> de opción, con su texto visible (sin etiquetas) para el nombre accesible.
+  function optionLabels(html: string): { markup: string; text: string }[] {
+    return (html.match(/<label for="[^"]+-option-\d+"[\s\S]*?<\/label>/g) ?? []).map((markup) => ({
+      markup,
+      text: markup.replace(/<[^>]+>/g, ""),
+    }));
+  }
+
+  it("fallada: la elegida dice Tu respuesta y la correcta, Correcta, cada una en su label", () => {
+    const labels = optionLabels(render(atQuestion(0, { draft: { optionIndex: 0, text: "" }, current: wrongChoice })));
+    expect(labels.map((label) => label.text)).toEqual(["Fixture wrong Tu respuesta", "Fixture right Correcta"]);
+    expect(labels[0]?.markup).toMatch(/<span class="[^"]+" data-badge="chosen">Tu respuesta<\/span>/);
+    expect(labels[1]?.markup).toMatch(/<span class="[^"]+" data-badge="correct">Correcta<\/span>/);
+  });
+
+  it("acertada: la elegida lleva los dos rótulos", () => {
+    const labels = optionLabels(render(atQuestion(0, { draft: { optionIndex: 1, text: "" }, current: rightChoice })));
+    expect(labels.map((label) => label.text)).toEqual(["Fixture wrong", "Fixture right Tu respuesta Correcta"]);
+  });
+
+  it("ninguna etiqueta de opción contiene paréntesis", () => {
+    for (const current of [wrongChoice, rightChoice]) {
+      const html = render(atQuestion(0, { draft: { optionIndex: 0, text: "" }, current }));
+      for (const label of optionLabels(html)) {
+        expect(label.text).not.toContain("(");
+      }
+    }
+  });
+
+  it("antes de comprobar no hay rótulos", () => {
+    const html = render(atQuestion(0, { draft: { optionIndex: 0, text: "" } }));
+    expect(html).not.toContain("data-badge");
+    expect(optionLabels(html).map((label) => label.text)).toEqual(["Fixture wrong", "Fixture right"]);
+  });
+});
+
+describe("FEAT-003 F1: cabecera compacta tras Empezar", () => {
+  const header = (
+    <>
+      <p>
+        <a href="#inicio">Volver al inicio</a>
+      </p>
+      <h1>Fixture title</h1>
+    </>
+  );
+  const intro = (
+    <>
+      <ul>
+        <li>Nivel A2</li>
+      </ul>
+      <h2>Objetivos</h2>
+      <h2>Instrucciones</h2>
+    </>
+  );
+
+  function renderWithFrame(state: QuizState) {
+    return renderToStaticMarkup(
+      <QuizView
+        items={items}
+        supportText={syntheticSupportText}
+        header={header}
+        intro={intro}
+        state={state}
+        onAction={noop}
+      />,
+    );
+  }
+
+  it("la pantalla inicial muestra la cabecera y el bloque inicial, en ese orden", () => {
+    const html = renderWithFrame({ phase: "intro" });
+    expect(html).toMatch(/^<div class="[^"]+" data-phase="intro"><div class="[^"]+"><p><a href="#inicio">Volver al inicio<\/a><\/p><h1>Fixture title<\/h1><\/div><div class="[^"]+"><ul><li>Nivel A2<\/li><\/ul><h2>Objetivos<\/h2><h2>Instrucciones<\/h2><\/div>/);
+    expect(html.match(/<h1>/g)).toHaveLength(1);
+    expect(html.indexOf("Instrucciones")).toBeLessThan(html.indexOf(">Empezar</button>"));
+  });
+
+  const playing: [string, QuizState][] = [
+    ["pregunta", atQuestion(0)],
+    ["pregunta comprobada", atQuestion(0, { draft: { optionIndex: 0, text: "" }, current: wrongChoice })],
+    ["pregunta escrita", atQuestion(1, { answers: [rightChoice] })],
+    ["resultado", { phase: "result", answers: [wrongChoice, rightText] }],
+  ];
+
+  for (const [name, state] of playing) {
+    it(`en la fase de ${name} queda solo la cabecera: Volver al inicio y un único h1`, () => {
+      const html = renderWithFrame(state);
+      expect(html).toMatch(new RegExp(`^<div class="[^"]+" data-phase="${state.phase}"><div class="[^"]+"><p><a href="#inicio">Volver al inicio</a></p><h1>Fixture title</h1></div><section`));
+      expect(html.match(/<h1>/g)).toHaveLength(1);
+      expect(html).not.toContain("Nivel A2");
+      expect(html).not.toContain("<h2>Objetivos</h2>");
+      expect(html).not.toContain("<h2>Instrucciones</h2>");
+    });
+  }
+
+  it("el encabezado que recibe el foco sigue siendo el mismo (sin clase, tabindex -1)", () => {
+    expect(renderWithFrame(atQuestion(0))).toMatch(/<h2 id="[^"]+" tabindex="-1">Pregunta 1 de 2<\/h2>/);
+    expect(renderWithFrame({ phase: "result", answers: [rightChoice, rightText] })).toMatch(
+      /<h2 id="[^"]+" tabindex="-1">Resultado<\/h2>/,
+    );
+  });
+
+  it("sin cabecera ni bloque inicial no agrega envoltorios vacíos", () => {
+    const html = render({ phase: "intro" });
+    expect(html).toMatch(/^<div class="[^"]+" data-phase="intro"><section/);
   });
 });
 

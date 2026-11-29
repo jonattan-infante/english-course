@@ -1,5 +1,9 @@
+import type { ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { QuizEngine, type QuizEngineProps } from "../../../engines/quiz/QuizEngine.tsx";
+import { QuizView } from "../../../engines/quiz/QuizView.tsx";
+import type { QuizState } from "../../../engines/quiz/state.ts";
 import { InlineText } from "../../../engines/shared/InlineText.tsx";
 import { listActivities } from "../../_lib/activities.ts";
 import { type TempProject, syntheticActivity, tempProject } from "../../_lib/testing.ts";
@@ -54,6 +58,29 @@ describe("página de actividad (FEAT-002, Caso 9)", () => {
     expect(html).toContain("<h2>Instrucciones</h2><p>Datos sintéticos de prueba. Elige Comprobar.</p>");
     expect(html).toContain('<span lang="en" translate="no">Fixture Reading</span>');
     expect(html).toContain(">Empezar</button>");
+  });
+
+  // FEAT-003 F1: lo que la página entrega al motor, pintado en las fases de juego.
+  // Las fases viven en el estado del cliente; se reproducen con la vista del motor y
+  // las mismas props que recibe QuizEngine.
+  it("tras Empezar, la página deja solo la cabecera compacta (F1)", async () => {
+    withContent({ "art-1-reading": syntheticActivity() });
+    const page = (await ActivityPage(props("art-1-reading"))) as ReactElement<{ children: ReactElement }>;
+    const engine = page.props.children as ReactElement<QuizEngineProps>;
+    expect(engine.type).toBe(QuizEngine);
+    const states: QuizState[] = [
+      { phase: "question", index: 0, draft: { optionIndex: null, text: "" }, emptyError: false, current: null, answers: [] },
+      { phase: "result", answers: [{ response: { type: "short-answer", text: "biger" }, correct: false }] },
+    ];
+    for (const state of states) {
+      const html = renderToStaticMarkup(<QuizView {...engine.props} state={state} onAction={() => undefined} />);
+      expect(html.match(/<h1>/g)).toHaveLength(1);
+      expect(html).toContain('<h1>Fixture: actividad <i lang="en" translate="no">bigger</i></h1>');
+      expect(html).toMatch(/<a [^>]*href="\/"[^>]*>Volver al inicio<\/a>/);
+      for (const hidden of ["Nivel A2", "9 a 11 minutos", "<h2>Objetivos</h2>", "<h2>Instrucciones</h2>"]) {
+        expect(html).not.toContain(hidden);
+      }
+    }
   });
 
   it("usa el título sin marcas en el <title>", async () => {

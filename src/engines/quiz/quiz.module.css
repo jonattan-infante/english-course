@@ -2,6 +2,22 @@
    posiciones fijas ni alturas de viewport; áreas táctiles de al menos 44 px;
    el foco visible lo da :focus-visible de globals.css y aquí no se quita. */
 
+/* Contenedor de la actividad (FEAT-003, F1). data-phase="intro" | "question" |
+   "result" permite compactar la cabecera durante el juego sin :has(). */
+.activity {
+  min-width: 0;
+}
+
+/* Cabecera: "Volver al inicio" y el h1, en todas las fases. */
+.header {
+  min-width: 0;
+}
+
+/* Metadatos, objetivos e instrucciones: solo en la pantalla inicial. */
+.intro {
+  min-width: 0;
+}
+
 .quiz {
   margin-top: 2rem;
 }
@@ -91,8 +107,15 @@
   margin: 0.2rem 0 0;
 }
 
-.mark {
+/* Rótulos de estado de una opción comprobada (FEAT-003, D2): "Tu respuesta"
+   (data-badge="chosen") y "Correcta" (data-badge="correct"). El ícono y el color
+   los agrega ui-designer. */
+.badges {
   font-weight: 600;
+}
+
+.badge {
+  white-space: nowrap;
 }
 
 .label {
