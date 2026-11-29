@@ -36,6 +36,7 @@ Cada una se cierra con un ADR. Las que bloquean algo lo indican.
 
 | Feature | Estado | Rama/PR | Evidencia |
 |---|---|---|---|
+| FEAT-003 Identidad visual | `ESPEC` | `feat/FEAT-003-identidad-visual` (sin PR) | `docs/features/FEAT-003-identidad-visual/00-brief.md`; agente `ui-designer` y estándar visual en `aaf8367` |
 
 ## Catálogo de actividades publicadas
 
@@ -82,10 +83,6 @@ desplegada. Solo se agrega una fila con `07-review` aprobado y `05-qa-report` en
   registro, validar `approvedIn` en el propio chequeo, solo `.json` en `content/`.
 - Despliegue en Vercel (ex Caso 4 de FEAT-001): diferido por Jonattan el
   2026-11-24. Requiere autorizar el repo en la app de Vercel en GitHub.
-- FEAT-003 Identidad visual (decidido por Jonattan el 2026-11-29: "FEAT-002 ahora,
-  FEAT-003 visual"): agente nuevo `ui-designer` (maker) y estándar visual en
-  `docs/standards/diseno-visual.md`; Jonattan elige entre 2-3 maquetas. Incluye las
-  verificaciones manuales M1 y M2 y el hallazgo H5 de FEAT-002.
 - Cerrar D1–D5 con ADRs (D1 primero: desbloquea el registro de alumnos).
 - `.claude/rules/` por path (`content/**`, `src/engines/**`) cuando exista código.
 - Hook de pre-flight que corra el gate antes de commitear.
