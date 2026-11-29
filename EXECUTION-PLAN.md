@@ -36,6 +36,7 @@ Cada una se cierra con un ADR. Las que bloquean algo lo indican.
 
 | Feature | Estado | Rama/PR | Evidencia |
 |---|---|---|---|
+| FEAT-002 Arte y expresión creativa (primer motor + primera actividad) | `DISEÑO` | `feat/FEAT-002-arte-y-expresion-creativa` (sin PR) | `01-spec.md` aprobado por Jonattan el 2026-11-28 ("Lo recomendado."); `02-design.md` en curso |
 
 ## Catálogo de actividades publicadas
 
@@ -73,7 +74,6 @@ Registro de toda actividad que llegó a producción. Solo se agrega una fila con
   registro, validar `approvedIn` en el propio chequeo, solo `.json` en `content/`.
 - Despliegue en Vercel (ex Caso 4 de FEAT-001): diferido por Jonattan el
   2026-11-24. Requiere autorizar el repo en la app de Vercel en GitHub.
-- FEAT-002 Primer motor de juego individual + primera actividad (tema a definir por Jonattan).
 - Cerrar D1–D5 con ADRs (D1 primero: desbloquea el registro de alumnos).
 - `.claude/rules/` por path (`content/**`, `src/engines/**`) cuando exista código.
 - Hook de pre-flight que corra el gate antes de commitear.
