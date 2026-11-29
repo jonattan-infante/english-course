@@ -38,7 +38,7 @@ Cada una se cierra con un ADR. Las que bloquean algo lo indican.
 
 | Feature | Estado | Rama/PR | Evidencia |
 |---|---|---|---|
-| FEAT-004 Material didáctico en la unidad de arte | `PRODUCCIÓN` (Entrega 1) | `feat/FEAT-004-material-didactico-arte` (sin PR) | `01-spec.md` aprobado por Jonattan el 2026-11-29 ("Apruebo lo recomendado"): Entrega 1 migración a inglés, Entrega 2 bloques didácticos (P1, P3, art-3); P2 aparte. Diseño en `02-design.md`; ADR-0010 aceptado por Jonattan el 2026-11-29 |
+| FEAT-004 Material didáctico en la unidad de arte | `REVISIÓN` (Entrega 1) | `feat/FEAT-004-material-didactico-arte`, [PR #9](https://github.com/jonattan-infante/english-course/pull/9) | `01-spec.md` aprobado por Jonattan el 2026-11-29 ("Apruebo lo recomendado"): Entrega 1 migración a inglés, Entrega 2 bloques didácticos (P1, P3, art-3); P2 aparte. Diseño en `02-design.md`; ADR-0010 aceptado por Jonattan el 2026-11-29. Entrega 1: `07-review.md` aprobado (rondas 1, 2 y 2b) y `05-qa-report.md` verde (rondas 1 y 2); menores H13, H14 y QA H2 pasan a la Entrega 2 |
 
 ## Catálogo de actividades publicadas
 

@@ -20,13 +20,27 @@ La sesión nueva confía en lo escrito solo si dice cómo se verificó.
 
 ## Próximo paso
 
-FEAT-004 en la rama `feat/FEAT-004-material-didactico-arte`: spec aprobado por Jonattan el
-2026-11-29; `software-engineer` escribe `02-design.md` y el ADR-0010 propuesto (bloques no
-evaluados y marcado de idioma). Después, la Entrega 1 (migración a inglés).
+Mergear la [PR #9](https://github.com/jonattan-infante/english-course/pull/9) (FEAT-004 Entrega 1,
+la app en inglés) con el CI en verde; Jonattan delegó el merge. Después, la Entrega 2 (bloques
+didácticos, art-3) en una rama nueva desde `main`, según `02-design.md` §3, con H13, H14 y QA H2.
 
 ---
 
 ## Historial (más reciente primero)
+
+### 2026-11-29 — FEAT-004 Entrega 1: la app en inglés
+
+- Jonattan pidió "todo lo escrito en inglés" y eligió interfaz de la app, README y About (ADR-0008).
+  README y About en inglés (PR #7). Spec de FEAT-004 aprobado con lo recomendado; ADR-0010
+  (secuencia con bloques y marcado de idioma) aceptado.
+- Pasos E1.1-E1.4 (plataforma, contenido, marcado y validador, estilos) en commits separados; gate
+  en 0 con 250 tests. Revisión aprobada en rondas 1, 2 y 2b (instancia independiente para los 15
+  textos que salieron de la redacción del auditor); QA verde en rondas 1 y 2.
+- M1 (traductor) verificado con Playwright y Chromium inyectando el traductor real de Google, a
+  pedido de Jonattan ("tú tienes playwright"). M2 (lector de pantalla) cubierta con el árbol de
+  accesibilidad, por decisión de Jonattan ("dala por cubierta").
+- Corrección propia: había dicho que no había Chrome ni lector de pantalla. Orca está instalado y
+  Chromium se descargó a la caché de Playwright, fuera del proyecto.
 
 ### 2026-11-29 — Caída por el proxy de Cloudflare y vuelta a DNS only
 
