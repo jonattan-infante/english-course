@@ -1,6 +1,6 @@
 {
   "title": "Comparatives and Superlatives: Art in the City",
-  "instructions": "Read the review. Then answer the questions. In some questions, you choose an answer. In others, you write a comparative or a superlative. Use the word in ( ) after the space. Write only what is missing. If `the` is just before the space, do not write it again. Spelling is important, so look at your answer again before you choose Check. You can answer each question only once. You can read the review again at any time.",
+  "instructions": "Read the review. Then answer the questions. In some questions, you choose an answer. In others, you see a word after the space, like `(dark)`. Write its comparative or superlative. Write only what is missing. If `the` is just before the space, do not write it again. Spelling is important, so look at your answer again before you choose Check. You can answer each question only once. You can read the review again at any time.",
   "level": "A2",
   "objectives": [
     {
@@ -17,11 +17,11 @@
   "estimatedMinutes": { "min": 11, "max": 13 },
   "supportText": {
     "kind": "summary",
-    "title": "Review: Comparatives and Superlatives",
+    "title": "Review",
     "paragraphs": [
       "`Darker than` is for two things. It is a comparative, with `than`. `The darkest` is for one thing in a group. It is a superlative, with `the`.",
       "Short words like `dark`: add `-er` or `-est` (`darker`, `the darkest`). Some short words, like `hot`, end in a consonant, a vowel, and a consonant (`h`, `o`, `t`). Write the last letter two times: `hotter`, `the hottest`. This does not happen with `w`: `new`, `newer`. Words like `large` end in `e`: add only `-r` or `-st` (`larger`, `the largest`).",
-      "Longer words like `expensive`: use `more` or `the most` (`more expensive`, `the most expensive`). Words like `busy` end in `y`. Change the `y` to `i` and add `-er` or `-est`: `busier`, `the busiest`.",
+      "Long words like `modern` and `expensive`: use `more` or `the most` (`more modern`, `the most expensive`). Some words, like `busy`, end in `y`. Change the `y` to `i` and add `-er` or `-est`: `busier`, `the busiest`.",
       "Do not use `more` and `-er` together: say `darker`, not `more darker`.",
       "These words are different. Learn them: `good`, `better`, `the best`; `bad`, `worse`, `the worst`; `far`, `farther`, `the farthest`.",
       "With places, use `in` after a superlative: `the busiest street in my town`. To say what you prefer: `I prefer parks to museums` or `I like parks more than museums`."
@@ -83,17 +83,17 @@
         {
           "text": "the best",
           "correct": true,
-          "feedback": "`Good` changes completely: `good`, `better`, `the best`. Rosa is better than everyone in her class, so use the superlative `the best`."
+          "feedback": "`Good` is different: `good`, `better`, `the best`. Rosa is better than everyone in her class, so use the superlative `the best`."
         },
         {
           "text": "the most good",
           "correct": false,
-          "feedback": "`Good` changes completely, so do not use `most` with it. Say `the best painter`, not `the most good painter`."
+          "feedback": "`Good` has its own superlative, `the best`, so do not use `most` with it. Say `the best painter`, not `the most good painter`."
         },
         {
           "text": "the goodest",
           "correct": false,
-          "feedback": "`Good` changes completely, so it does not add `-est`. Its superlative is `the best`."
+          "feedback": "`Good` has its own superlative, `the best`, so it does not add `-est`."
         }
       ]
     },
@@ -129,12 +129,12 @@
         {
           "text": "to",
           "correct": true,
-          "feedback": "With `prefer`, the second thing comes after `to`: `I prefer murals to museum paintings`. You can also say `I like murals more than museum paintings`."
+          "feedback": "With `prefer`, the second thing comes after `to`: `I prefer murals to museum paintings`."
         },
         {
           "text": "than",
           "correct": false,
-          "feedback": "With `prefer`, use `to`, not `than`. It is like Spanish: «prefiero los murales a las pinturas», with «a», not «que». `Than` comes after a comparative, like `bigger than`."
+          "feedback": "With `prefer`, use `to`, not `than`. It is the same in Spanish: «prefiero los murales a las pinturas», with «a», not «que». `Than` comes after a comparative, like `bigger than`."
         },
         {
           "text": "that",
@@ -152,7 +152,7 @@
         {
           "text": "I like more the murals than the paintings.",
           "correct": false,
-          "feedback": "This copies the Spanish word by word: «me gustan más los murales». In English, `more than` comes after the thing you like. To talk about all murals, do not use `the`: `I like murals more than paintings`."
+          "feedback": "This sentence copies the Spanish: «me gustan más los murales». In English, `more than` comes after the thing you like. To talk about all murals, do not use `the`: `I like murals more than paintings`."
         },
         {
           "text": "I more like murals than paintings.",
@@ -236,7 +236,7 @@
       "prompt": "I think the second exhibition was ___ than the first one. The artists were more creative.",
       "hint": "good",
       "answerKey": ["better"],
-      "feedback": "`Good` changes completely: `good`, `better`, `the best`. There are two exhibitions, so use the comparative: `better than`. Do not say `gooder` or `more good`."
+      "feedback": "`Good` is different: `good`, `better`, `the best`. There are two exhibitions, so use the comparative: `better than`. Do not say `gooder` or `more good`."
     },
     {
       "id": "q15",
@@ -245,7 +245,7 @@
       "prompt": "It was the ___ painting in the whole exhibition. I didn't like it at all.",
       "hint": "bad",
       "answerKey": ["worst"],
-      "feedback": "`Bad` changes completely: `bad`, `worse`, `the worst`, not `the most bad`. It is one painting in the whole exhibition, so use the superlative. `The` is already in the sentence."
+      "feedback": "`Bad` is different: `bad`, `worse`, `the worst`, not `the most bad`. It is one painting in the whole exhibition, so use the superlative. `The` is already in the sentence, so write only `worst`."
     },
     {
       "id": "q16",

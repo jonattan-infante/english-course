@@ -183,7 +183,7 @@
         {
           "text": "The murals, because everyone in the city can see them",
           "correct": true,
-          "feedback": "She says `I prefer murals to museum paintings` and gives a reason: `they are part of the city and everyone can see them`. Remember: you `prefer` one thing `to` another."
+          "feedback": "She says `I prefer murals to museum paintings` and gives a reason: `they are part of the city and everyone can see them`. This is how `prefer` works: you `prefer` one thing `to` another."
         }
       ]
     },

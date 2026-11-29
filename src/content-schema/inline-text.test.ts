@@ -120,6 +120,21 @@ describe("heurística de español sin marcar (02-design.md §1.3)", () => {
     expect(findUnmarkedSpanish("A pingüino.")).toBe("pingüino");
   });
 
+  // 05-qa-report.md de FEAT-004, H1. Escapes \u en lugar de letras para que la forma
+  // (NFC o NFD) no dependa de cómo se guardó este archivo.
+  it("detecta el mismo español con tildes descompuestas (NFD) y devuelve la palabra en NFC", () => {
+    const phrase = "Use `than` after a comparative. Esto es gram\u00e1tica.";
+    const decomposed = phrase.normalize("NFD");
+    // La entrada lleva de verdad "a" + U+0301 y no la letra precompuesta U+00E1.
+    expect(decomposed).toContain("grama\u0301tica");
+    expect(decomposed).not.toContain("\u00e1");
+    expect(findUnmarkedSpanish(decomposed)).toBe("gram\u00e1tica");
+    expect(findUnmarkedSpanish(phrase)).toBe("gram\u00e1tica");
+    expect(findUnmarkedSpanish("A mural in Espan\u0303a.")).toBe("Espa\u00f1a");
+    expect(findUnmarkedSpanish("E\u0301L is wrong.")).toBe("\u00c9L");
+    expect(findUnmarkedSpanish("A pingu\u0308ino.")).toBe("ping\u00fcino");
+  });
+
   it("detecta palabras que no existen en inglés, solo en minúscula y como palabra completa", () => {
     for (const word of ["que", "los", "las", "del", "una", "pero", "porque", "para", "muy", "como"]) {
       expect(findUnmarkedSpanish(`Here ${word} is wrong.`), word).toBe(word);

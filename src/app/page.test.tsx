@@ -50,11 +50,11 @@ describe("página de inicio", () => {
   it("el <title>, la descripción y la entrada del inicio están en inglés (FEAT-004, Caso 1)", () => {
     expect(metadata.title).toBe("English practice");
     expect(metadata.description).toBe(
-      "Extra material to practice English: games, audio and video with exercises for Spanish-speaking adults.",
+      "Activities to practice English, for adults who speak Spanish. Answer questions, check your answers, and learn why they are right or wrong.",
     );
     const html = renderToStaticMarkup(<Home />);
     expect(html).toMatch(
-      /<p class="[^"]+">Extra material to practice English: games, audio and video with exercises\. Made for adults who speak Spanish\.<\/p>/,
+      /<p class="[^"]+">Activities to practice English, for adults who speak Spanish\. Answer questions, check your answers, and learn why they are right or wrong\.<\/p>/,
     );
   });
 });
@@ -91,7 +91,7 @@ describe("lista de actividades (FEAT-002, Caso 9)", () => {
     expect(html.indexOf("art-1-reading")).toBeLessThan(html.indexOf("art-2-grammar"));
     expect(html).toContain("<li>Level A2</li><li>9 to 11 minutes</li><li>1 question</li>");
     expect(html).toContain("<li>11 to 13 minutes</li>");
-    expect(html).not.toContain("will appear here");
+    expect(html).not.toContain("no activities here yet");
   });
 
   // FEAT-003: cada tarjeta lleva un mosaico y una flecha decorativos; el enlace no cambia.
@@ -108,7 +108,7 @@ describe("lista de actividades (FEAT-002, Caso 9)", () => {
   it("sin actividades, mantiene el aviso y no muestra la lista", () => {
     withContent({});
     const html = renderToStaticMarkup(<Home />);
-    expect(html).toContain("Activities will appear here when they are ready.");
+    expect(html).toContain("There are no activities here yet.");
     expect(html).not.toContain("<h2>Activities</h2>");
   });
 

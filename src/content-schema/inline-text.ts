@@ -156,10 +156,15 @@ function wordAround(text: string, at: number): string {
 /**
  * Busca español sin marcar en la prosa, fuera de `…` y de «…»: un carácter propio
  * del español (á é í ó ú ñ ü ¿ ¡) o una palabra de SPANISH_ONLY_WORDS en minúscula.
- * Devuelve la primera palabra sospechosa o `null`.
+ * Devuelve la primera palabra sospechosa (en NFC) o `null`.
+ *
+ * Revisa el texto en NFC, como normalizeAnswer: una tilde escrita como letra más
+ * acento combinante (NFD, típico de un texto pegado desde un PDF o desde macOS) se ve
+ * igual que la precompuesta y SPANISH_CHARACTER solo busca la precompuesta
+ * (05-qa-report.md de FEAT-004, H1). NFC no cambia las marcas `, « ni ».
  */
 export function findUnmarkedSpanish(text: string): string | null {
-  for (const span of parseInlineText(text)) {
+  for (const span of parseInlineText(text.normalize("NFC"))) {
     if (span.kind !== "plain") {
       continue;
     }

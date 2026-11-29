@@ -23,8 +23,12 @@ export const ENGINE_TEXT = {
   answerFieldLabel: "Your answer",
   chooseAnswerFirst: "Choose an answer first.",
   writeAnswerFirst: "Write your answer first.",
-  /** Lo oye el lector de pantalla en lugar de la línea del hueco (PromptText). */
-  blank: "(blank)",
+  /**
+   * Lo oye el lector de pantalla en lugar de la línea del hueco (PromptText). Es
+   * "space", la palabra A2 con la que las instrucciones nombran el hueco: una palabra
+   * para cada cosa (FEAT-004, 07-review.md, H3).
+   */
+  blank: "(space)",
 
   // Rótulos de la opción comprobada (dentro del label: forman el nombre accesible)
   chosenBadge: "Your answer",
@@ -32,7 +36,8 @@ export const ENGINE_TEXT = {
 
   // Retroalimentación
   correct: "Correct",
-  incorrect: "Incorrect",
+  /** "Wrong" y no "Incorrect", que es B1 (FEAT-004, 07-review.md, H11). */
+  incorrect: "Wrong",
   yourAnswer: "Your answer:",
   correctAnswer: "Correct answer:",
 
@@ -40,7 +45,7 @@ export const ENGINE_TEXT = {
   resultHeading: "Your score",
   score: (score: number, total: number) => `You got ${score} of ${total} right.`,
   allRight: "You got all the questions right.",
-  reviewHeading: "Review these questions",
+  reviewHeading: "Questions you got wrong",
   /** Rótulo de cada pregunta fallada en el repaso; le sigue el enunciado. */
   reviewQuestion: (position: number) => `Question ${position}:`,
   /** Puntaje gráfico del mural (decorativo, aria-hidden), junto al número: "of 8". */

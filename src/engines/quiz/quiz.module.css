@@ -5,7 +5,7 @@
 
    Varios elementos se estilan por estructura porque los tests fijan su marcado sin
    atributos: el h2 «Question k of N» y «Your score», el h1 y el enlace de la cabecera,
-   el <summary>, el <p> «You got X of N right.» y el <h3> «Review these questions». */
+   el <summary>, el <p> «You got X of N right.» y el <h3> «Questions you got wrong». */
 
 /* ---------- Contenedor y cabecera (F1) ---------- */
 
@@ -599,7 +599,7 @@
   background-color: var(--color-bad-tint);
 }
 
-/* «Correct» / «Incorrect» con una tesela que gira al aparecer: cuadrado verde con ✓
+/* «Correct» / «Wrong» con una tesela que gira al aparecer: cuadrado verde con ✓
    o círculo rojo con ✗. Pseudo-elementos sin texto: el h3 se sigue llamando igual. */
 .feedbackTitle {
   position: relative;

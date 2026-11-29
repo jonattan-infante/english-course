@@ -91,7 +91,7 @@ describe("Caso 7: opción múltiple con controles nativos", () => {
   });
 
   it("muestra el hueco como línea oculta y lo anuncia en inglés", () => {
-    expect(html).toMatch(/<span class="[^"]+" aria-hidden="true"><\/span><span class="[^"]+">\(blank\)<\/span>/);
+    expect(html).toMatch(/<span class="[^"]+" aria-hidden="true"><\/span><span class="[^"]+">\(space\)<\/span>/);
   });
 
   it("si falta la respuesta, avisa sin consumir el intento (H4)", () => {
@@ -132,7 +132,7 @@ describe("respuesta escrita", () => {
 
   it("enunciado en inglés con la pista justo después del hueco", () => {
     expect(html).toMatch(/<p id="([^"]+)" class="[^"]+" lang="en" translate="no">The second fixture is <span/);
-    expect(html).toContain("(blank)</span> (big) than the first one.</p>");
+    expect(html).toContain("(space)</span> (big) than the first one.</p>");
   });
 
   it("campo etiquetado, descrito por el enunciado y sin corrector ni autocorrección", () => {
@@ -162,9 +162,9 @@ describe("respuesta escrita", () => {
 });
 
 describe("Caso 5: retroalimentación inmediata y en texto", () => {
-  it("opción múltiple fallada: Incorrect, ambas explicaciones y la respuesta correcta", () => {
+  it("opción múltiple fallada: Wrong, ambas explicaciones y la respuesta correcta", () => {
     const html = render(atQuestion(0, { draft: { optionIndex: 0, text: "" }, current: wrongChoice }));
-    expect(html).toMatch(/<h3 tabindex="-1" class="[^"]+">Incorrect<\/h3>/);
+    expect(html).toMatch(/<h3 tabindex="-1" class="[^"]+">Wrong<\/h3>/);
     expect(html).toContain('Your answer: <span lang="en" translate="no">Fixture wrong</span>');
     expect(html).toContain('Distractor: <i lang="en" translate="no">fixture wrong</i> no aplica.');
     expect(html).toContain('Correct answer: <span lang="en" translate="no">Fixture right</span>');
@@ -192,7 +192,7 @@ describe("Caso 5: retroalimentación inmediata y en texto", () => {
     const html = render(
       atQuestion(1, { draft: { optionIndex: null, text: "biger" }, current: wrongText, answers: [rightChoice] }),
     );
-    expect(html).toContain(">Incorrect</h3>");
+    expect(html).toContain(">Wrong</h3>");
     expect(html).toContain('Your answer: <span lang="en" translate="no">biger</span>');
     expect(html).toContain('Correct answer: <span lang="en" translate="no">bigger</span>');
     expect(html).toContain('<i lang="en" translate="no">big</i> duplica la consonante');
@@ -339,7 +339,7 @@ describe("Caso 6: resultado final", () => {
     const html = render({ phase: "result", answers: [wrongChoice, rightText] });
     expect(html).toMatch(/<h2 id="[^"]+" tabindex="-1">Your score<\/h2>/);
     expect(html).toContain("<p>You got 1 of 2 right.</p>");
-    expect(html).toContain("<h3>Review these questions</h3>");
+    expect(html).toContain("<h3>Questions you got wrong</h3>");
     expect(html).toContain('Question 1: <span lang="en" translate="no">Which fixture is ');
     expect(html).toContain('Correct answer: <span lang="en" translate="no">Fixture right</span>');
     expect(html).not.toContain("Question 2:");
@@ -350,7 +350,7 @@ describe("Caso 6: resultado final", () => {
     const html = render({ phase: "result", answers: [rightChoice, rightText] });
     expect(html).toContain("<p>You got 2 of 2 right.</p>");
     expect(html).toContain("You got all the questions right.");
-    expect(html).not.toContain("Review these questions");
+    expect(html).not.toContain("Questions you got wrong");
   });
 
   it("en la lista de repaso, un ítem escrito incluye su pista", () => {

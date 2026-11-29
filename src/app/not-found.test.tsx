@@ -10,7 +10,7 @@ describe("página 404", () => {
     expect(html).toMatch(/^<main>/);
     expect(html.match(/<h1>/g)).toHaveLength(1);
     expect(html).toContain("<h1>Page not found</h1>");
-    expect(html).toMatch(/<p class="[^"]+">This page does not exist, or it moved\.<\/p>/);
+    expect(html).toMatch(/<p class="[^"]+">We cannot find this page\. Maybe it moved\.<\/p>/);
     expect(html).not.toMatch(/could not be found/i);
     expect(metadata.title).toBe("Page not found");
   });

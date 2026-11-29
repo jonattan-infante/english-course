@@ -248,6 +248,13 @@ lugar y `ui-designer` ajuste la redacción sin tocar componentes:
 | `Progress.tsx` | `de 8` (puntaje gráfico) | `of 8` |
 | `PromptText.tsx` | `(espacio en blanco)` con `lang="es"` | `(blank)`, sin `lang` |
 
+**Tras la ronda 1 de revisión** (`07-review.md` H3, H11 y H12; `05-qa-report.md` H1): `(blank)` →
+`(space)`, `Incorrect` → `Wrong`, `Review these questions` → `Questions you got wrong`, y textos
+nuevos para la descripción, la entrada del inicio, `noActivities` y el 404, sin prometer formatos
+que todavía no existen. La heurística de §1.3 revisa el texto normalizado a NFC. Los valores
+vigentes son los de `src/engines/shared/ui-text.ts` y `src/app/_lib/ui-text.ts`; esta tabla
+queda como registro de la migración.
+
 ### 1.8 Tests que cambian y por qué
 
 Regla: cambia el idioma esperado, o la entrada que el esquema nuevo rechaza. Ninguna aserción

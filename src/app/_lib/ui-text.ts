@@ -11,15 +11,19 @@ import type { CefrLevel, EstimatedMinutes } from "../../content-schema/activity.
 export const SITE_TEXT = {
   /** Nombre del sitio: <title> del inicio, h1 del inicio y sufijo del <title> de cada actividad. */
   siteName: "English practice",
-  /** <meta name="description">. */
+  /**
+   * <meta name="description">. El mismo texto que la entrada del inicio. Describe lo que
+   * hay hoy, sin prometer formatos futuros (audio, video y juegos están por construir:
+   * PRODUCT.md), con vocabulario A2 (07-review.md, H12).
+   */
   siteDescription:
-    "Extra material to practice English: games, audio and video with exercises for Spanish-speaking adults.",
+    "Activities to practice English, for adults who speak Spanish. Answer questions, check your answers, and learn why they are right or wrong.",
 
   // Inicio
   homeIntro:
-    "Extra material to practice English: games, audio and video with exercises. Made for adults who speak Spanish.",
+    "Activities to practice English, for adults who speak Spanish. Answer questions, check your answers, and learn why they are right or wrong.",
   activitiesHeading: "Activities",
-  noActivities: "Activities will appear here when they are ready.",
+  noActivities: "There are no activities here yet.",
 
   // Página de actividad
   backToActivities: "Back to all activities",
@@ -28,7 +32,7 @@ export const SITE_TEXT = {
 
   // 404
   notFoundTitle: "Page not found",
-  notFoundText: "This page does not exist, or it moved.",
+  notFoundText: "We cannot find this page. Maybe it moved.",
 } as const;
 
 /** "Level A2". */

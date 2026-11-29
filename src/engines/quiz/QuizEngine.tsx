@@ -8,7 +8,7 @@
 //
 // Foco (02-design.md §5): solo se mueve tras una acción del alumno, nunca al
 // cargar. Start, Next y Try again -> "Question k of N"; Check -> el resultado
-// ("Correct"/"Incorrect"), o el control si falta la respuesta; See your score ->
+// ("Correct"/"Wrong"), o el control si falta la respuesta; See your score ->
 // "Your score". Los textos están en ../shared/ui-text.ts (FEAT-004).
 import { type ReactNode, useEffect, useReducer, useRef } from "react";
 import type { ActivityItem, SupportText } from "../../content-schema/activity.ts";

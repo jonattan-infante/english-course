@@ -4,7 +4,7 @@
 //
 // Son decorativas para el lector de pantalla (aria-hidden): repiten información que ya
 // tiene en texto. La posición la dice el encabezado «Question k of N», cada acierto o
-// fallo se anunció al comprobar («Correct» / «Incorrect», que recibe el foco) y el
+// fallo se anunció al comprobar («Correct» / «Wrong», que recibe el foco) y el
 // resultado da el total y la lista de preguntas para repasar. Exponerlas como lista
 // sumaría hasta 16 elementos antes de cada pregunta. Justificación: 02-design.md.
 import type { CSSProperties } from "react";

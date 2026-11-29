@@ -583,6 +583,16 @@ describe("FEAT-004 Caso 4: citas en español y tipos de texto", () => {
     ]);
   });
 
+  // 05-qa-report.md, H1: la frase de la reproducción, en NFD (escapes \u para que la forma
+  // no dependa de cómo se guardó este archivo).
+  it("rechaza el español sin marcar escrito con tildes descompuestas (NFD), como en NFC", () => {
+    const decomposed = "Use `than` after a comparative. Esto es gram\u00e1tica.".normalize("NFD");
+    expect(decomposed).not.toContain("\u00e1");
+    expect(issuesOf(gameWith(shortAnswer({ feedback: decomposed })))).toEqual([
+      { field: "items[0].feedback", message: unmarked("gram\u00e1tica") },
+    ]);
+  });
+
   it("el mismo español dentro de una cita o de una forma mencionada pasa", () => {
     const item = shortAnswer({ feedback: "You say «porque es más grande», and a borrowed word like `café` is a form." });
     expect(validateActivity({ ...gameWith(item), title: "Fixture: Los Angeles and Las Vegas" }).success).toBe(true);

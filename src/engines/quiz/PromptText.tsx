@@ -1,6 +1,6 @@
 // Enunciado con huecos. Contenido en línea: quien lo usa lo envuelve en un elemento
 // con lang="en". El hueco es una línea oculta al lector de pantalla, que en su lugar
-// oye "(blank)"; la pista va entre paréntesis justo después. FEAT-004: el aviso ya no
+// oye "(space)"; la pista va entre paréntesis justo después. FEAT-004: el aviso ya no
 // lleva lang="es"; es inglés, como el documento y el enunciado que lo rodea.
 import { Fragment } from "react";
 import { splitGaps } from "../../content-schema/inline-text.ts";

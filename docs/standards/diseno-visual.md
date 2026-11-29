@@ -99,7 +99,7 @@ opaco, en 11 pantallas de art-1, art-2, inicio y 404, a 360 px y a 1280 px):
 | Par | Razón | Uso |
 |---|---|---|
 | ink / en-bg | 14.84 | Forma mencionada, en cualquier texto (también en las instrucciones atenuadas) |
-| muted / bad-tint | 6.96 | Cita en español en el panel «Incorrect» |
+| muted / bad-tint | 6.96 | Cita en español en el panel «Wrong» |
 | muted / ok-tint | 7.21 | Cita en español en el panel «Correct» |
 | muted / surface | 8.45 | Cita en español en el repaso del resultado y en el resumen |
 | muted / bg | 7.98 | Cita en español sobre el lienzo (hoy no ocurre) |
@@ -193,8 +193,8 @@ Son SVG propios guardados en tokens (`--icon-check`, `--icon-cross`, `--icon-arr
 | Rótulos «Your answer» / «Correct answer» | Ficha sólida con ícono, texto blanco de 16 px, sin partirse | Verde con ✓; rojo con ✗ si es la elegida y fallada. A 360 px, cuando la opción lleva los dos, bajan bajo el texto y se apilan |
 | Campo de respuesta | Blanco, Bricolage de 22 px, borde y sombra | Inválido: rojo. Comprobado: verde (`correct`) o rojo y tachado (`wrong`) |
 | Aviso de vacío | Texto rojo sobre tinte rojo, con ícono de alerta | — |
-| Retroalimentación | Panel con tinte del estado, borde de tinta, sombra de 5 px; «Correct» o «Incorrect» de 30 px con tesela-ícono | Filas «Your answer:» (tachada en rojo) y «Correct answer:» (en verde) separadas por una línea. La explicación lleva formas mencionadas y citas en español |
-| Resultado | Tarjeta con mural (una tesela por pregunta, en filas de 4) y el puntaje de 80 px, ambos `aria-hidden`, y «You got X of N right.» | Sin fallos: franja verde «You got all the questions right.». Con fallos: «Review these questions», una tarjeta por pregunta |
+| Retroalimentación | Panel con tinte del estado, borde de tinta, sombra de 5 px; «Correct» o «Wrong» de 30 px con tesela-ícono | Filas «Your answer:» (tachada en rojo) y «Correct answer:» (en verde) separadas por una línea. La explicación lleva formas mencionadas y citas en español |
+| Resultado | Tarjeta con mural (una tesela por pregunta, en filas de 4) y el puntaje de 80 px, ambos `aria-hidden`, y «You got X of N right.» | Sin fallos: franja verde «You got all the questions right.». Con fallos: «Questions you got wrong», una tarjeta por pregunta |
 | Mosaico decorativo | Teselas de 40 px con cuarto de círculo, círculo, medio círculo o triángulo, en la paleta | Determinista por `seed`; `aria-hidden` |
 
 ### Movimiento
@@ -202,7 +202,7 @@ Son SVG propios guardados en tokens (`--icon-check`, `--icon-cross`, `--icon-arr
 | Qué | Duración | Con `prefers-reduced-motion: reduce` |
 |---|---|---|
 | Tesela de la pregunta al comprobar (giro) | 400 ms | Quieta |
-| Tesela de «Correct» o «Incorrect» (giro) | 450 ms | Quieta |
+| Tesela de «Correct» o «Wrong» (giro) | 450 ms | Quieta |
 | Mural del resultado (aparición en cascada) | 350 ms + 45 ms por tesela | Visible desde el inicio |
 | Botón y opción (hundirse, levantarse); flecha de la tarjeta | 100-150 ms | Sin transición |
 
