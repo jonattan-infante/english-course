@@ -26,6 +26,11 @@ Invoca `learning-designer` (Fase A) indicando la carpeta de la feature. Al volve
 verifica que `01-spec.md` tenga objetivos, nivel CEFR, público, formato
 justificado, al menos una recomendación propia y casos de aceptación.
 
+Si el formato pedido o recomendado es un juego, invoca después `game-designer`
+(Fase A) con esos objetivos: agrega al spec 2-3 conceptos con historia y su
+recomendación. En el Paso 4, `game-designer` escribe el guion y `learning-designer`
+los ítems que se integran en él.
+
 ## Paso 3 — Aprobación de Jonattan (punto de control humano)
 
 Presenta en el chat, en este orden: formato y nivel propuestos, objetivos y las

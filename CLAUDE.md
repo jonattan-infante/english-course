@@ -17,6 +17,7 @@ los documentos enlazados. Mantenerlo por debajo de ~100 líneas.
    - Material nuevo o cambio de contenido → skill `/nueva-actividad` + `docs/standards/calidad-contenido.md`.
    - Código o infraestructura → `ARCHITECTURE.md` + `docs/adr/`.
    - Interfaz o aspecto visual → agente `ui-designer` + `docs/standards/diseno-visual.md`.
+   - Juegos e historias → agente `game-designer` + ADR-0005 (competitivo asíncrono con ranking).
    - Producto, público o alcance → `PRODUCT.md`.
 4. Al cerrar: checklist de fin de sesión en `claude-progress.md`.
 
