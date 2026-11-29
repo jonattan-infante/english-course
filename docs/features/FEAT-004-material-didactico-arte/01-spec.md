@@ -581,6 +581,11 @@ interfaz (lo verifica el auditor).
   español; (4) P3 en art-3 nueva; (5) los modelos se pueden ver con el campo vacío;
   (6) formas incorrectas rotuladas, solo si un ítem las evalúa; (7) O5 en art-3;
   (8) repaso de art-2 repartido en tarjetas con ejemplos distintos de las respuestas.
+- Decisiones durante la producción (Jonattan, 2026-11-29):
+  - M1 (traductor): se verifica con Playwright y Chromium en lugar de a mano ("Pero tu tienes
+    playwigrth como herramientas"). Recorridos en `05-qa-report.md`, ronda 2.
+  - M2 (lector de pantalla): se da por cubierta con la evidencia del árbol de accesibilidad de
+    QA (ronda 1), sin prueba con voz ("dala por cubierta").
 
 ## Definición de terminado
 
