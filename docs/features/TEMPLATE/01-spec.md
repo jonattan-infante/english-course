@@ -6,7 +6,12 @@
 ## Objetivos de aprendizaje
 
 - Nivel CEFR: <A1–C2> · Público: <adultos hispanohablantes / …>
-- Al terminar, el alumno puede: <objetivo observable 1>, <objetivo 2>…
+- Al terminar, el alumno puede (cada objetivo con id `O1`, `O2`…: el contenido lo
+  referencia ítem por ítem y el esquema exige que cada objetivo tenga ítems, ADR-0004):
+
+| ID | El alumno puede… | Cómo se observa |
+|---|---|---|
+| O1 | <objetivo observable> | <tipo de ítem o evidencia> |
 
 ## Formato propuesto
 

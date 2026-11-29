@@ -1,3 +1,6 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import {
   ACTIVITY_FORMATS,
@@ -8,17 +11,29 @@ import {
 } from "./activity.ts";
 
 // Datos sintéticos de prueba: no son contenido de aprendizaje real.
+//
+// FEAT-002 (ADR-0004): los ítems llevan tipo, objetivo, pista y retroalimentación,
+// y los objetivos, id. Las entradas de los tests de FEAT-001 se completan con
+// ITEM_EXTRAS y un hueco en el enunciado; sus aserciones no cambian.
+const ITEM_EXTRAS = {
+  type: "short-answer",
+  objective: "O1",
+  hint: "fixture hint",
+  feedback: "Fixture feedback.",
+} as const;
+
 function validGame(): Record<string, unknown> {
   return {
     title: "Fixture: juego individual",
     instructions: "Elige la respuesta correcta.",
     level: "A2",
-    objectives: ["Fixture objective"],
+    objectives: [{ id: "O1", description: "Fixture objective" }],
     audience: "Adultos hispanohablantes",
     format: "individual-game",
+    estimatedMinutes: { min: 1, max: 2 },
     items: [
-      { id: "item-1", prompt: "Fixture prompt 1", answerKey: ["fixture answer"] },
-      { id: "item-2", prompt: "Fixture prompt 2", answerKey: ["a", "b"] },
+      { id: "item-1", ...ITEM_EXTRAS, prompt: "Fixture prompt ___ 1", answerKey: ["fixture answer"] },
+      { id: "item-2", ...ITEM_EXTRAS, prompt: "Fixture prompt ___ 2", answerKey: ["a", "b"] },
     ],
   };
 }
@@ -102,12 +117,14 @@ describe("validateActivity: campos obligatorios (Caso 2)", () => {
 
   it("rechaza un ítem sin clave de respuestas o con la clave vacía", () => {
     const game = validGame();
-    const items = [{ id: "item-1", prompt: "Fixture prompt 1" }];
+    const items = [{ id: "item-1", ...ITEM_EXTRAS, prompt: "Fixture prompt ___ 1" }];
     expect(issuesOf({ ...game, items })).toContainEqual({
       field: "items[0].answerKey",
       message: "falta el campo obligatorio",
     });
-    const emptyKey = [{ id: "item-1", prompt: "Fixture prompt 1", answerKey: [] }];
+    const emptyKey = [
+      { id: "item-1", ...ITEM_EXTRAS, prompt: "Fixture prompt ___ 1", answerKey: [] },
+    ];
     expect(issuesOf({ ...game, items: emptyKey })).toContainEqual({
       field: "items[0].answerKey",
       message: "debe incluir al menos una respuesta aceptada",
@@ -119,7 +136,7 @@ describe("validateActivity: campos obligatorios (Caso 2)", () => {
       ...validGame(),
       title: "   ",
       objectives: [""],
-      items: [{ id: "item-1", prompt: "Fixture prompt", answerKey: [" "] }],
+      items: [{ id: "item-1", ...ITEM_EXTRAS, prompt: "Fixture prompt ___", answerKey: [" "] }],
     });
     expect(issues.map((issue) => issue.field)).toEqual([
       "title",
@@ -137,8 +154,8 @@ describe("validateActivity: campos obligatorios (Caso 2)", () => {
 
   it("rechaza ids de ítem repetidos", () => {
     const items = [
-      { id: "same", prompt: "Fixture prompt 1", answerKey: ["a"] },
-      { id: "same", prompt: "Fixture prompt 2", answerKey: ["b"] },
+      { id: "same", ...ITEM_EXTRAS, prompt: "Fixture prompt ___ 1", answerKey: ["a"] },
+      { id: "same", ...ITEM_EXTRAS, prompt: "Fixture prompt ___ 2", answerKey: ["b"] },
     ];
     expect(issuesOf({ ...validGame(), items })).toContainEqual({
       field: "items[1].id",
@@ -213,5 +230,316 @@ describe("formatPath", () => {
     expect(formatPath(["items", 0, "answerKey"])).toBe("items[0].answerKey");
     expect(formatPath(["level"])).toBe("level");
     expect(formatPath([])).toBe("(raíz)");
+  });
+});
+
+// ---------------------------------------------------------------------------
+// FEAT-002 (ADR-0004): tipos de ítem, objetivos con id, duración, texto de apoyo
+// e idioma de cada texto.
+// ---------------------------------------------------------------------------
+
+type Json = Record<string, unknown>;
+
+function option(text: string, correct: boolean): Json {
+  return { text, correct, feedback: `Fixture feedback for ${text}.` };
+}
+
+function multipleChoice(overrides: Json = {}): Json {
+  return {
+    id: "mc-1",
+    type: "multiple-choice",
+    objective: "O1",
+    prompt: "Fixture question?",
+    options: [option("Fixture A", false), option("Fixture B", true), option("Fixture C", false)],
+    ...overrides,
+  };
+}
+
+function shortAnswer(overrides: Json = {}): Json {
+  return {
+    id: "sa-1",
+    type: "short-answer",
+    objective: "O1",
+    prompt: "Fixture ___ sentence.",
+    hint: "fixture",
+    answerKey: ["fixtures"],
+    feedback: "Fixture feedback.",
+    ...overrides,
+  };
+}
+
+function gameWith(...items: Json[]): Json {
+  return { ...validGame(), items };
+}
+
+describe("FEAT-002 Caso 2: opción múltiple con una sola respuesta correcta", () => {
+  it("acepta de 2 a 4 opciones con exactamente una correcta", () => {
+    const two = [option("Fixture A", true), option("Fixture B", false)];
+    const four = [...two, option("Fixture C", false), option("Fixture D", false)];
+    expect(validateActivity(gameWith(multipleChoice({ options: two }))).success).toBe(true);
+    expect(validateActivity(gameWith(multipleChoice({ options: four }))).success).toBe(true);
+  });
+
+  it("rechaza un ítem sin ninguna opción correcta", () => {
+    const options = [option("Fixture A", false), option("Fixture B", false)];
+    expect(issuesOf(gameWith(multipleChoice({ options })))).toEqual([
+      {
+        field: "items[0].options",
+        message: 'ninguna opción es correcta: marca exactamente una con "correct": true',
+      },
+    ]);
+  });
+
+  it("rechaza un ítem con dos opciones correctas", () => {
+    const options = [option("Fixture A", true), option("Fixture B", true), option("Fixture C", false)];
+    expect(issuesOf(gameWith(multipleChoice({ options })))).toEqual([
+      { field: "items[0].options", message: "hay 2 opciones correctas: debe haber exactamente una" },
+    ]);
+  });
+
+  it("rechaza menos de 2 o más de 4 opciones", () => {
+    expect(issuesOf(gameWith(multipleChoice({ options: [option("Fixture A", true)] })))).toContainEqual(
+      { field: "items[0].options", message: "debe tener al menos 2 opciones" },
+    );
+    const five = ["A", "B", "C", "D", "E"].map((letter, index) => option(`Fixture ${letter}`, index === 0));
+    expect(issuesOf(gameWith(multipleChoice({ options: five })))).toContainEqual({
+      field: "items[0].options",
+      message: "debe tener como máximo 4 opciones",
+    });
+  });
+
+  it("rechaza opciones repetidas, sin distinguir mayúsculas ni espacios", () => {
+    const options = [option("Fixture A", true), option("  fixture   a ", false)];
+    expect(issuesOf(gameWith(multipleChoice({ options })))).toEqual([
+      { field: "items[0].options[1].text", message: 'opción repetida: "fixture   a"' },
+    ]);
+  });
+
+  it("exige correct en cada opción", () => {
+    const options = [option("Fixture A", true), { text: "Fixture B", feedback: "Fixture feedback." }];
+    expect(issuesOf(gameWith(multipleChoice({ options })))).toContainEqual({
+      field: "items[0].options[1].correct",
+      message: "falta el campo obligatorio",
+    });
+  });
+
+  it("no admite answerKey en opción múltiple: la clave es la opción correcta", () => {
+    expect(issuesOf(gameWith(multipleChoice({ answerKey: ["Fixture B"] })))).toEqual([
+      { field: "items[0].answerKey", message: "campo no reconocido" },
+    ]);
+  });
+
+  it("admite como máximo un hueco en el enunciado", () => {
+    expect(validateActivity(gameWith(multipleChoice({ prompt: "Fixture ___ question." }))).success).toBe(
+      true,
+    );
+    expect(issuesOf(gameWith(multipleChoice({ prompt: "Fixture ___ and ___." })))).toEqual([
+      { field: "items[0].prompt", message: "puede tener como máximo un hueco (___)" },
+    ]);
+  });
+});
+
+describe("FEAT-002 Caso 3: retroalimentación obligatoria", () => {
+  it("rechaza una opción sin retroalimentación o con retroalimentación vacía", () => {
+    const missing = [option("Fixture A", true), { text: "Fixture B", correct: false }];
+    expect(issuesOf(gameWith(multipleChoice({ options: missing })))).toEqual([
+      { field: "items[0].options[1].feedback", message: "falta el campo obligatorio" },
+    ]);
+    const empty = [option("Fixture A", true), { text: "Fixture B", correct: false, feedback: "  " }];
+    expect(issuesOf(gameWith(multipleChoice({ options: empty })))).toEqual([
+      { field: "items[0].options[1].feedback", message: "no puede estar vacío" },
+    ]);
+  });
+
+  it("rechaza un ítem escrito sin retroalimentación o con retroalimentación vacía", () => {
+    expect(issuesOf(gameWith(without(shortAnswer(), "feedback")))).toEqual([
+      { field: "items[0].feedback", message: "falta el campo obligatorio" },
+    ]);
+    expect(issuesOf(gameWith(shortAnswer({ feedback: "" })))).toEqual([
+      { field: "items[0].feedback", message: "no puede estar vacío" },
+    ]);
+  });
+});
+
+describe("FEAT-002: respuesta escrita", () => {
+  it("acepta un ítem completo con varias respuestas aceptadas", () => {
+    const item = shortAnswer({ answerKey: ["farther", "further"] });
+    expect(validateActivity(gameWith(item)).success).toBe(true);
+  });
+
+  it("exige exactamente un hueco en el enunciado", () => {
+    for (const prompt of ["Fixture sentence.", "Fixture ___ and ___."]) {
+      expect(issuesOf(gameWith(shortAnswer({ prompt })))).toEqual([
+        { field: "items[0].prompt", message: "debe tener exactamente un hueco (___)" },
+      ]);
+    }
+  });
+
+  it("exige la pista", () => {
+    expect(issuesOf(gameWith(without(shortAnswer(), "hint")))).toEqual([
+      { field: "items[0].hint", message: "falta el campo obligatorio" },
+    ]);
+  });
+
+  it("no admite opciones en un ítem escrito", () => {
+    const item = shortAnswer({ options: [option("Fixture A", true), option("Fixture B", false)] });
+    expect(issuesOf(gameWith(item))).toEqual([{ field: "items[0].options", message: "campo no reconocido" }]);
+  });
+});
+
+describe("FEAT-002: tipo de ítem", () => {
+  it("rechaza un ítem sin tipo", () => {
+    expect(issuesOf(gameWith(without(shortAnswer(), "type")))).toEqual([
+      { field: "items[0].type", message: "falta el campo obligatorio" },
+    ]);
+  });
+
+  it("rechaza un tipo desconocido", () => {
+    expect(issuesOf(gameWith(shortAnswer({ type: "matching" })))).toEqual([
+      {
+        field: "items[0].type",
+        message: "tipo de ítem inválido: se esperaba multiple-choice o short-answer",
+      },
+    ]);
+  });
+});
+
+describe("FEAT-002 Caso 10: cada ítem declara un objetivo y cada objetivo tiene ítems", () => {
+  const twoObjectives = [
+    { id: "O1", description: "Fixture objective 1" },
+    { id: "O3", description: "Fixture objective 3" },
+  ];
+
+  it("acepta ítems repartidos entre los objetivos declarados", () => {
+    const game = { ...gameWith(multipleChoice(), shortAnswer({ objective: "O3" })), objectives: twoObjectives };
+    expect(validateActivity(game).success).toBe(true);
+  });
+
+  it("rechaza un ítem con un objetivo no declarado", () => {
+    expect(issuesOf(gameWith(multipleChoice(), shortAnswer({ objective: "O5" })))).toEqual([
+      { field: "items[1].objective", message: 'objetivo no declarado en objectives: "O5"' },
+    ]);
+  });
+
+  it("rechaza un objetivo sin ítems", () => {
+    expect(issuesOf({ ...gameWith(multipleChoice()), objectives: twoObjectives })).toEqual([
+      { field: "objectives[1].id", message: 'ningún ítem trabaja este objetivo: "O3"' },
+    ]);
+  });
+
+  it("rechaza ids de objetivo con otra forma o repetidos", () => {
+    expect(issuesOf(gameWith(multipleChoice({ objective: "objetivo 1" })))).toContainEqual({
+      field: "items[0].objective",
+      message: "id de objetivo inválido: usa O1, O2…",
+    });
+    const repeated = [
+      { id: "O1", description: "Fixture objective" },
+      { id: "O1", description: "Fixture objective again" },
+    ];
+    expect(issuesOf({ ...gameWith(multipleChoice()), objectives: repeated })).toEqual([
+      { field: "objectives[1].id", message: 'id de objetivo repetido: "O1"' },
+    ]);
+  });
+
+  it("exige objetivo en cada ítem", () => {
+    expect(issuesOf(gameWith(without(multipleChoice(), "objective")))).toEqual([
+      { field: "items[0].objective", message: "falta el campo obligatorio" },
+    ]);
+  });
+});
+
+describe("FEAT-002: idioma de cada texto (comillas invertidas)", () => {
+  it("acepta inglés marcado en textos en español", () => {
+    const item = shortAnswer({ feedback: "Se dice `bigger`, no `more big`." });
+    expect(validateActivity({ ...gameWith(item), title: "Fixture: `bigger`" }).success).toBe(true);
+  });
+
+  it("rechaza comillas invertidas sin cerrar o vacías en textos en español", () => {
+    const expected = {
+      field: "items[0].feedback",
+      message: "comilla invertida (`) sin cerrar o vacía: marca el inglés así: `bigger`",
+    };
+    expect(issuesOf(gameWith(shortAnswer({ feedback: "Se dice `bigger." })))).toEqual([expected]);
+    expect(issuesOf(gameWith(shortAnswer({ feedback: "Se dice `` aquí." })))).toEqual([expected]);
+    expect(issuesOf({ ...validGame(), instructions: "Elige `una." })).toContainEqual({
+      ...expected,
+      field: "instructions",
+    });
+  });
+
+  it("rechaza comillas invertidas en textos en inglés", () => {
+    expect(issuesOf(gameWith(shortAnswer({ prompt: "Fixture `___` sentence." })))).toEqual([
+      { field: "items[0].prompt", message: "el texto en inglés no lleva comillas invertidas (`)" },
+    ]);
+  });
+});
+
+describe("FEAT-002: duración estimada", () => {
+  it("exige la duración", () => {
+    expect(issuesOf(without(validGame(), "estimatedMinutes"))).toContainEqual({
+      field: "estimatedMinutes",
+      message: "falta el campo obligatorio",
+    });
+  });
+
+  it("acepta un rango y un valor único", () => {
+    expect(validateActivity({ ...validGame(), estimatedMinutes: { min: 9, max: 11 } }).success).toBe(true);
+    expect(validateActivity({ ...validGame(), estimatedMinutes: { min: 5, max: 5 } }).success).toBe(true);
+  });
+
+  it("rechaza min mayor que max, ceros y decimales", () => {
+    expect(issuesOf({ ...validGame(), estimatedMinutes: { min: 5, max: 3 } })).toEqual([
+      { field: "estimatedMinutes.max", message: "min no puede ser mayor que max" },
+    ]);
+    expect(issuesOf({ ...validGame(), estimatedMinutes: { min: 0, max: 3 } })).toEqual([
+      { field: "estimatedMinutes.min", message: "debe ser al menos 1" },
+    ]);
+    expect(issuesOf({ ...validGame(), estimatedMinutes: { min: 2.5, max: 3 } })).toEqual([
+      { field: "estimatedMinutes.min", message: "debe ser un número entero de minutos" },
+    ]);
+  });
+});
+
+describe("FEAT-002: texto de apoyo", () => {
+  it("es opcional y acepta inglés o español", () => {
+    const english = { lang: "en", title: "Fixture Title", paragraphs: ["Fixture paragraph."] };
+    const spanish = { lang: "es", title: "Repaso", paragraphs: ["Agrega `-er`: `old`, `older`."] };
+    expect(validateActivity({ ...validGame(), supportText: english }).success).toBe(true);
+    expect(validateActivity({ ...validGame(), supportText: spanish }).success).toBe(true);
+  });
+
+  it("aplica la regla de idioma según lang", () => {
+    const englishWithMarks = { lang: "en", title: "Fixture", paragraphs: ["The `old` one."] };
+    expect(issuesOf({ ...validGame(), supportText: englishWithMarks })).toEqual([
+      {
+        field: "supportText.paragraphs[0]",
+        message: "el texto en inglés no lleva comillas invertidas (`)",
+      },
+    ]);
+  });
+
+  it("rechaza un idioma distinto de en o es y la lista de párrafos vacía", () => {
+    expect(
+      issuesOf({ ...validGame(), supportText: { lang: "fr", title: "Fixture", paragraphs: ["x"] } }),
+    ).toEqual([
+      { field: "supportText.lang", message: "idioma del texto de apoyo inválido: se esperaba en o es" },
+    ]);
+    expect(
+      issuesOf({ ...validGame(), supportText: { lang: "en", title: "Fixture", paragraphs: [] } }),
+    ).toEqual([{ field: "supportText.paragraphs", message: "debe incluir al menos un párrafo" }]);
+  });
+});
+
+describe("FEAT-002: el ejemplo del contrato (02-design.md §1.6) es válido", () => {
+  it("valida el JSON de ejemplo que recibió learning-designer", () => {
+    const here = path.dirname(fileURLToPath(import.meta.url));
+    const design = readFileSync(
+      path.join(here, "../../docs/features/FEAT-002-arte-y-expresion-creativa/02-design.md"),
+      "utf8",
+    );
+    const json = /```json\n([\s\S]*?)\n```/.exec(design)?.[1];
+    expect(json).toBeDefined();
+    const result = validateActivity(JSON.parse(json ?? "null"));
+    expect(result.success ? [] : result.issues).toEqual([]);
   });
 });

@@ -3,9 +3,16 @@
 // Uso: node scripts/validate-content.ts [directorio]   (por defecto: content)
 // Cada archivo .json bajo el directorio es una actividad. Sin directorio o sin
 // archivos, pasa: todavía no hay actividades publicadas.
+//
+// FEAT-002 (ADR-0004): además, el CLI exige que cada .json esté en
+// <directorio>/<id>/activity.json, la única ubicación que la app publica.
 import { readFile, readdir, stat } from "node:fs/promises";
 import path from "node:path";
 import { validateActivity } from "../src/content-schema/activity.ts";
+import {
+  CONTENT_LAYOUT_MESSAGE,
+  activityIdFromRelativePath,
+} from "../src/content-schema/content-layout.ts";
 
 export interface ContentProblem {
   /** Ruta del archivo relativa a la raíz mostrada, con "/" como separador. */
@@ -126,6 +133,25 @@ function toDisplayPath(file: string, root: string): string {
   return path.relative(root, file).split(path.sep).join("/");
 }
 
+/**
+ * Archivos del reporte que no siguen la convención content/<id>/activity.json
+ * (ADR-0004): pasarían el esquema pero la app nunca los publicaría. `contentDir`
+ * y `displayRoot` deben ser los mismos que recibió validateContentDir.
+ */
+export function findLayoutProblems(
+  report: ContentReport,
+  contentDir: string,
+  displayRoot: string = process.cwd(),
+): ContentProblem[] {
+  return report.files.flatMap((file) => {
+    const relative = path.relative(contentDir, path.resolve(displayRoot, file));
+    if (activityIdFromRelativePath(relative) !== null) {
+      return [];
+    }
+    return [{ file, field: "(archivo)", message: CONTENT_LAYOUT_MESSAGE }];
+  });
+}
+
 export function formatReport(report: ContentReport): string {
   if (report.problems.length === 0) {
     return `Contenido válido: ${report.files.length} archivo(s) de actividad revisado(s).`;
@@ -144,6 +170,7 @@ export function formatReport(report: ContentReport): string {
 if (import.meta.main) {
   const contentDir = path.resolve(process.argv[2] ?? "content");
   const report = await validateContentDir(contentDir);
+  report.problems.push(...findLayoutProblems(report, contentDir));
   if (report.problems.length === 0) {
     console.log(formatReport(report));
   } else {
