@@ -429,6 +429,10 @@ Los scripts están en el scratchpad de la sesión, no en el repo.
 - Alcance ampliado el 2026-11-29: el hallazgo menor H1 de `07-review.md` (las palabras en
   español citadas pasan de comillas rectas a «», 13 pares) entra en esta feature.
 
+- Decisiones tras el QA (2026-11-29): acepta el cambio de la aserción de `-er` en
+  `QuizView.test.tsx` (ahora exige además la clase de sufijo) como equivalente y más
+  estricto; los hallazgos menores H1-H3 de `05-qa-report.md` se corrigen en esta feature.
+
 ## Definición de terminado
 
 - [ ] Jonattan eligió la dirección y decidió D2 y D3 (este spec)
