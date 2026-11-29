@@ -33,7 +33,9 @@ nivel, riesgos de derechos de autor o pertinencia cultural.>
 ## Criterios de aceptación
 
 Formato "Caso N". Cada caso verificable por el gate, un test o la rúbrica.
-Incluir siempre un caso de regresión cero ("no altera X").
+Incluir siempre un caso de regresión cero ("no altera X"). Si la feature toca
+interfaz, incluir un caso que exija los requisitos V1-V8 de
+`docs/standards/diseno-visual.md`.
 
 Caso 1. <título>
 - Dado: … / Cuando: … / Entonces: …

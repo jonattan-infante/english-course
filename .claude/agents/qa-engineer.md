@@ -24,6 +24,9 @@ actividad funciona, o mostrar exactamente dónde no.
    mitad de partida, pantallas de 360 px.
 4. **Accesibilidad**: completable solo con teclado, foco visible, contraste,
    transcripción en audios, subtítulos en videos, textos alternativos.
+5. **Estándar visual** (`docs/standards/diseno-visual.md`) cuando la feature toca
+   interfaz: verifica los requisitos V1-V8 con medición. El gusto no lo juzgas tú:
+   lo aprueba Jonattan.
 
 ## Salida: `05-qa-report.md`
 

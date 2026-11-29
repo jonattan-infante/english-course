@@ -37,6 +37,9 @@ explícito.** Registra la aprobación (fecha y cambios pedidos) en `01-spec.md`.
 - Invoca `learning-designer` (Fase B) para el contenido.
 - Si el spec pide un motor nuevo, invoca `software-engineer` (escribe `02-design.md`
   primero). Pueden correr en paralelo si no dependen uno del otro.
+- Si la feature crea o cambia interfaz, invoca `ui-designer` para la capa visual con
+  la identidad vigente de `docs/standards/diseno-visual.md`. Cambiar la identidad
+  requiere maquetas y la elección de Jonattan.
 - Trabajo en rama `feat/FEAT-XXX-slug`. Estado en el plan: `PRODUCCIÓN`.
 
 ## Paso 5 — Doble revisión (en paralelo, contextos separados)

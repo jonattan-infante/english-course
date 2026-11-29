@@ -8,8 +8,9 @@ artefactos en disco, no desde el contexto de quien los invoca.
 |---|---|---|---|
 | `learning-designer` | Maker (contenido) | Convierte tema + material base en una propuesta pedagógica con recomendaciones propias; luego produce el contenido | `01-spec.md`, archivos en `content/` |
 | `software-engineer` | Maker (código) | Implementa motores de juego y plataforma | Código, `02-design.md` |
+| `ui-designer` | Maker (diseño visual) | Propone direcciones visuales con maquetas y aplica la identidad elegida según `docs/standards/diseno-visual.md` | Maquetas, `01-spec.md` visual, estilos, identidad vigente del estándar |
 | `language-auditor` | Checker (dominio) | Inglés correcto y natural, nivel CEFR, claves de respuesta, pertinencia pedagógica y cultural | `07-review.md` |
-| `qa-engineer` | Checker (funcional) | Gate, casos del spec, móvil, teclado, accesibilidad | `05-qa-report.md` |
+| `qa-engineer` | Checker (funcional) | Gate, casos del spec, móvil, teclado, accesibilidad, requisitos V1-V8 del estándar visual | `05-qa-report.md` |
 
 La sesión principal orquesta con la skill `/nueva-actividad`: el flujo de control
 es determinista y vive en la skill, no en un agente orquestador.
@@ -22,6 +23,7 @@ Jonattan: tema + material base
         └─► learning-designer: 01-spec.md (objetivos, nivel, formato, recomendaciones)
               └─► Jonattan aprueba alcance  ◄── punto de control humano
                     └─► learning-designer: content/   (+ software-engineer si hace falta un motor nuevo)
+                                                       (+ ui-designer si la feature crea o cambia interfaz)
                           ├─► language-auditor: 07-review.md
                           └─► qa-engineer: 05-qa-report.md
                                 └─► ¿bloqueantes? sí → vuelve al maker con los hallazgos
@@ -39,11 +41,17 @@ Jonattan: tema + material base
 - `qa-engineer`: además de correr el gate, busca casos que el spec no previó
   (respuestas con mayúsculas, espacios, apóstrofos tipográficos, pantallas pequeñas).
 - `software-engineer`: propone reutilizar un motor existente antes de crear uno nuevo.
+- `ui-designer`: no se limita a "que se vea bien". Propone direcciones distintas con
+  maquetas sobre las pantallas reales, recomienda una y señala dónde la interfaz
+  confunde o cansa al alumno (muros de texto, jerarquía plana, estados ambiguos).
 
 ## Roles que faltan a propósito
 
 - **Producto**: Jonattan, con la plantilla de brief, hasta que el flujo ruede 2-3 features.
 - **Orquestador**: la skill `/nueva-actividad`; un agente orquestador sería un punto
   de fallo no determinista.
+- **Checker estético**: Jonattan. Un agente no tiene el gusto del dueño del producto;
+  elige la dirección entre maquetas y aprueba el resultado. `qa-engineer` cubre la
+  parte mecánica del estándar visual (V1-V8).
 - **DevOps/Seguridad**: comandos nativos (`/security-review`, Vercel MCP) hasta
   que exista código desplegado que lo justifique.
