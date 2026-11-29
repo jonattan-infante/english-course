@@ -10,17 +10,21 @@ La sesión nueva confía en lo escrito solo si dice cómo se verificó.
   `git log` y `gh pr view 1` (`MERGED 2026-11-28T22:31:18Z`).
 - Gate: `npm run gate` (8 pasos); CI verde en `main` sobre `a54c64c` (https://github.com/jonattan-infante/english-course/actions/runs/46197069542).
 - FEAT-001 `DONE`. ADR-0001 y ADR-0002 aceptados.
-- Decisiones abiertas: D1–D6 en `EXECUTION-PLAN.md`.
+- Decisiones abiertas: D1–D5 en `EXECUTION-PLAN.md`. D6 cerrada: inglés americano (ADR-0003).
 
 ## Próximo paso
 
 Jonattan elige el tema de FEAT-002 (primer motor de juego + primera actividad,
-vía `/nueva-actividad`). Antes, cerrar D6 (variante de inglés) para que
-`language-auditor` tenga criterio fijo.
+vía `/nueva-actividad`).
 
 ---
 
 ## Historial (más reciente primero)
+
+### 2026-11-28 — D6 cerrada: inglés americano
+
+- Jonattan eligió inglés americano. ADR-0003; actualizados `PRODUCT.md`, la rúbrica,
+  la plantilla `07-review.md` y los agentes `language-auditor` y `learning-designer`.
 
 ### 2026-11-28 — Cierre de FEAT-001
 

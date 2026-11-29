@@ -15,7 +15,8 @@ Una actividad se aprueba solo sin hallazgos **bloqueantes** ni **mayores** abier
 
 ### 1. Corrección del inglés
 - Gramática, ortografía y puntuación correctas.
-- Variante (americana/británica) consistente dentro de la actividad, según D6.
+- Inglés americano (ADR-0003): ortografía, vocabulario y fechas. Una forma
+  británica es hallazgo **mayor**, salvo que la actividad enseñe la diferencia.
 - Las frases suenan a lo que diría un hablante nativo en ese contexto.
 
 ### 2. Nivel CEFR

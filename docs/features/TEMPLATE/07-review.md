@@ -4,7 +4,7 @@
 > `docs/standards/calidad-contenido.md`. Los hallazgos se verifican antes de aplicarse.
 
 - Contenido revisado: <rutas> · Fecha: <yyyy-mm-dd>
-- Variante de inglés aplicada: <según D6>
+- Variante de inglés aplicada: americano (ADR-0003)
 
 ## Hallazgos
 
