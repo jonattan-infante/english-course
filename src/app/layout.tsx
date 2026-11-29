@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Bricolage_Grotesque, Figtree } from "next/font/google";
+import { SITE_TEXT } from "./_lib/ui-text.ts";
 import "./globals.css";
 
 // Fuentes de la identidad «Mosaico» (FEAT-003), ambas con licencia OFL. next/font las
@@ -21,16 +22,16 @@ const body = Figtree({
 });
 
 export const metadata: Metadata = {
-  title: "Práctica de inglés",
-  description:
-    "Material alternativo para practicar inglés: juegos, audios y videos con ejercicios para adultos hispanohablantes.",
+  title: SITE_TEXT.siteName,
+  description: SITE_TEXT.siteDescription,
 };
 
-// Las clases de next/font van en <body>, no en <html>: el documento debe empezar con
-// <html lang="es"> sin más atributos (page.test.tsx).
+// FEAT-004 (ADR-0008, ADR-0010): el documento está en inglés. Las clases de next/font van
+// en <body>, no en <html>: el documento debe empezar con <html lang="en"> sin más
+// atributos (page.test.tsx).
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="es">
+    <html lang="en">
       <body className={`${display.variable} ${body.variable}`}>{children}</body>
     </html>
   );

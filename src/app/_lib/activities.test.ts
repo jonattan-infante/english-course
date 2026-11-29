@@ -95,13 +95,13 @@ describe("getActivity", () => {
 
 describe("formato de metadatos", () => {
   it("duración en palabras, sin guiones que el lector lea como resta", () => {
-    expect(formatDuration({ min: 9, max: 11 })).toBe("9 a 11 minutos");
-    expect(formatDuration({ min: 10, max: 10 })).toBe("10 minutos");
-    expect(formatDuration({ min: 1, max: 1 })).toBe("1 minuto");
+    expect(formatDuration({ min: 9, max: 11 })).toBe("9 to 11 minutes");
+    expect(formatDuration({ min: 10, max: 10 })).toBe("10 minutes");
+    expect(formatDuration({ min: 1, max: 1 })).toBe("1 minute");
   });
 
   it("cantidad de preguntas", () => {
-    expect(formatQuestionCount(8)).toBe("8 preguntas");
-    expect(formatQuestionCount(1)).toBe("1 pregunta");
+    expect(formatQuestionCount(8)).toBe("8 questions");
+    expect(formatQuestionCount(1)).toBe("1 question");
   });
 });

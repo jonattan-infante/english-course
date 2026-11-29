@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { InlineText } from "../engines/shared/InlineText.tsx";
 import { formatDuration, listActivities } from "./_lib/activities.ts";
 import { type TempProject, syntheticActivity, tempProject } from "./_lib/testing.ts";
-import RootLayout from "./layout.tsx";
+import RootLayout, { metadata } from "./layout.tsx";
 import Home from "./page.tsx";
 
 // FEAT-003: layout.tsx carga las fuentes con next/font/google, que solo existe dentro del
@@ -21,13 +21,13 @@ vi.mock("next/font/google", () => {
 });
 
 describe("página de inicio", () => {
-  it("declara el documento en español", () => {
+  it("declara el documento en inglés (FEAT-004, Caso 1)", () => {
     const html = renderToStaticMarkup(
       <RootLayout params={Promise.resolve({})}>
         <p>contenido</p>
       </RootLayout>,
     );
-    expect(html).toMatch(/^<html lang="es">/);
+    expect(html).toMatch(/^<html lang="en">/);
   });
 
   it("aplica las fuentes de next/font en <body>, no en <html> (FEAT-003)", () => {
@@ -44,7 +44,18 @@ describe("página de inicio", () => {
     const html = renderToStaticMarkup(<Home />);
     expect(html).toMatch(/^<main>/);
     expect(html.match(/<h1>/g)).toHaveLength(1);
-    expect(html).toContain("<h1>Práctica de inglés</h1>");
+    expect(html).toContain("<h1>English practice</h1>");
+  });
+
+  it("el <title>, la descripción y la entrada del inicio están en inglés (FEAT-004, Caso 1)", () => {
+    expect(metadata.title).toBe("English practice");
+    expect(metadata.description).toBe(
+      "Extra material to practice English: games, audio and video with exercises for Spanish-speaking adults.",
+    );
+    const html = renderToStaticMarkup(<Home />);
+    expect(html).toMatch(
+      /<p class="[^"]+">Extra material to practice English: games, audio and video with exercises\. Made for adults who speak Spanish\.<\/p>/,
+    );
   });
 });
 
@@ -66,21 +77,21 @@ describe("lista de actividades (FEAT-002, Caso 9)", () => {
   it("lista cada actividad con título, nivel, duración y enlace, en orden natural", () => {
     withContent({
       "art-2-grammar": syntheticActivity({
-        title: "Fixture: gramática `bigger`",
+        title: "Fixture: grammar `bigger`",
         estimatedMinutes: { min: 11, max: 13 },
       }),
       "art-1-reading": syntheticActivity({ title: "Fixture: lectura" }),
     });
     const html = renderToStaticMarkup(<Home />);
-    expect(html).toContain("<h2>Actividades</h2>");
+    expect(html).toContain("<h2>Activities</h2>");
     expect(html).toContain('<a href="/actividades/art-1-reading">Fixture: lectura</a>');
     expect(html).toContain(
-      '<a href="/actividades/art-2-grammar">Fixture: gramática <i lang="en" translate="no">bigger</i></a>',
+      '<a href="/actividades/art-2-grammar">Fixture: grammar <i lang="en" translate="no">bigger</i></a>',
     );
     expect(html.indexOf("art-1-reading")).toBeLessThan(html.indexOf("art-2-grammar"));
-    expect(html).toContain("<li>Nivel A2</li><li>9 a 11 minutos</li><li>1 pregunta</li>");
-    expect(html).toContain("<li>11 a 13 minutos</li>");
-    expect(html).not.toContain("se publicarán aquí");
+    expect(html).toContain("<li>Level A2</li><li>9 to 11 minutes</li><li>1 question</li>");
+    expect(html).toContain("<li>11 to 13 minutes</li>");
+    expect(html).not.toContain("will appear here");
   });
 
   // FEAT-003: cada tarjeta lleva un mosaico y una flecha decorativos; el enlace no cambia.
@@ -97,8 +108,8 @@ describe("lista de actividades (FEAT-002, Caso 9)", () => {
   it("sin actividades, mantiene el aviso y no muestra la lista", () => {
     withContent({});
     const html = renderToStaticMarkup(<Home />);
-    expect(html).toContain("Las actividades se publicarán aquí cuando estén revisadas.");
-    expect(html).not.toContain("<h2>Actividades</h2>");
+    expect(html).toContain("Activities will appear here when they are ready.");
+    expect(html).not.toContain("<h2>Activities</h2>");
   });
 
   it("con el contenido real de content/, enlaza cada actividad publicada", () => {
@@ -106,7 +117,7 @@ describe("lista de actividades (FEAT-002, Caso 9)", () => {
     for (const { id, activity } of listActivities()) {
       const title = renderToStaticMarkup(<InlineText text={activity.title} />);
       expect(html).toContain(`<a href="/actividades/${id}">${title}</a>`);
-      expect(html).toContain(`<li>Nivel ${activity.level}</li>`);
+      expect(html).toContain(`<li>Level ${activity.level}</li>`);
       expect(html).toContain(`<li>${formatDuration(activity.estimatedMinutes)}</li>`);
     }
   });

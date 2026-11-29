@@ -15,7 +15,6 @@ import path from "node:path";
 import {
   type Activity,
   type ActivityFormat,
-  type EstimatedMinutes,
   validateActivity,
 } from "../../content-schema/activity.ts";
 import {
@@ -91,13 +90,6 @@ function loadActivity(id: string): PublishedActivity {
   return { id, activity: result.data };
 }
 
-/** "9 a 11 minutos", "10 minutos", "1 minuto". */
-export function formatDuration({ min, max }: EstimatedMinutes): string {
-  const unit = (minutes: number) => (minutes === 1 ? "minuto" : "minutos");
-  return min === max ? `${min} ${unit(min)}` : `${min} a ${max} ${unit(max)}`;
-}
-
-/** "8 preguntas", "1 pregunta". */
-export function formatQuestionCount(count: number): string {
-  return `${count} ${count === 1 ? "pregunta" : "preguntas"}`;
-}
+// FEAT-004: los formateadores de metadatos viven con los demás textos fijos de la
+// plataforma; se reexportan aquí para que ninguna importación cambie.
+export { formatDuration, formatQuestionCount } from "./ui-text.ts";

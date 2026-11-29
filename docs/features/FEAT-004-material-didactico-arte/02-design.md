@@ -299,6 +299,21 @@ Mitigación en la Entrega 1:
    que cambian con el estado, con la retroalimentación todavía traducible. Lo decide Jonattan
    con el hallazgo; no se aplica de entrada porque reduce el apoyo que N4 permite.
 
+**Cómo quedó la regla en E1.1** (`QuizView.tsx`, `Feedback.tsx`):
+
+- `key` derivada del valor en el encabezado `Question k of N`, en el botón `Next`/`See your
+  score` y en el rótulo `Correct`/`Incorrect`. Cada texto ya era el único hijo de su elemento,
+  así que el marcado publicado no cambia.
+- Rótulos `Your answer` / `Correct answer`: en lugar de envolver cada `{" "}` con su rótulo en
+  un elemento nuevo, la `key` va en el contenedor `.badges` y se deriva de los rótulos que
+  muestra. Si cambian, React reemplaza el contenedor entero y nunca quita un espacio suelto.
+  Motivo: `.badges` es `inline-flex` (CSS de `ui-designer`), y un envoltorio por rótulo
+  cambiaría qué elementos son ítems del flex. El marcado y el nombre accesible de cada opción
+  no cambian.
+- Los textos estáticos seguidos de un elemento (`Read the text again: <título>`,
+  `Your answer: <respuesta>`, `Question 2: <enunciado>`) no cambian mientras están montados, y
+  ningún hijo condicional queda junto a ellos, así que no necesitan `key`.
+
 ---
 
 ## 2. Entrega 2: secuencia con bloques no evaluados

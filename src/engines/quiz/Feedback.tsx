@@ -3,6 +3,7 @@
 import type { Ref } from "react";
 import type { ActivityItem } from "../../content-schema/activity.ts";
 import { InlineText } from "../shared/InlineText.tsx";
+import { ENGINE_TEXT } from "../shared/ui-text.ts";
 import { correctAnswerText, responseText } from "./answers.ts";
 import type { CheckedAnswer } from "./state.ts";
 import styles from "./quiz.module.css";
@@ -33,7 +34,8 @@ export function FeedbackDetails({ item, answer }: { item: ActivityItem; answer: 
       <>
         <div className={styles.answerRow} data-row="yours">
           <p className={styles.answerLabel}>
-            Tu respuesta: <English>{responseText(item, answer.response)}</English>
+            {`${ENGINE_TEXT.yourAnswer} `}
+            <English>{responseText(item, answer.response)}</English>
           </p>
           {chosenOption ? (
             <p>
@@ -43,7 +45,8 @@ export function FeedbackDetails({ item, answer }: { item: ActivityItem; answer: 
         </div>
         <div className={styles.answerRow} data-row="right">
           <p className={styles.answerLabel}>
-            Respuesta correcta: <English>{correctAnswerText(item)}</English>
+            {`${ENGINE_TEXT.correctAnswer} `}
+            <English>{correctAnswerText(item)}</English>
           </p>
           {correctOption ? (
             <p>
@@ -60,12 +63,14 @@ export function FeedbackDetails({ item, answer }: { item: ActivityItem; answer: 
         <>
           <div className={styles.answerRow} data-row="yours">
             <p className={styles.answerLabel}>
-              Tu respuesta: <English>{responseText(item, answer.response)}</English>
+              {`${ENGINE_TEXT.yourAnswer} `}
+              <English>{responseText(item, answer.response)}</English>
             </p>
           </div>
           <div className={styles.answerRow} data-row="right">
             <p className={styles.answerLabel}>
-              Respuesta correcta: <English>{correctAnswerText(item)}</English>
+              {`${ENGINE_TEXT.correctAnswer} `}
+              <English>{correctAnswerText(item)}</English>
             </p>
           </div>
         </>
@@ -87,10 +92,12 @@ export function FeedbackPanel({
   headingRef?: Ref<HTMLHeadingElement>;
 }) {
   const tone = answer.correct ? styles.feedbackCorrect : styles.feedbackIncorrect;
+  const title = answer.correct ? ENGINE_TEXT.correct : ENGINE_TEXT.incorrect;
   return (
     <div className={`${styles.feedback} ${tone}`}>
-      <h3 ref={headingRef} tabIndex={-1} className={styles.feedbackTitle}>
-        {answer.correct ? "Correcto" : "Incorrecto"}
+      {/* key: el rótulo depende de la respuesta (02-design.md §1.9, regla del traductor). */}
+      <h3 key={title} ref={headingRef} tabIndex={-1} className={styles.feedbackTitle}>
+        {title}
       </h3>
       <FeedbackDetails item={item} answer={answer} />
     </div>

@@ -3,6 +3,7 @@ import { InlineText } from "../engines/shared/InlineText.tsx";
 import { ActivityMeta } from "./_components/ActivityMeta.tsx";
 import { Mosaic } from "./_components/Mosaic.tsx";
 import { listActivities } from "./_lib/activities.ts";
+import { SITE_TEXT } from "./_lib/ui-text.ts";
 import styles from "./page.module.css";
 
 // Inicio. FEAT-003: el mosaico y la flecha de cada tarjeta son decorativos (aria-hidden);
@@ -14,17 +15,14 @@ export default function Home() {
     <main>
       <div className={styles.hero}>
         <Mosaic className={styles.band} columns={8} rows={2} seed={0} />
-        <h1>Práctica de inglés</h1>
-        <p className={styles.lede}>
-          Material alternativo para practicar inglés: juegos, audios y videos con ejercicios,
-          pensado para adultos hispanohablantes.
-        </p>
+        <h1>{SITE_TEXT.siteName}</h1>
+        <p className={styles.lede}>{SITE_TEXT.homeIntro}</p>
       </div>
       {activities.length === 0 ? (
-        <p className={styles.empty}>Las actividades se publicarán aquí cuando estén revisadas.</p>
+        <p className={styles.empty}>{SITE_TEXT.noActivities}</p>
       ) : (
         <div className={styles.activities}>
-          <h2>Actividades</h2>
+          <h2>{SITE_TEXT.activitiesHeading}</h2>
           <ul className={styles.list}>
             {activities.map(({ id, activity }, index) => (
               <li key={id} className={styles.card}>
