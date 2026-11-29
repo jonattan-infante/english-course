@@ -345,7 +345,10 @@ citadas respondieron 403 a la consulta directa; su contenido se tomó del buscad
   - Repaso de la actividad 2: el límite de 120 palabras cuenta solo el español; los
     ejemplos en inglés no cuentan.
   - Hallazgos menores de las revisiones: se aplican (rondas 1 y 3).
-  - Verificaciones manuales M1 (lector de pantalla) y M2 (móvil real): las hace Jonattan.
+  - Verificaciones manuales M1 (lector de pantalla) y M2 (móvil real): primero Jonattan
+    iba a hacerlas; después las aplazó como riesgo aceptado hasta la feature de identidad
+    visual (FEAT-003), porque el rediseño cambia el layout y obligaría a repetirlas.
+    FEAT-002 no se despliega mientras tanto ("FEAT-002 ahora, FEAT-003 visual").
 
 ## Definición de terminado
 
