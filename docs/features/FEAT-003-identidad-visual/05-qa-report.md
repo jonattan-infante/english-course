@@ -2,8 +2,8 @@
 
 > Lo llena `qa-engineer`, nunca el autor. Sin evidencia, no está done.
 
-> **Estado vigente: «Ronda 2», al final** (HEAD `d200a0f`): verde, con un hallazgo menor
-> abierto (H4). M1 y M2 se apoyan en la declaración de Jonattan.
+> **Estado vigente: «Ronda 3», al final** (HEAD `5caba62`): verde, sin hallazgos abiertos.
+> M1 y M2 se apoyan en la declaración de Jonattan (ronda 2).
 
 - HEAD verificado: `8effc4895776b8bd377332890ca85415ea4f1598` (`8effc48`) · Fecha: 2026-11-29
 - Rama: `feat/FEAT-003-identidad-visual`. Base de comparación: `main` @ `e70c564` (FEAT-002).
@@ -391,3 +391,49 @@ la declaración, pero no prueba la hora a la que se hicieron M1 y M2.
 Artefactos de la ronda 2 (scratchpad, fuera del repo): `logs2/` (gate e inventarios de íconos
 `icons-r1-*` e `icons-r2-*`), `logs/walk-r2-m360.json`, `scripts/icons.mjs` y las capturas en
 `shots2/`.
+
+## Ronda 3 (corrección de H4; veredicto final)
+
+- HEAD verificado: `5caba621d95b23f15ee3e7396793a18e63ccac04` (`5caba62`) · Fecha: 2026-11-29
+- Commits desde la ronda 2: `f941fe6` (este reporte), `d7795e7` (ADR-0006, documentación) y
+  `5caba62` (la corrección). `git diff --name-only d200a0f 5caba62 -- src content scripts package.json package-lock.json eslint.config.mjs '*.ts' '*.tsx'`
+  solo devuelve `src/engines/quiz/quiz.module.css` y `src/engines/shared/ui.module.css`. Las dos
+  reglas cambiadas están dentro de `@media (forced-colors: active)` (`quiz.module.css:862`, regla
+  en `:871`; `ui.module.css:102`). Pasan a `background-color: currentColor` con
+  `forced-color-adjust: none`, y se quitó `a.button::after { LinkText }`.
+- Método: copia limpia (`git archive 5caba62`: 111 archivos, igual que `git ls-tree`) con
+  `npm ci` propio y `next start` en el puerto 3963. La build de `d200a0f` de la ronda 2 ya no
+  estaba completa: alguien borró `.next` y `node_modules` de esa carpeta del scratchpad, que
+  comparten otras sesiones. Por eso la comparación sin colores forzados se hizo contra las
+  capturas e inventarios de `d200a0f` guardados en la ronda 2, con los mismos scripts, y con un
+  control de ruido (HEAD contra HEAD).
+
+**Veredicto final de QA: verde. No queda ningún hallazgo abierto.** H4 queda cerrado y las tres
+afirmaciones del maker se confirman. Los Casos 1 a 10 los verificó QA; los Casos 11 y 12 se
+apoyan en la declaración de Jonattan (ronda 2); el Caso 13 está verificado, con la decisión de
+D4. La aceptación y el «done» los declara Jonattan.
+
+| Verificación | Comando o método | Resultado |
+|---|---|---|
+| Gate completo | En la copia: `npm ci` y `npm run gate` | PASA: `npm ci` sale con 0 y `found 0 vulnerabilities`. El gate sale con 0 en los 8 pasos, con las mismas salidas: `Contenido válido: 2 archivo(s)`, lint sin salida, `✓ Types generated successfully`, `Test Files 15 passed (15)`, `Tests 224 passed (224)`, las dos actividades `●` y los guardrails de la fuente y del build. 0 referencias a Google en el build |
+| H4, enlace no visitado | Colores forzados (`browser.display.document_color_use=2`), perfil nuevo, entrar directo a la actividad y a la 404 sin pasar por `/`. Color dominante en los píxeles del texto y de la flecha (`magick … histogram`) | PASA. «Volver al inicio»: texto `#0000EE` y flecha `#0000EE`. 404: texto `#0000EE` y flecha `#0000EE` (`LinkText`) |
+| H4, enlace visitado | Lo mismo, tras visitar `/` | PASA. «Volver al inicio» (art-2): texto `#551A8B` y flecha `#551A8B`. 404: texto `#551A8B` y flecha `#551A8B` (`VisitedText`). `getComputedStyle` sigue diciendo `rgb(0, 0, 238)`, porque oculta `:visited`: por eso se midió en los píxeles. Captura: `head-forced-visitado-404.png` |
+| Botones con colores forzados | Los mismos píxeles en «Empezar», «Comprobar» y «Siguiente» | PASA: texto `#000000` y flecha `#000000` (`ButtonText`), con `forced-color-adjust: none` |
+| Resto de los íconos con colores forzados | `icons.mjs` en 18 estados de las dos actividades, más inicio y 404 | PASA: las mismas 14 combinaciones que en la ronda 2 y 0 de 126 apariciones bajo 3:1 |
+| Sin colores forzados: nada cambia | `magick compare -metric AE` de las 18 capturas por estado de `icons.mjs`: HEAD contra `d200a0f` (ronda 2) a 360x740 y a 1280x900, más HEAD contra HEAD como control. Inventario de íconos, pares de texto y desborde | PASA: **0 píxeles distintos en las 36 capturas** (control: 0 en 18). Inventarios idénticos a los de `d200a0f` a 360 y a 1280 px (126 íconos y 647 elementos de texto) |
+
+### Estado final
+
+| # | Estado |
+|---|---|
+| H1, H2 y H3 | Cerrados en la ronda 2 |
+| H4 | **Cerrado** en esta ronda |
+| Casos 1 a 10 | Verificados por QA |
+| Casos 11 y 12 (M1 y M2) | Verificados por Jonattan (declaración del 2026-11-29; dispositivo y lector no especificados; ver ronda 2) |
+| Caso 13 | Verificado, con la decisión de D4 (sufijos como están) |
+
+**Pendiente, solo de Jonattan:** marcar la «Definición de terminado» de `01-spec.md`, abrir la
+PR y declarar done. Opcional: confirmar en qué dispositivos se hizo M2.
+
+**Límites:** los de las rondas anteriores (Firefox 160 headless; colores forzados emulados con
+el pref de Firefox).
