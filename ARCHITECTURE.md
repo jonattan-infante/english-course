@@ -93,7 +93,7 @@ producir solo contenido; un motor nuevo es la excepción y requiere `02-design.m
 | Forma del contenido | `src/content-schema/activity.ts` | Esquema Zod; lo aplica `scripts/validate-content.ts` |
 | Sin IA en tiempo de ejecución (ADR-0001) | `scripts/check-dependencies.ts` + `scripts/approved-dependencies.json` | Lista blanca de dependencias: cualquier paquete nuevo (p. ej. un SDK de IA) se aprueba con motivo en el mismo PR |
 | Sin API de Anthropic en producción | `scripts/check-no-anthropic.ts` | Defensa en profundidad: fuente (`package.json`, código del repo, `public/`) y lo publicado (`.next/`, `public/`, `out/`) |
-| Control de acceso | Pendiente (D1) | `EXECUTION-PLAN.md` → decisiones abiertas |
+| Control de acceso | Abierto, sin restricción (ADR-0006); identidad para el ranking pendiente (D7) | `docs/adr/0006-acceso-abierto-y-dominio.md` |
 | Secretos | Variables de entorno de Vercel | Nunca en git |
 
 ## Verificación (el juez mecánico)

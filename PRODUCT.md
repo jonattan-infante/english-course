@@ -21,7 +21,7 @@ propia.
 
 | Consumidor | Qué recibe |
 |---|---|
-| Alumnos invitados (adultos hispanohablantes) | Actividades jugables/escuchables con instrucciones en español |
+| Alumnos (adultos hispanohablantes); acceso abierto (ADR-0006) | Actividades jugables/escuchables con instrucciones en español |
 | Jonattan (autor y curador) | Propuestas de los agentes, specs para aprobar, reportes de auditoría |
 | Agentes de desarrollo | Artefactos en disco: brief, spec, rúbrica, reportes |
 
@@ -44,7 +44,8 @@ propia.
 
 Jonattan pidió registrar las actividades hechas por cada alumno (qué jugó,
 puntajes, rankings). Requiere identidad y persistencia, por lo que depende de las
-decisiones D1 (control de acceso) y D4 (base de datos).
+decisiones D7 (identidad para el ranking) y D4 (base de datos). El acceso a la app es
+abierto (ADR-0006).
 
 ## Vocabulario desambiguado
 

@@ -36,7 +36,7 @@ nunca los apruebas.
   regla y no la memoria de posiciones.
 - **Sin patrones manipuladores.** Ni rachas que castigan, ni urgencia artificial, ni
   recompensas aleatorias.
-- **Competitivo según ADR-0005**: asíncrono con ranking. Mientras D1 (acceso) y D4
+- **Competitivo según ADR-0005**: asíncrono con ranking. Mientras D7 (identidad, ADR-0006) y D4
   (persistencia) sigan abiertas, diseña el puntaje para que funcione en local y quede
   listo para el ranking; di qué necesita el servidor para que el puntaje sea confiable.
 
