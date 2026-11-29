@@ -321,3 +321,130 @@ se repitió 6 veces en Firefox 160.
 
 **Límites:** los mismos de la ronda 1 (Firefox headless con viewport emulado y sin táctil;
 red observada con WebDriver BiDi; la tabla en imagen del material no se comparó).
+
+## Ronda 3 (pasada final antes de la PR)
+
+- HEAD verificado: `0595d99ecf55e6c8367c08759d0127b73ebc6af6` (`0595d99`) · Fecha: 2026-11-29
+- Commits desde la ronda 2 (`768500d`): `049d446` (reportes de la ronda 2), `4972738` (dos
+  textos de art-2 y decisiones en `01-spec.md`), `9c46361` (aprobación final de
+  `07-review.md`) y `0595d99` (M1 y M2 aplazadas en `01-spec.md`).
+- No hay cambios de código: `git diff --stat 768500d HEAD -- src/ scripts/` sale vacío. En
+  `content/` solo cambian dos textos de art-2: la segunda oración de `instructions` y la
+  retroalimentación de q12.
+- Método: el mismo, en una copia limpia nueva (`git archive 0595d99`: 91 archivos, igual a
+  `git ls-tree`) con `npm ci` propio. Al final, `diff -r` de `src/` y `content/` entre la
+  copia y el repo sale vacío. En el repo no se ejecutó npm ni next.
+
+**Veredicto final de QA: verde con riesgo aceptado.** Todo lo que QA puede verificar pasa
+en `0595d99`. **M1 (lector de pantalla) y M2 (teclado de un móvil real) no se hicieron:**
+Jonattan las aplazó como riesgo aceptado hasta FEAT-003 (`01-spec.md`, "Decisiones durante
+la producción"). Por eso los Casos 5 y 8 quedan verificados solo en parte, y FEAT-002 no
+debe desplegarse hasta que M1 y M2 pasen. Hay un hallazgo nuevo de severidad Baja (H5)
+que no bloquea y queda abierto.
+
+### Estado de hallazgos y decisiones
+
+| # | Estado |
+|---|---|
+| H1 a H4 | Cerrados en la ronda 2. Desde entonces no cambió el código |
+| Caso 14 (cambio de una línea de aserción de FEAT-001, H1) | Cerrado: Jonattan lo aceptó como equivalente y más estricto (`01-spec.md`, "Decisiones durante la producción") |
+| M1 y M2 | No verificado: aplazado por Jonattan (riesgo aceptado, `01-spec.md`). Procedimiento abajo, para FEAT-003 |
+| H5 | **Nuevo, Baja, abierto.** Ver "Hallazgo nuevo" |
+
+### Verificaciones de la ronda 3
+
+| Verificación | Comando o método | Resultado |
+|---|---|---|
+| Gate completo | En la copia: `npm ci` y `npm run gate` | PASA: `npm ci` exit 0, `found 0 vulnerabilities`. Gate exit 0, con los 8 pasos en orden: `Dependencias: todas las de package.json están aprobadas...`; `Guardrail ADR-0001: sin dependencias ni referencias...`; `Contenido válido: 2 archivo(s) de actividad revisado(s).`; lint sin salida; `✓ Types generated successfully`; `Test Files 14 passed (14)`, `Tests 195 passed (195)`; build con `● /actividades/art-1-museum-or-murals` y `● /actividades/art-2-comparatives-superlatives`; `Guardrail ADR-0001 (build): sin referencias...` |
+| Caso 1 | `jq` sobre `content/*/activity.json` | PASA: art-1 tiene `A2`, `individual-game`, `O1, O2`, público, 8 ítems y 9 a 11 min. art-2 tiene `A2`, `individual-game`, `O3, O4`, público, 16 ítems y 11 a 13 min |
+| Caso 10 | `jq` por objetivo, claves y opciones correctas | PASA: O1 5, O2 3, O3 10 y O4 6. O3: `older`, `tallest`, `bigger`, `easiest`, `nicer`, `more colorful`, `most famous`, `better`, `worst`, `farther/further` (6 comparativos, 4 superlativos, 3 con cambio ortográfico, 3 irregulares). O4 sigue con q4 (`in`, no `of`) y q5 (`to`, no `than`) |
+| Caso 11 (búsqueda mecánica; la dictamina 07-review) | `grep` de grafías británicas (`colour`, `favour`, `centre`, `grey`, `-ise`, etc.) sobre `content/` | PASA: 0 coincidencias. La retroalimentación nueva de q12 explica que la ortografía británica "sí lleva `u`", sin escribir la forma británica. `07-review.md` en HEAD: "Aprobado" sobre los mismos blobs (art-1 `3c80881`, art-2 `292da6c`) |
+| Caso 12 | Script de n-gramas contra el `pdftotext` del material (243 campos, 2523 palabras); los 16 patrones privados sobre `content/`, `git log -p --all` (26 commits), mensajes y ramas | PASA: 0 secuencias de 8, 7, 6 ni 5 palabras. 0 coincidencias del nombre de la organización, sus contactos, el enlace de Drive o el id del video. En el historial solo aparecen los nombres genéricos de dominio que este reporte lista como patrones buscados (en los commits `60de9d9` y `049d446`, solo en `05-qa-report.md`; 0 URLs con ruta) y el nombre de archivo del material. `git ls-files materials/` sale vacío |
+| Instrucción nueva de art-2 | `curl` del HTML servido y DOM en vivo en Firefox | PASA: se muestra completa ("...Escribe en el espacio en blanco únicamente lo que falta; si *the* está inmediatamente antes de ese espacio, no lo vuelvas a escribir...") con `<i lang="en" translate="no">the</i>`, en `<html lang="es">`. A 360 px: `scrollWidth=348=clientWidth` |
+| Retroalimentación de q12 | DOM en vivo: una vez con `more colourful` (falla) y otra con `  More Colorful. ` (acierta); captura a 360 px | PASA: el foco va a `h3` "Incorrecto" o "Correcto". Al fallar: "Tu respuesta: `more colourful`" y "Respuesta correcta: `more colorful`" en `<span lang="en" translate="no">`. El texto nuevo se muestra completo; `Colorful`, `more`, `-er`, `more colorful` y la `u` (dos veces) van en `<i lang="en" translate="no">` (sobre la `u`, ver H5). El enunciado va en `<p lang="en">` y el campo con `lang="en"`. Sin desborde |
+| Resultado de art-2 | El mismo script: opción 0 en cada opción múltiple (2 de 6 correctas, según `jq`), `zzz` en los escritos y q12 mal o bien | PASA: "Acertaste 2 de 16." con q12 en "Para repasar", y "Acertaste 3 de 16." sin q12. Coincide con lo esperado |
+| Recorrido con teclado de art-2 a 360x740 | Driver BiDi de las rondas 1 y 2 | PASA: 16 de 16 ítems con el foco en "Correcto" o "Incorrecto" según lo esperado; `:focus-visible` de 3 px en cada paso. Aviso de vacío en opción múltiple (`radiogroup`, `aria-invalid="true"`, nombre "Which sentence is correct?", aviso en 3 de 3 radios) y en el campo escrito (`aria-invalid="true"` + aviso). `  .  ` no comprueba; releer conserva la opción y el texto; "Acertaste 8 de 16." con 8 en repaso; Repetir deja todo vacío; recarga → inicio. 0 desbordes; opciones y botón de 49 px |
+| Caso 13 | `network.beforeRequestSent` durante el recorrido | PASA: 0 solicitudes en la fase de juego; solo carga, recarga y medidas, del mismo origen |
+| Contenido final en todas las fases | Test temporal en la copia (borrado después) | PASA, 8 de 8: los 24 ítems se muestran en pregunta, vacío y retroalimentación; todo mal da 0 de N y todo bien da N de N; ningún error típico aceptado (q12: 10 probados, incluido `more colourful`) |
+| Consola | `log.entryAdded` | La app no generó ninguna entrada (el script de q12 se suscribió después de navegar). El driver completo registró `[inicio] error: Hydration completed but contains mismatches.`, el mismo falso positivo de la ronda 2: la página de inicio de Fedora en un perfil nuevo, antes de visitar la app |
+
+### Hallazgo nuevo (ronda 3)
+
+| # | Severidad | Hallazgo | Pasos para reproducir y evidencia |
+|---|---|---|---|
+| H5 | Baja | **Letras sueltas y sufijos marcados como inglés dentro de textos en español.** En `content/art-2-comparatives-superlatives/activity.json` hay letras sueltas entre comillas invertidas: `e`, `w`, `y`, `i` en el repaso (líneas 23-24); `g` (73 y 194); `y`, `i` (203); `e` (212); `u` dos veces (221, q12); `y` (230). También hay sufijos: `-er`, `-r`, `-st` (líneas 23-25, 63, 68, 73, 176, 194, 212 y 221). El motor los muestra como `<i lang="en" translate="no">` (verificado en vivo en q12: `i:u` dos veces). Un lector de pantalla con voz inglesa nombraría las letras en inglés dentro de una oración en español (`u` como "you", `y` como "why", `i` como "eye", `w` como "double u"). Además, podría leer el guion de `-er` como "minus" o "dash", duda que `language-auditor` dejó abierta para QA en `07-review.md` ("Dudas que no pude resolver", punto 4). En pantalla no afecta: la cursiva es correcta. **No verificado con un lector real** (M1 aplazada). **Corrección de QA:** las letras `e`, `g`, `i`, `u` e `y` ya estaban marcadas en `9b61b3b`; no lo señalé en las rondas 1 ni 2 | ``grep -n -o -E '`-?[A-Za-z]{1,2}`' content/art-2-comparatives-superlatives/activity.json``. En el navegador: art-2, pregunta 12, escribir `more colourful`, Comprobar e inspeccionar el panel; aparece `<i lang="en" translate="no">u</i>`. Sugerencia, que decide `learning-designer` con 07-review: dejar sin marcar las letras que se nombran en español ("sin u", "la y cambia por i") o escribir "la letra u", y confirmar en M1 cómo se leen los sufijos. No bloquea |
+
+### No verificado: aplazado por Jonattan (riesgo aceptado, 01-spec)
+
+M1 y M2 no se hicieron. Jonattan las aplazó hasta FEAT-003 (identidad visual), porque el
+rediseño cambia el layout y obligaría a repetirlas. FEAT-002 no se despliega mientras
+tanto. Este es el procedimiento completo, que reúne las rondas 1 a 3. Hay que correrlo
+sobre el HEAD de FEAT-003, no sobre `0595d99`.
+
+**M1. Lector de pantalla (Casos 5 y 7, idioma marcado, H4 y H5).**
+
+1. En un clon del HEAD a verificar: `npm ci && npm run build && npx next start -p 3941`.
+2. Probar con al menos una de estas combinaciones: NVDA + Firefox o Chrome (Windows),
+   VoiceOver + Safari (macOS o iOS), TalkBack + Chrome (Android).
+3. Abrir `http://localhost:3941/actividades/art-2-comparatives-superlatives`. Tab hasta
+   "Empezar" y Enter. **Esperado:** "Pregunta 1 de 16, encabezado".
+4. Tab al grupo de opciones. **Esperado:** se anuncia como grupo de botones de opción y su
+   nombre es el enunciado, con voz inglesa. "(espacio en blanco)" se lee con voz española.
+5. Tab a "Comprobar" sin elegir y Enter. **Esperado:** el foco va al primer radio y se oye
+   su texto, "no marcado, 1 de 3" o equivalente, y "Elige una opción antes de comprobar.",
+   una sola vez. Deseable: "no válido" para el grupo. Si el lector no dice "no válido" pero
+   sí el aviso, PASA con nota; si no lee el aviso, FALLA.
+6. Desde "Comprobar", Mayús+Tab sin elegir (cae en el último radio). **Esperado:** también
+   se lee el aviso. Al elegir con las flechas, el aviso deja de leerse.
+7. Elegir una opción incorrecta, Tab a "Comprobar" y Enter. **Esperado:** "Incorrecto,
+   encabezado", sin mover nada. Con flecha abajo: "Tu respuesta: ...", su explicación,
+   "Respuesta correcta: ..." y la explicación de la correcta. Las palabras en cursiva suenan
+   con voz inglesa.
+8. Pregunta 7 (escrita): Enter con el campo vacío. **Esperado:** "Tu respuesta, editar, no
+   válido" + el enunciado + "Escribe tu respuesta antes de comprobar."
+9. H5: en el repaso ("Releer el texto") y en la retroalimentación de q9, q10, q11 y q12,
+   escuchar cómo se leen `-er`, `-r` y `-st` y las letras `e`, `w`, `y`, `i`, `g` y `u`.
+   **Registrar** si suenan como letras inglesas o si el guion se lee como "minus"/"dash", y
+   pasarlo a `learning-designer`.
+10. "Ver resultado". **Esperado:** "Resultado" y después "Acertaste X de 16."
+11. Criterio de PASA: los pasos 3, 5, 7, 8 y 10 se anuncian sin buscar con el cursor de
+    lectura. Si alguno falla, el plan B del diseño es una región `role="status"`.
+
+**M2. Móvil real (Caso 8).**
+
+1. `npx next start -H 0.0.0.0 -p 3941` y abrir `http://<IP-de-la-máquina>:3941` desde un
+   Android (Chrome) y un iPhone (Safari) en la misma red, en vertical (360 a 414 px).
+2. art-2, pregunta 7: tocar el campo. **Esperado:** el campo y el enunciado quedan visibles
+   sobre el teclado mientras se escribe; iOS no hace zoom al enfocar; no hay
+   autocorrección, mayúscula automática ni sugerencias que corrijan la ortografía.
+3. Tecla de acción del teclado ("Listo" o "Ir"). **Esperado:** comprueba, y el resultado
+   queda visible o a un desplazamiento.
+4. Con texto escrito y sin comprobar: tocar "Releer el texto", desplazarse y cerrarlo.
+   **Esperado:** el texto sigue en el campo.
+5. Girar a horizontal y volver. **Esperado:** sin scroll horizontal y sin perder la respuesta.
+6. Si el teclado tapa el campo: `viewport.interactiveWidget = "resizes-content"`.
+
+**M3 (opcional).** El recorrido con teclado en Chrome y Safari (en Safari, activar la
+navegación con Tab). En Firefox 160 se hizo en las tres rondas.
+
+### Resumen final por caso (HEAD `0595d99`)
+
+| Caso | Estado final |
+|---|---|
+| 1 | Verificado |
+| 2 | Verificado (parte de QA); variantes: 07-review aprobado |
+| 3 | Verificado (parte de QA); calidad de la explicación: 07-review aprobado |
+| 4 | Verificado |
+| 5 | Verificado en parte (texto, explicación, respuesta correcta, bloqueo, foco). **Anuncio con lector: No verificado, aplazado por Jonattan (M1)** |
+| 6 | Verificado |
+| 7 | Verificado en Firefox (teclado y foco visible). Lector y otros navegadores: M1 y M3 |
+| 8 | Verificado en parte (360 px sin desborde, releer sin perder respuestas). **Teclado del móvil: No verificado, aplazado por Jonattan (M2)** |
+| 9 | Verificado |
+| 10 | Verificado (parte de QA); progresión: 07-review aprobado |
+| 11 | Búsqueda mecánica limpia; lo dictamina 07-review (aprobado) |
+| 12 | Verificado |
+| 13 | Verificado |
+| 14 | Verificado; el cambio de aserción lo aceptó Jonattan |
+
+**Límites:** los de las rondas anteriores (Firefox headless con viewport emulado y sin
+táctil; red observada con WebDriver BiDi; la tabla en imagen del material no se comparó).
