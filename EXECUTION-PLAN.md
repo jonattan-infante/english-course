@@ -36,7 +36,7 @@ Cada una se cierra con un ADR. Las que bloquean algo lo indican.
 
 | Feature | Estado | Rama/PR | Evidencia |
 |---|---|---|---|
-| FEAT-003 Identidad visual | `ESPEC` | `feat/FEAT-003-identidad-visual` (sin PR) | `docs/features/FEAT-003-identidad-visual/00-brief.md`; agente `ui-designer` y estándar visual en `aaf8367` |
+| FEAT-003 Identidad visual | `PRODUCCIÓN` | `feat/FEAT-003-identidad-visual` (sin PR) | `01-spec.md` aprobado por Jonattan el 2026-11-29: dirección C «Mosaico», D2-D4 recomendadas; maquetas en `9075288`; agente `ui-designer` y estándar visual en `aaf8367` |
 
 ## Catálogo de actividades publicadas
 

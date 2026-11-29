@@ -2,8 +2,8 @@
 
 > Qué y para quién. Lo escribe `ui-designer` (Fase A: dirección visual). Feature de
 > plataforma: no hay objetivos de aprendizaje ni nivel CEFR; en su lugar van objetivos
-> visuales. Estado: **propuesta**, pendiente de que Jonattan elija la dirección (D1) y
-> decida D2-D4. Fecha: 2026-11-29. HEAD de partida: `7114963`.
+> visuales. Estado: **aprobado por Jonattan el 2026-11-29** (dirección C y D2-D4 como se
+> recomendaron; ver "Aprobación de Jonattan"). Fecha: 2026-11-29. HEAD de partida: `7114963`.
 
 **Recomendación: dirección C, «Mosaico».** Es la que más se siente juego sin dejar de
 ser clara: cada pregunta es una tesela, el texto va siempre sobre fondo claro y los
@@ -414,8 +414,15 @@ Los scripts están en el scratchpad de la sesión, no en el repo.
 
 ## Aprobación de Jonattan
 
-- Fecha: <pendiente> · Dirección elegida (D1): <pendiente> · D2: <pendiente> ·
-  D3: <pendiente> · Cambios pedidos: <pendiente>
+- Fecha: 2026-11-29 · Cambios pedidos: ninguno. Jonattan vio las tres maquetas servidas en
+  su red local y eligió las opciones recomendadas.
+- D1: dirección **C, «Mosaico»**.
+- D2: rótulos «Tu respuesta» y «Correcta» sin paréntesis; se acepta el cambio equivalente de
+  las aserciones `QuizView.test.tsx:169-170`.
+- D3: F1 aprobado (cabecera compacta; metadatos, objetivos e instrucciones solo en la
+  pantalla inicial).
+- D4: H5 con la opción 1 para las letras sueltas ahora (comillas latinas, sin marca de
+  inglés); los sufijos se deciden con la evidencia del paso 9 de M1.
 
 ## Definición de terminado
 
