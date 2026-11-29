@@ -2,6 +2,9 @@
 
 > Lo llena `qa-engineer`, nunca el autor. Sin evidencia, no está done.
 
+> **Estado vigente: «Ronda 2», al final** (HEAD `d200a0f`): verde, con un hallazgo menor
+> abierto (H4). M1 y M2 se apoyan en la declaración de Jonattan.
+
 - HEAD verificado: `8effc4895776b8bd377332890ca85415ea4f1598` (`8effc48`) · Fecha: 2026-11-29
 - Rama: `feat/FEAT-003-identidad-visual`. Base de comparación: `main` @ `e70c564` (FEAT-002).
 - Commits de la feature: `aaf8367` (harness), `9075288` (maquetas y spec), `bd0834b` y `682bb74`
@@ -285,3 +288,106 @@ ronda 3 de FEAT-002 y los Casos 11 y 12 de este spec.
 Artefactos (scratchpad de la sesión, fuera del repo): logs del gate y de los recorridos, los
 scripts BiDi (`bidi.mjs`, `pagelib.js`, `walk.mjs`, `states.mjs`, `nohas.mjs`), las mutaciones y
 las capturas a 360 y a 1280 px.
+
+## Ronda 2 (correcciones de H1, H2 y H3; M1 y M2 declaradas por Jonattan)
+
+- HEAD verificado: `d200a0fc937f06388ee94ebab829ccfb2b72e166` (`d200a0f`) · Fecha: 2026-11-29
+- Al cerrar este reporte la rama está en `c33c86b`, que solo agrega a `01-spec.md` el registro
+  de M1, M2 y D4. `git diff --quiet d200a0f c33c86b -- src content scripts package.json package-lock.json eslint.config.mjs`
+  sale con 0, así que lo verificado vale también para `c33c86b`.
+- Commits desde la ronda 1 (`8effc48`): `5c71438`, `12b71e7` y `9999375` (documentación y
+  harness), `5a466a6` (este reporte), `12c30ef` (decisiones de Jonattan tras el QA), `d200a0f`
+  (la corrección: 5 CSS y 2 documentos) y `c33c86b` (registro de M1, M2 y D4).
+- **Alcance real del cambio de código:** `git diff --stat 8effc48 d200a0f -- src/` da 5 archivos,
+  todos CSS (`quiz.module.css`, `globals.css`, `ui.module.css`, `page.module.css` del inicio y
+  de la actividad), con +65 y −9 líneas. `git diff --name-only 8effc48 d200a0f -- '*.ts' '*.tsx'`
+  y `-- content` salen vacíos. Por lo tanto no cambian el marcado, los tests ni el contenido.
+- Método: copia limpia nueva (`git archive d200a0f`: 110 archivos, igual que `git ls-tree`) con
+  `npm ci` propio. Para comparar antes y después, la build de la ronda 1 (`8effc48`) se sirvió
+  en el puerto 3961 y la nueva en el 3962, y se corrieron los mismos scripts contra las dos.
+  Ninguna se modificó.
+- Decisiones de Jonattan registradas en `01-spec.md`:
+  - «Decisiones tras el QA» (`12c30ef`): acepta el cambio de la aserción de `-er` como
+    equivalente y más estricto, y pide corregir H1 a H3 en esta feature.
+  - «M1 y M2» (`c33c86b`): «Sí, todo OK» sobre el build de `d200a0f`, con dispositivo y lector
+    no especificados. En el paso 9: «Todo se entiende bien». D4: los sufijos quedan como están
+    (opción 3).
+
+**Veredicto de la ronda 2: verde, con un hallazgo menor abierto (H4) que no bloquea.**
+
+1. **Lo que verifica QA pasa.** H1, H2 y H3 quedan cerrados con evidencia, la pregunta del
+   Caso 9 quedó resuelta y los Casos 1 a 10 siguen en verde. En los colores normales no cambió
+   nada: íconos, pares de texto, foco, objetivos táctiles y recorrido son idénticos a la ronda 1.
+2. **Los Casos 11, 12 y 13 se apoyan en la declaración de Jonattan, no en una verificación de
+   QA.** Quedan como verificados por él según su declaración, transmitida por el coordinador y
+   registrada en `01-spec.md` (`c33c86b`). QA no tiene lector de pantalla ni móvil y no
+   presenció las pruebas. Lo único que QA comprobó es que el servidor que usó corría la build
+   de `d200a0f` (ver más abajo).
+3. **Apareció algo nuevo: H4 (Menor).** La corrección de H1 deja la flecha de un enlace visitado
+   con un color distinto al de su texto en alto contraste. Según las severidades de
+   `diseno-visual.md` es pulido: no incumple V1-V8 ni impide nada. La condición «si no aparece
+   nada nuevo» no se cumple al pie de la letra, por eso lo dejo explícito. Corregirlo o pasarlo
+   al backlog lo decide Jonattan, igual que declarar done.
+
+### Estado por caso (ronda 2)
+
+| Caso | Estado | Base |
+|---|---|---|
+| 1 a 8 y 10 | Verificado por QA | Ronda 1, y en esta ronda, sin regresión en los colores normales (abajo) |
+| 9 | Verificado por QA; el cambio de `-er` lo aceptó Jonattan | `12c30ef`; tests sin cambios desde la ronda 1 |
+| 11 (M1) | **Verificado por Jonattan** (declaración del 2026-11-29; dispositivo y lector no especificados) | «Sí, todo OK» y, en el paso 9, «Todo se entiende bien», registrados en `01-spec.md` (`c33c86b`). La declaración no detalla uno por uno los puntos (a), (b) y (c) del Caso 11 ni los pasos 3 a 13 del procedimiento |
+| 12 (M2) | **Verificado por Jonattan** (declaración del 2026-11-29; dispositivo no especificado) | La misma declaración. El Caso 12 pide un Android con Chrome **y** un iPhone con Safari; la declaración no dice en cuáles se probó. Si fue en uno solo, ese punto queda parcial. QA no lo puede comprobar |
+| 13 (H5) | **Verificado**, con la decisión de D4 | Parte mecánica, por QA: ninguna letra suelta marcada como inglés; la búsqueda del caso solo devuelve los sufijos que se conservan (`-er` ×9, `-r` ×2, `-st` ×1) y las palabras `in`, `of` y `to`; 0 «» dentro de `<i lang="en">`; `07-review.md` aprobado sobre los mismos blobs. Paso 9 de M1, por declaración de Jonattan: la «y» suena como letra, las «» no molestan y `-er` y `-est` no se leen como «menos» ni «guion». Decisión: los sufijos (`-er`, `-est`, `-r`, `-st`) quedan como están, opción 3 de D4 (`01-spec.md`, `c33c86b`). La declaración nombra `-er` y `-est`; `-r` y `-st` entran en «Todo se entiende bien» |
+
+**Qué build usó Jonattan (comprobado por QA sin usar su servidor).** El proceso que escucha en
+el puerto 3000 (PID 91985, directorio de trabajo: el repo) arrancó el 2026-11-29 a las 12:43:41.
+Su `.next/BUILD_ID` es de las 12:43:28, después del commit `d200a0f` (12:43:16). Los dos CSS de
+esa build (`1a9hs8ioqcj49.css` y `1f86png8se7k9.css`) son idénticos byte a byte (`cmp`) a los de
+mi build limpia de `d200a0f`, y desde `8effc48` no cambió nada fuera de CSS. Esto concuerda con
+la declaración, pero no prueba la hora a la que se hicieron M1 y M2.
+
+### Estado de los hallazgos
+
+| # | Estado | Evidencia |
+|---|---|---|
+| H1 | **Cerrado** | Perfil con `browser.display.document_color_use=2` (`forced-colors` activo). Inventario de cada pseudo-elemento con máscara en 18 estados de las dos actividades, más inicio y 404: inicio, pantallas iniciales, pregunta, «Releer» abierto, aviso de vacío en opción múltiple y escrita, opción elegida, comprobada mal y bien, escrita mal y bien, resultado con un fallo y sin fallos. **Antes (`8effc48`):** 55 de 126 apariciones quedan invisibles, blanco sobre blanco: las teselas acertadas y falladas, el libro de «Releer» y la flecha de las tarjetas del inicio. **Ahora (`d200a0f`):** 0 de 126 bajo 3:1. Los 14 tipos de ícono tienen `forced-color-adjust: none`: `CanvasText` sobre blanco, 21:1 (teselas ✓ y ✗, libro, chevron, rótulos, `h3`, aviso, franja sin fallos, fichas de metadatos y flecha de las tarjetas); `ButtonText` sobre `ButtonFace`, 17.34:1 (flecha del botón); `LinkText`, 9.40:1 («Volver al inicio» y enlace de la 404). La viñeta de objetivos (no es una máscara) pasa de `rgb(255, 255, 255)` a `rgb(0, 0, 0)`. Las formas se conservan: acertada cuadrada (radio de 4 o 6 px), fallada circular (50 %) y pendiente cuadrada sin ícono. En las capturas se ven el ✓ y el ✗ en el mural y en la tesela actual, el libro y la flecha del inicio. **Corrección de QA:** en la ronda 1 no detecté que la flecha de las tarjetas (`.go::before`) y la viñeta de objetivos también desaparecían en alto contraste; el maker las corrigió igual |
+| H1, sin colores forzados | **Sin regresión** | El mismo inventario sin el pref, en las dos builds, a 360x740 y a 1280x900: los 126 íconos (color, fondo y contraste) y los 647 elementos de texto de los 18 estados son **idénticos** entre `8effc48` y `d200a0f`. La viñeta sigue en cobalto (`rgb(35, 64, 217)`). Todas las reglas nuevas, salvo la de H2, están dentro de `@media (forced-colors: active)` |
+| H2 | **Cerrado** | Geometría medida con `Range.getClientRects()` del texto del `summary` y las cajas de sus pseudo-elementos, en las dos actividades, cerrado y abierto, a 360 y a 1280 px. **Antes:** `display: flex`, y art-1 tenía dos bordes izquierdos (x=68 para «Releer el texto:» y x=173 para el título), en 3 líneas. **Ahora:** `display: block` y un solo borde izquierdo (x=68). En art-1, el título empieza en la primera línea, tras «Releer el texto:»: 2 líneas a 360 px y 1 a 1280 px, sin el hueco de 12 px. art-2 no cambia (2 líneas a 360 px y 1 a 1280 px). Sin solape: libro en x=34-56, texto en 68-277 y chevron en 304-322 a 360 px. El alto no cambia (76.7 y 50.4 px; 78.7 y 52.4 px abierto). Abierto, el chevron gira (`matrix(-1, 0, 0, -1, 0, 0)`). El título conserva `<span lang="en" translate="no">` y el texto del `summary` es el mismo («Releer el texto: Museum or Murals?»). En alto contraste, la geometría es igual. Capturas: `r2-n360-a1-q1-releer.png`, `r2-n1280-a1-q1.png` y `r2-n360-a2-q1.png` |
+| H3 | **Cerrado** | `docs/standards/diseno-visual.md:80` dice ahora «la tabla completa, con 29 pares». En la ronda 1 verifiqué esos 29 valores contra `globals.css`; los tokens no cambiaron (`git diff 8effc48 d200a0f -- src/app/globals.css` solo agrega el bloque de alto contraste de las fichas, sin colores literales) |
+| Pregunta del Caso 9 (`-er`) | **Resuelta** | Jonattan la aceptó (`01-spec.md`, «Decisiones tras el QA», `12c30ef`) |
+
+### Verificaciones de la ronda 2
+
+| Verificación | Comando o método | Resultado |
+|---|---|---|
+| Gate completo | En la copia nueva: `npm ci` y `npm run gate` | PASA: `npm ci` sale con 0 y `found 0 vulnerabilities`. El gate sale con 0, con los 8 pasos y las mismas salidas de la ronda 1: dependencias aprobadas, guardrail de la fuente, `Contenido válido: 2 archivo(s)`, lint sin salida, `✓ Types generated successfully`, `Test Files 15 passed (15)`, `Tests 224 passed (224)`, build con las dos actividades `●` y guardrail del build. 0 referencias a Google; 5 `woff2` de 99 040 bytes |
+| Tests y marcado sin cambios | `git diff --name-only 8effc48 d200a0f -- '*.ts' '*.tsx'` | PASA: vacío. Ningún test ni componente cambió |
+| Caso 1 (tokens) | `grep -rnE '#[0-9a-fA-F]{3,8}\b' src --include=*.css` | PASA: los mismos 18 hexadecimales, entre las líneas 8 y 29 de `globals.css`. Los bloques nuevos usan solo colores del sistema (`CanvasText`, `LinkText` y `ButtonText`) |
+| V1 en los estados normales | El inventario de íconos y de texto de arriba, más el recorrido completo de la ronda 1 (`walk.mjs`) contra la build nueva | PASA: idéntico a la ronda 1. Los mismos pares de texto y no textuales en los 19 estados de cada actividad (el más bajo, 5.21:1), sin pares bajo el mínimo y sin desborde (360/360 y 1280/1280) |
+| Recorrido con teclado | `walk.mjs` a 360x740, las dos actividades completas (art-1 y art-2), contra `d200a0f` | PASA: 254 de 254 chequeos. Los 148 pasos de foco son idénticos a los de la ronda 1 en destino, texto, `:focus-visible` y contraste del anillo (mínimo 6.16:1). Objetivos táctiles idénticos. F1 a 143.6 y 162.9 px. Red: solo el mismo origen y `data:`. Consola: 0 entradas |
+
+### Hallazgo nuevo (ronda 2)
+
+| # | Severidad | Hallazgo | Pasos para reproducir y evidencia |
+|---|---|---|---|
+| H4 | Menor | **En alto contraste, la flecha de un enlace visitado ya no toma el color de su texto.** La corrección de H1 fija `background-color: LinkText` en `quiz.module.css` (`.header > p:first-child > a::before`, en el bloque `forced-colors`) y en `ui.module.css` (`a.button::after`). Cuando el enlace ya se visitó, el sistema pinta el texto (y, en la 404, el borde) con `VisitedText` (morado), pero la flecha queda en `LinkText` (azul). Le pasa a «Volver al inicio» casi siempre, porque el alumno llega desde `/`. En `8effc48` la flecha usaba `currentColor` y seguía al texto. La flecha sigue visible (9.40:1) y es decorativa: no afecta a V1-V8 ni impide nada. Solo es una inconsistencia de color. M1 y M2 no lo cubren, porque solo aparece con colores forzados | Firefox con `browser.display.document_color_use=2`. Abrir `/`, entrar a una actividad y mirar «Volver al inicio»; o abrir `/actividades/no-existe` después de haber visitado `/`. Medido en los píxeles de las capturas (`getComputedStyle` no expone el color de `:visited`): en `d200a0f`, texto `#551A8B` y flecha `#0000EE` (`r2-forced-a2-q1-mal.png` y `r2-forced-404.png`); en `8effc48`, texto y flecha `#551A8B` (`r1-forced-a2-q1-mal.png` y `r1-forced-404.png`). Lo decide y lo corrige `ui-designer`; QA no lo toca |
+
+### Límites de la ronda 2
+
+- Los de la ronda 1. Otra vez, el alto contraste se emuló con el pref de Firefox, no con el
+  contraste alto de Windows ni con Chrome.
+- M1 y M2 no los vio QA: valen lo que vale la declaración de Jonattan (ver «Estado por caso»).
+- El driver ahora borra el perfil de Firefox al cerrar. El scratchpad llegó a la cuota de disco
+  del usuario y solo se borraron mis perfiles desechables (`ff-*`).
+
+### Lo que queda para Jonattan
+
+1. H4: corregir ahora o registrar en el backlog.
+2. Opcional: confirmar en qué dispositivos se hizo M2. El Caso 12 pide Android con Chrome y
+   iPhone con Safari.
+3. Marcar la «Definición de terminado» de `01-spec.md`, abrir la PR y declarar done. La
+   aceptación es suya; este reporte solo presenta la evidencia.
+
+Artefactos de la ronda 2 (scratchpad, fuera del repo): `logs2/` (gate e inventarios de íconos
+`icons-r1-*` e `icons-r2-*`), `logs/walk-r2-m360.json`, `scripts/icons.mjs` y las capturas en
+`shots2/`.
