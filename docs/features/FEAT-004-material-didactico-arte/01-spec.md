@@ -584,7 +584,7 @@ interfaz (lo verifica el auditor).
 
 ## Definición de terminado
 
-- [ ] ADR que extiende ADR-0004 (bloques y, si cambia, marcado), aceptado por Jonattan
+- [x] ADR que extiende ADR-0004 (bloques y, si cambia, marcado), aceptado por Jonattan (ADR-0010, 2026-11-29)
 - [ ] Entrega 1 (migración): `07-review.md` aprobado, `05-qa-report.md` en verde, PR mergeado
 - [ ] Entrega 2 (didáctico): `07-review.md` aprobado, `05-qa-report.md` en verde, PR mergeado
 - [ ] Jonattan declaró done

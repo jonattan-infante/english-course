@@ -1,6 +1,6 @@
 # ADR-0010 — Secuencia de pasos con bloques no evaluados y marcado de idioma con la interfaz en inglés
 
-- Estado: **Propuesto**
+- Estado: **Aceptado** (por Jonattan el 2026-11-29: "si")
 - Fecha: 2026-11-29
 - Propone: `software-engineer` (FEAT-004) · Decide: Jonattan
 - Relación con ADR-0004: **extiende** sus puntos 1 (bloques no evaluados) y 3 (cobertura con
