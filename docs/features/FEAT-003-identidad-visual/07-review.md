@@ -48,7 +48,7 @@ Que las letras ya no estén marcadas como inglés es correcto. Son letras que co
 
 | # | Ítem/ubicación | Severidad | Problema | Corrección propuesta | Evidencia | Respuesta del autor | Estado |
 |---|---|---|---|---|---|---|---|
-| H1 | Las dos actividades: comillas que mencionan formas en español | Menor | **Hay dos tipos de comillas de primer nivel para la misma función.** Las letras van entre comillas latinas («y»), pero las palabras y frases en español que se citan o se traducen van entre comillas rectas: hay 12 pares en art-2 (q1 ×4, q3 ×3, q4 ×1, q5 ×3, q6 ×1) y 1 en art-1 (q6, "pintura"). En los dos casos se menciona una forma, no se usa (uso metalingüístico). El sistema es regular (letra entre «»; palabra o frase entre "") y no confunde, pero no es uniforme. Una precisión sobre el recuento del autor: los 24 caracteres de art-2 son esos 12 pares, todos en español. De los 6 caracteres de art-1, solo 2 (1 par) están en español. Los otros 4 están en enunciados en inglés (q4 `"realistic"`, q5 `"mural"`), donde las comillas dobles son la convención del inglés americano y no deben cambiarse por «» | **Recomendada:** pasar los 13 pares en español a «» en el próximo cambio de contenido, sin tocar los enunciados en inglés de art-1. No cabe en FEAT-003, cuyo spec excluye "Cambios de contenido, salvo H5". Por eso, o se registra en el backlog, o Jonattan amplía D4. **No recomendada:** pasar las 14 letras a comillas rectas. Unificaría ya, pero contradice el texto aprobado en D4 ("comillas latinas") y la preferencia del DPD | Rúbrica, severidades: "Puntuación inconsistente" es Menor. RAE, DPD, *comillas*, 1: "En los textos impresos, se recomienda utilizar en primera instancia las comillas angulares, reservando los otros tipos para cuando deban entrecomillarse partes de un texto ya entrecomillado". DPD, *comillas*, 2e: para el comentario metalingüístico, en textos no manuscritos se prefiere "un tipo de letra diferente", es decir, cursiva. Aquí la cursiva ya marca el inglés (`<i lang="en">`), así que usar comillas para el español es una adaptación razonable. Recuento con un script sobre los campos en español | — | Abierto, no bloquea |
+| H1 | Las dos actividades: comillas que mencionan formas en español | Menor | **Hay dos tipos de comillas de primer nivel para la misma función.** Las letras van entre comillas latinas («y»), pero las palabras y frases en español que se citan o se traducen van entre comillas rectas: hay 12 pares en art-2 (q1 ×4, q3 ×3, q4 ×1, q5 ×3, q6 ×1) y 1 en art-1 (q6, "pintura"). En los dos casos se menciona una forma, no se usa (uso metalingüístico). El sistema es regular (letra entre «»; palabra o frase entre "") y no confunde, pero no es uniforme. Una precisión sobre el recuento del autor: los 24 caracteres de art-2 son esos 12 pares, todos en español. De los 6 caracteres de art-1, solo 2 (1 par) están en español. Los otros 4 están en enunciados en inglés (q4 `"realistic"`, q5 `"mural"`), donde las comillas dobles son la convención del inglés americano y no deben cambiarse por «» | **Recomendada:** pasar los 13 pares en español a «» en el próximo cambio de contenido, sin tocar los enunciados en inglés de art-1. No cabe en FEAT-003, cuyo spec excluye "Cambios de contenido, salvo H5". Por eso, o se registra en el backlog, o Jonattan amplía D4. **No recomendada:** pasar las 14 letras a comillas rectas. Unificaría ya, pero contradice el texto aprobado en D4 ("comillas latinas") y la preferencia del DPD | Rúbrica, severidades: "Puntuación inconsistente" es Menor. RAE, DPD, *comillas*, 1: "En los textos impresos, se recomienda utilizar en primera instancia las comillas angulares, reservando los otros tipos para cuando deban entrecomillarse partes de un texto ya entrecomillado". DPD, *comillas*, 2e: para el comentario metalingüístico, en textos no manuscritos se prefiere "un tipo de letra diferente", es decir, cursiva. Aquí la cursiva ya marca el inglés (`<i lang="en">`), así que usar comillas para el español es una adaptación razonable. Recuento con un script sobre los campos en español | — | Cerrado en la ronda 2 (`8effc48`) |
 
 ## Hipótesis para M1 (sin verificar)
 
@@ -80,3 +80,45 @@ El cambio no toca enunciados, opciones, claves ni objetivos (ver "Verificación 
 - [ ] Rechazado — corregir: —
 
 Esta aprobación cubre solo la parte lingüística de las letras. Para cerrar el Caso 13 faltan dos cosas que esta revisión no sustituye: el paso 9 de M1, repetido, y la decisión sobre los sufijos. Si un cambio posterior en `content/` produce otro `git hash-object`, esta aprobación deja de valer para lo que cambie.
+
+## Ronda 2
+
+- Fecha: 2026-11-29 · Rama `feat/FEAT-003-identidad-visual`, HEAD `8effc48`. Jonattan incluyó H1 en la feature y `learning-designer` lo aplicó en ese commit.
+- Versión revisada (coincide con `git ls-tree HEAD`):
+
+  | Archivo | `git hash-object` |
+  |---|---|
+  | `content/art-1-museum-or-murals/activity.json` | `d5bf7b2a0804c2ec61ce8b351c0d3edb5bee3867` (antes: `3c80881…`) |
+  | `content/art-2-comparatives-superlatives/activity.json` | `52540d939350fcb27691f78365f1a7e161d8c7aa` (antes: `e0cffa1…`) |
+
+- Base de comparación: el padre de `8effc48`. `git diff --stat e029542 8effc48^ -- content/` sale vacío, así que esa base es exactamente la versión aprobada en la ronda 1 (art-1 `3c80881…`, art-2 `e0cffa1…`).
+
+### Verificación
+
+| Comprobación | Método | Resultado |
+|---|---|---|
+| No cambió nada más | Script en Python sobre el JSON interpretado, antes y después: compara todas las rutas y todos los valores. Para cada campo cambiado, aplica al valor anterior la sustitución `"X"` → `«X»` y comprueba que da el valor nuevo | Las rutas son idénticas (121 campos en art-1 y 168 en art-2). Cambian 7 campos, todos `feedback` en español: art-1 `items[5].options[0]` (q6, 1 par) y art-2 `items[0].options[0]` (q1 "that", 2), `items[0].options[2]` (q1 "then", 2), `items[2].options[1]` (q3 "the most good", 3), `items[3].options[0]` (q4 "of", 1), `items[4].options[1]` (q5 "than", 3) y `items[5].options[0]` (q6, 1). En total son 13 pares, y en todos el único cambio es la sustitución. No cambió ningún campo en inglés ni estructural. El diff de texto tiene 7 líneas cambiadas en cada sentido. Confirma lo que dijo el autor |
+| No quedan comillas rectas en español | El mismo script: busca `"`, `“` y `”` en todos los campos en español (título, instrucciones, objetivos, público, retroalimentación y repaso de art-2) | Ninguna. Las únicas comillas rectas están en los enunciados en inglés de art-1, q4 (`What does "realistic" mean in the text?`) y q5 (`What is a "mural"?`). Ahí se conservan, como se recomendó |
+| Tipografía de cada cita | El mismo script, sobre las 27 citas entre «» (26 en art-2: las 14 letras y 12 citas; 1 en art-1) | No hay espacios por dentro ni comillas anidadas, y todas están balanceadas. Antes de «» solo hay un espacio. Después del cierre hay espacio o un signo pegado: `,` («más grande que», «el mural más colorido de la ciudad», «prefiero los murales a las pinturas»), `.` («entonces», «la mejor pintora», «que», «me gustan más los murales que las pinturas») y `:` («mejor»). Cumple el DPD, *comillas*, 1: "si lo que sigue a las comillas de cierre es un signo de puntuación, no se deja espacio entre ambos" |
+| Esquema | `npm run validate:content` | `Contenido válido: 2 archivo(s) de actividad revisado(s).` (código de salida 0) |
+
+Una nota, sin severidad: en q1 ("then"), «después» y «entonces» son significados. En obras de lingüística, el DPD (*comillas*, 2f) reserva las comillas simples para los significados. En un texto para alumnos, usar un solo tipo de comillas es más claro, y eso es lo que pedía H1. No pido cambiarlo.
+
+### Estado de H1
+
+**Cerrado.** Las letras y las palabras o frases en español que se mencionan van ahora entre las mismas comillas angulares, el tipo que el DPD recomienda "en primera instancia". Las comillas dobles se conservan solo dentro del inglés.
+
+### Hallazgos nuevos
+
+Ninguno: ni bloqueantes, ni mayores, ni menores.
+
+### Para M1
+
+La hipótesis 2 de la ronda 1 (que el lector pronuncie las «») ahora afecta a 27 citas, no a 14. Conviene escucharlo en el paso 9 de M1, junto con la hipótesis 1, que se mantiene: la «y» leída como la conjunción. Las dos siguen sin verificar.
+
+### Veredicto final de la revisión lingüística de FEAT-003
+
+- [x] **Aprobado** (sin bloqueantes ni mayores abiertos): los cambios de contenido de FEAT-003, H5 (`e029542`) y H1 (`8effc48`), sobre art-1 `d5bf7b2a0804c2ec61ce8b351c0d3edb5bee3867` y art-2 `52540d939350fcb27691f78365f1a7e161d8c7aa`. No queda ningún hallazgo abierto.
+- [ ] Rechazado — corregir: —
+- La casilla "Aprobado" de la sección "Veredicto" ya estaba marcada desde la ronda 1, y sigue marcada. Lo único que cambié fuera de esta sección es la celda "Estado" de H1, que ahora dice "Cerrado en la ronda 2".
+- Alcance: esto aprueba solo la parte lingüística del contenido. Para el Caso 13 faltan el paso 9 de M1, repetido, y la decisión sobre los sufijos. Si un cambio posterior en `content/` produce otro `git hash-object`, esta aprobación deja de valer para lo que cambie.
