@@ -1,6 +1,6 @@
 {
   "title": "Comparativos y superlativos: comparar arte",
-  "instructions": "Lee el repaso de reglas. Después responde cada pregunta: en unas eliges una opción y en otras escribes el comparativo o el superlativo de la palabra entre paréntesis. Escribe solo lo que falta en el hueco: si la oración ya trae `the`, no lo repitas. La ortografía cuenta, así que revisa antes de elegir Comprobar. Tienes un solo intento por pregunta y puedes releer el repaso cuando quieras.",
+  "instructions": "Lee el repaso de reglas. Después responde cada pregunta: en unas eliges una opción y en otras escribes el comparativo o el superlativo de la palabra entre paréntesis. Escribe en el espacio en blanco únicamente lo que falta; si `the` está inmediatamente antes de ese espacio, no lo vuelvas a escribir. La ortografía cuenta, así que revisa antes de elegir Comprobar. Tienes un solo intento por pregunta y puedes releer el repaso cuando quieras.",
   "level": "A2",
   "objectives": [
     {
@@ -218,7 +218,7 @@
       "prompt": "Street art is usually ___ than the old portraits in the museum.",
       "hint": "colorful",
       "answerKey": ["more colorful"],
-      "feedback": "`Colorful` es un adjetivo largo, de tres sílabas: no lleva `-er`, sino `more` delante: `more colorful`. En inglés americano, la variante de este curso, se escribe sin `u`."
+      "feedback": "`Colorful` tiene tres sílabas, por eso forma el comparativo con `more` delante y no con `-er`: `more colorful`. Estas actividades siguen la ortografía americana, que lo escribe sin `u`; la británica sí lleva `u`, así que no es un error en inglés, pero aquí se pide la forma americana."
     },
     {
       "id": "q13",

@@ -337,6 +337,16 @@ citadas respondieron 403 a la consulta directa; su contenido se tomó del buscad
   museo y murales; (3) sí a prefer … to; (4) un intento por ítem con repaso de fallados
   al final; (5) sí a bloques no evaluados en una feature futura (fuera de esta feature).
 
+- Decisiones durante la producción (Jonattan, 2026-11-29):
+  - Caso 14: acepta el cambio de una línea de aserción en
+    `src/content-schema/activity.test.ts` (ruta esperada `objectives[0]` →
+    `objectives[0].description`) como equivalente y más estricto (H1 de QA, ronda 2 de
+    `05-qa-report.md`).
+  - Repaso de la actividad 2: el límite de 120 palabras cuenta solo el español; los
+    ejemplos en inglés no cuentan.
+  - Hallazgos menores de las revisiones: se aplican (rondas 1 y 3).
+  - Verificaciones manuales M1 (lector de pantalla) y M2 (móvil real): las hace Jonattan.
+
 ## Definición de terminado
 
 - [ ] Motor implementado según `02-design.md` (`software-engineer`)
