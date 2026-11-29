@@ -20,16 +20,16 @@ Cada una se cierra con un ADR. Las que bloquean algo lo indican.
 
 | ID | Decisión | Opciones evaluadas | Bloquea | Evidencia reunida |
 |---|---|---|---|---|
-| D1 | Control de acceso a la app | Clerk por invitación · Auth.js + lista de emails · contraseña compartida | Registro de alumnos, juegos competitivos | Vercel Password Protection: no disponible en Hobby, USD 20/mes/proyecto en Pro ([Vercel](https://vercel.com/docs/deployment-protection/usage-and-pricing), act. 2026-09-15). Invitaciones de Clerk gratis en todos los planes; si el modo invite-only exige plan pago: [no verificado 2026-11-20] |
+| D1 | Control de acceso a la app | Clerk por invitación · Auth.js + lista de emails · contraseña compartida | Registro de alumnos, ranking de juegos competitivos (ADR-0005) | Vercel Password Protection: no disponible en Hobby, USD 20/mes/proyecto en Pro ([Vercel](https://vercel.com/docs/deployment-protection/usage-and-pricing), act. 2026-09-15). Invitaciones de Clerk gratis en todos los planes; si el modo invite-only exige plan pago: [no verificado 2026-11-20] |
 | D2 | Origen del audio | TTS del navegador (gratis, calidad variable) · TTS pregenerado con servicio externo (pago) · grabaciones de Jonattan | Actividades de audio | Claude no genera audio |
 | D3 | Origen del video | Videos de Jonattan · embeds de terceros (YouTube) · generados | Actividades de video | Claude no genera video |
-| D4 | Persistencia del registro de alumnos | Postgres (Neon/Supabase vía Vercel Marketplace) · Redis (Upstash) | Registro de alumnos | Depende de D1 |
-| D5 | Modalidad competitiva | Asíncrona (rankings) · en vivo (requiere servicio de tiempo real; las funciones de Vercel no mantienen websockets) | Juegos competitivos | — |
+| D4 | Persistencia del registro de alumnos | Postgres (Neon/Supabase vía Vercel Marketplace) · Redis (Upstash) | Registro de alumnos, ranking (ADR-0005) | Depende de D1 |
 
 ### Decisiones cerradas
 
 | ID | Decisión | Resultado | Evidencia |
 |---|---|---|---|
+| D5 | Modalidad competitiva | Asíncrona con ranking | `docs/adr/0005-competitivo-asincrono-con-ranking.md` (Jonattan, 2026-11-29) |
 | D6 | Variante de inglés | Americano | `docs/adr/0003-ingles-americano.md` (Jonattan, 2026-11-28) |
 
 ## Features en vuelo
@@ -83,7 +83,15 @@ desplegada. Solo se agrega una fila con `07-review` aprobado y `05-qa-report` en
   registro, validar `approvedIn` en el propio chequeo, solo `.json` en `content/`.
 - Despliegue en Vercel (ex Caso 4 de FEAT-001): diferido por Jonattan el
   2026-11-24. Requiere autorizar el repo en la app de Vercel en GitHub.
-- Cerrar D1–D5 con ADRs (D1 primero: desbloquea el registro de alumnos).
+- Hoja de ruta acordada con Jonattan el 2026-11-29 ("Didáctico, luego juego"; ranking asíncrono):
+  1. FEAT-004 material didáctico en la unidad de arte: bloque no evaluado (R7, con ADR que
+     amplíe ADR-0004), presentación antes de practicar (P1) y escritura guiada con modelo
+     (P3); repasar los fallados + art-3 (P2) si cabe. Propuestas de `learning-designer`.
+  2. FEAT-005 primer juego con historia (`game-designer`), con puntaje local listo para ranking;
+     reutiliza el bloque no evaluado para las escenas.
+  3. Cerrar D1 (acceso) y D4 (persistencia) con ADRs, y decidir el despliegue en Vercel.
+  4. Ranking asíncrono (ADR-0005), con validación del puntaje en el servidor o riesgo aceptado.
+- Cerrar D2 y D3 con ADRs (audio y video).
 - `.claude/rules/` por path (`content/**`, `src/engines/**`) cuando exista código.
 - Hook de pre-flight que corra el gate antes de commitear.
 

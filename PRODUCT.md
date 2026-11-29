@@ -36,7 +36,7 @@ propia.
 | Formato | Descripción | Estado |
 |---|---|---|
 | Juego individual | Ejercicio interactivo con retroalimentación inmediata | Por construir |
-| Juego competitivo | Varios alumnos compiten; modalidad (asíncrona o en vivo) pendiente (D5) | Por decidir |
+| Juego competitivo | Asíncrono con ranking (ADR-0005): cada alumno juega cuando quiere y compite en una tabla compartida. Requiere D1 y D4 | Por construir |
 | Audio | Escucha con transcripción y ejercicios; origen del audio pendiente (D2) | Por decidir |
 | Video | Video con subtítulos y ejercicios; origen pendiente (D3) | Por decidir |
 
@@ -58,7 +58,7 @@ decisiones D1 (control de acceso) y D4 (base de datos).
 | **Bitácora de desarrollo** | `claude-progress.md` + `EXECUTION-PLAN.md`: qué se construyó, cuándo y con qué evidencia | Registro de alumnos |
 | **Nivel** | Siempre CEFR (A1, A2, B1, B2, C1, C2) | "Básico/intermedio/avanzado" sin mapear a CEFR |
 | **Auditoría** | Revisión hecha por un agente distinto al autor, con reporte en disco | Autorrevisión del autor |
-| **Competitivo** | Pendiente de definir: asíncrono (rankings) o en vivo (misma partida simultánea) | — |
+| **Competitivo** | Asíncrono con ranking (ADR-0005): mejor puntaje de cada alumno en una tabla compartida | En vivo (misma partida simultánea), descartado por ahora |
 
 ## Qué NO es este sistema
 
