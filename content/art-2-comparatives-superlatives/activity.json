@@ -1,0 +1,260 @@
+{
+  "title": "Comparativos y superlativos: comparar arte",
+  "instructions": "Lee el repaso de reglas. Después responde cada pregunta: en unas eliges una opción y en otras escribes la forma correcta de la palabra que aparece entre paréntesis. La ortografía cuenta, así que revisa antes de elegir Comprobar. Tienes un solo intento por pregunta y puedes releer el repaso cuando quieras.",
+  "level": "A2",
+  "objectives": [
+    {
+      "id": "O3",
+      "description": "Escribir el comparativo y el superlativo de adjetivos regulares e irregulares con la ortografía correcta, como `bigger`, `the easiest`, `more colorful` y `better`."
+    },
+    {
+      "id": "O4",
+      "description": "Elegir la estructura correcta para comparar y expresar preferencias sin calcar el español: `bigger than`, `the best mural in the city`, `I prefer murals to paintings`."
+    }
+  ],
+  "audience": "Adultos hispanohablantes con nivel A2 que practican por su cuenta, en móvil o computadora, sin cuenta ni profesor.",
+  "format": "individual-game",
+  "estimatedMinutes": { "min": 11, "max": 13 },
+  "supportText": {
+    "lang": "es",
+    "title": "Repaso: cómo comparar en inglés",
+    "paragraphs": [
+      "El comparativo compara dos cosas y lleva `than`: `bigger than`. El superlativo marca el extremo de un grupo y lleva `the`: `the biggest`.",
+      "Adjetivos de una sílaba: agregan `-er` o `-est` (`old`, `older`, `the oldest`). Si terminan en consonante, vocal y consonante, duplican la última letra (`big`, `bigger`). Si terminan en `e`, solo agregan `-r` o `-st` (`nice`, `nicer`).",
+      "De dos sílabas o más: usan `more` y `the most` (`more colorful`, `the most famous`). Si terminan en `y`, la `y` cambia por `i` y agregan `-er` o `-est` (`easy`, `the easiest`).",
+      "Nunca se combinan `more` y `-er`: se dice `bigger`, no `more bigger`.",
+      "Irregulares: `good`, `better`, `the best`; `bad`, `worse`, `the worst`; `far`, `farther`, `the farthest`.",
+      "Con lugares, el superlativo lleva `in`: `the best mural in the city`. Preferencias: `I prefer murals to paintings`, `I like murals more than paintings`."
+    ]
+  },
+  "items": [
+    {
+      "id": "q1",
+      "type": "multiple-choice",
+      "objective": "O4",
+      "prompt": "This mural is bigger ___ the one on Main Street.",
+      "options": [
+        {
+          "text": "that",
+          "correct": false,
+          "feedback": "En español se dice \"más grande que\", pero ese \"que\" no se traduce como `that`: después de un comparativo va `than`."
+        },
+        {
+          "text": "than",
+          "correct": true,
+          "feedback": "Después de un comparativo como `bigger`, `more colorful` o `better` se usa `than` para decir con qué se compara: `bigger than the one on Main Street`."
+        },
+        {
+          "text": "then",
+          "correct": false,
+          "feedback": "`Then` significa \"después\" o \"entonces\". Se escribe casi igual que `than`, pero para comparar se usa `than`."
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple-choice",
+      "objective": "O4",
+      "prompt": "Which sentence is correct?",
+      "options": [
+        {
+          "text": "The new gallery is more big than the old one.",
+          "correct": false,
+          "feedback": "`Big` es un adjetivo corto, de una sílaba: forma el comparativo con `-er`, no con `more`. Se dice `bigger`."
+        },
+        {
+          "text": "The new gallery is more bigger than the old one.",
+          "correct": false,
+          "feedback": "Es un error muy común: `more` y `-er` hacen el mismo trabajo, así que no se combinan. Se dice `bigger`, no `more bigger`."
+        },
+        {
+          "text": "The new gallery is bigger than the old one.",
+          "correct": true,
+          "feedback": "Los adjetivos cortos como `big` forman el comparativo con `-er`, y aquí se duplica la `g`: `bigger than`. No llevan `more`."
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple-choice",
+      "objective": "O4",
+      "prompt": "Rosa is ___ painter in our art class.",
+      "options": [
+        {
+          "text": "the best",
+          "correct": true,
+          "feedback": "`Good` es irregular: `good`, `better`, `the best`. Para decir que Rosa es la mejor de todo un grupo, la clase, se usa el superlativo `the best`."
+        },
+        {
+          "text": "the most good",
+          "correct": false,
+          "feedback": "`Good` es irregular, así que su superlativo no se forma con `most`. Aunque en español pienses \"la más buena\", en inglés se dice `the best`."
+        },
+        {
+          "text": "the goodest",
+          "correct": false,
+          "feedback": "`Good` no sigue la regla de `-est` porque es irregular. Su superlativo es `the best`."
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple-choice",
+      "objective": "O4",
+      "prompt": "It's the most colorful mural ___ the city.",
+      "options": [
+        {
+          "text": "of",
+          "correct": false,
+          "feedback": "En español decimos \"el mural más colorido de la ciudad\", pero en inglés, con lugares como `the city` o `the world`, después del superlativo va `in`, no `of`."
+        },
+        {
+          "text": "in",
+          "correct": true,
+          "feedback": "Con lugares y grupos, después del superlativo va `in`: `the most colorful mural in the city`, `the best painter in the class`."
+        },
+        {
+          "text": "than",
+          "correct": false,
+          "feedback": "`Than` va con comparativos, como `more colorful than`. Aquí hay un superlativo, `the most colorful`, y con un lugar va `in`."
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple-choice",
+      "objective": "O4",
+      "prompt": "I prefer murals ___ museum paintings.",
+      "options": [
+        {
+          "text": "to",
+          "correct": true,
+          "feedback": "Con `prefer`, la segunda cosa va después de `to`: `I prefer murals to museum paintings`. Con la misma idea también puedes decir `I like murals more than museum paintings`."
+        },
+        {
+          "text": "than",
+          "correct": false,
+          "feedback": "En español a veces se dice \"prefiero esto que aquello\", pero en inglés `prefer` va con `to`, no con `than`. `Than` acompaña a comparativos como `more` o `bigger`."
+        },
+        {
+          "text": "that",
+          "correct": false,
+          "feedback": "`That` no sirve para comparar ni para expresar preferencias. Con `prefer`, la segunda cosa va después de `to`: `I prefer murals to museum paintings`."
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple-choice",
+      "objective": "O4",
+      "prompt": "Which sentence is correct?",
+      "options": [
+        {
+          "text": "I like more the murals than the paintings.",
+          "correct": false,
+          "feedback": "Es la traducción palabra por palabra de \"me gustan más los murales que las pinturas\". En inglés `more than` va después de lo que te gusta, y para hablar de murales en general no se usa `the`: `I like murals more than paintings`."
+        },
+        {
+          "text": "I more like murals than paintings.",
+          "correct": false,
+          "feedback": "`More` no va antes del verbo, sino después de lo que te gusta: `I like murals more than paintings`."
+        },
+        {
+          "text": "I like murals more than paintings.",
+          "correct": true,
+          "feedback": "El orden es `I like`, luego lo que te gusta más y al final `more than` con lo otro: `I like murals more than paintings`. También es correcto `I like murals better than paintings`."
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "short-answer",
+      "objective": "O3",
+      "prompt": "The library is from 1890, and the museum is from 1925. The library is ___ than the museum.",
+      "hint": "old",
+      "answerKey": ["older"],
+      "feedback": "`Old` es un adjetivo corto y regular: se le agrega `-er`. La serie completa es `old`, `older`, `the oldest`. Se dice `older than`, no `more old than`."
+    },
+    {
+      "id": "q8",
+      "type": "short-answer",
+      "objective": "O3",
+      "prompt": "There are ten sculptures in the park. The ___ one is 30 feet high.",
+      "hint": "tall",
+      "answerKey": ["tallest"],
+      "feedback": "Se habla de una escultura frente a las diez del parque, así que va el superlativo: `tall`, `the tallest`. Como `the` ya está en la oración, solo se escribe `tallest`."
+    },
+    {
+      "id": "q9",
+      "type": "short-answer",
+      "objective": "O3",
+      "prompt": "Diego's new mural is ___ than his first one.",
+      "hint": "big",
+      "answerKey": ["bigger"],
+      "feedback": "`Big` termina en consonante, vocal y consonante, así que se duplica la última letra antes de `-er`: `bigger`, con dos `g`. No se dice `more big`."
+    },
+    {
+      "id": "q10",
+      "type": "short-answer",
+      "objective": "O3",
+      "prompt": "There are many ways to start making art. Drawing with a pencil is the ___ one.",
+      "hint": "easy",
+      "answerKey": ["easiest"],
+      "feedback": "Se habla de la forma más fácil entre muchas, así que va el superlativo. `Easy` termina en `y`: la `y` cambia por `i` y se agrega `-est`, `easiest`. Como `the` ya está en la oración, no se repite."
+    },
+    {
+      "id": "q11",
+      "type": "short-answer",
+      "objective": "O3",
+      "prompt": "The paintings in the new gallery are ___ than the ones in the old gallery.",
+      "hint": "nice",
+      "answerKey": ["nicer"],
+      "feedback": "`Nice` ya termina en `e`, así que solo se agrega `-r`: `nicer`. Lo mismo pasa con `large` y `larger`."
+    },
+    {
+      "id": "q12",
+      "type": "short-answer",
+      "objective": "O3",
+      "prompt": "Street art is usually ___ than the old portraits in the museum.",
+      "hint": "colorful",
+      "answerKey": ["more colorful", "more colourful"],
+      "feedback": "`Colorful` es un adjetivo largo, de tres sílabas: no lleva `-er`, sino `more` delante, `more colorful`. En inglés americano se escribe sin `u`; también se acepta la forma británica `colourful`."
+    },
+    {
+      "id": "q13",
+      "type": "short-answer",
+      "objective": "O3",
+      "prompt": "Marcus says this is the ___ mural in the neighborhood. Everyone takes photos of it.",
+      "hint": "famous",
+      "answerKey": ["most famous"],
+      "feedback": "`Famous` tiene dos sílabas y no termina en `y`, así que el superlativo se forma con `most`. Como `the` ya está en la oración, se escribe `most famous`. Fíjate también en `in the neighborhood`: con lugares, el superlativo va con `in`."
+    },
+    {
+      "id": "q14",
+      "type": "short-answer",
+      "objective": "O3",
+      "prompt": "I think the second exhibition was ___ than the first one. The artists were more creative.",
+      "hint": "good",
+      "answerKey": ["better"],
+      "feedback": "`Good` es irregular: `good`, `better`, `the best`. Se comparan dos exposiciones, así que va el comparativo, `better than`. No se dice `gooder` ni `more good`."
+    },
+    {
+      "id": "q15",
+      "type": "short-answer",
+      "objective": "O3",
+      "prompt": "It was the ___ painting in the whole exhibition. I didn't like it at all.",
+      "hint": "bad",
+      "answerKey": ["worst"],
+      "feedback": "`Bad` es irregular: `bad`, `worse`, `the worst`. Se habla de una pintura frente a toda la exposición, así que va el superlativo, y `the` ya está en la oración. No se dice `the most bad`."
+    },
+    {
+      "id": "q16",
+      "type": "short-answer",
+      "objective": "O3",
+      "prompt": "The new art museum is ___ from my house than the old one, so I take the bus.",
+      "hint": "far",
+      "answerKey": ["farther", "further"],
+      "feedback": "`Far` es irregular: `far`, `farther`, `the farthest`. En inglés americano se prefiere `farther` para distancias físicas, aunque `further` también se acepta. Se comparan dos museos, por eso va el comparativo con `than`."
+    }
+  ]
+}

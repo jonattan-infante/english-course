@@ -36,7 +36,7 @@ Cada una se cierra con un ADR. Las que bloquean algo lo indican.
 
 | Feature | Estado | Rama/PR | Evidencia |
 |---|---|---|---|
-| FEAT-002 Arte y expresión creativa (primer motor + primera actividad) | `DISEÑO` | `feat/FEAT-002-arte-y-expresion-creativa` (sin PR) | `01-spec.md` aprobado por Jonattan el 2026-11-28 ("Lo recomendado."); `02-design.md` en curso |
+| FEAT-002 Arte y expresión creativa (primer motor + primera actividad) | `PRODUCCIÓN` | `feat/FEAT-002-arte-y-expresion-creativa` (sin PR) | `01-spec.md` aprobado por Jonattan el 2026-11-28 ("Lo recomendado."); `02-design.md` escrito, con dos decisiones de Jonattan del 2026-11-28 (pruebas opción A, sin dependencias nuevas; ADR-0004 aprobado). Motor y contenido en producción |
 
 ## Catálogo de actividades publicadas
 

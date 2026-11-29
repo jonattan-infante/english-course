@@ -1,0 +1,214 @@
+{
+  "title": "Lectura: ¿museo o murales?",
+  "instructions": "Lee el texto sobre el sábado de Sofía. Después responde cada pregunta: elige una opción y luego Comprobar. Tienes un solo intento por pregunta y puedes releer el texto cuando quieras. Al final verás tu resultado y las preguntas para repasar.",
+  "level": "A2",
+  "objectives": [
+    {
+      "id": "O1",
+      "description": "Comprender un texto corto sobre arte: qué se compara, qué datos se dan, qué prefiere quien escribe y por qué."
+    },
+    {
+      "id": "O2",
+      "description": "Reconocer en contexto palabras para describir arte, como `mural`, `painting` y `realistic`."
+    }
+  ],
+  "audience": "Adultos hispanohablantes con nivel A2 que practican por su cuenta, en móvil o computadora, sin cuenta ni profesor.",
+  "format": "individual-game",
+  "estimatedMinutes": { "min": 9, "max": 11 },
+  "supportText": {
+    "lang": "en",
+    "title": "Museum or Murals?",
+    "paragraphs": [
+      "I'm Sofía. I'm from Colombia, and now I live in a big American city. Last Saturday, I spent the whole day looking at art. In the morning, I went to the art museum downtown. In the afternoon, I took a street art tour.",
+      "My museum ticket was $25. There was an exhibition of portraits from the 1800s. The paintings were small and dark, but very realistic. They looked almost like photos. There was also a room with abstract art, but I didn't understand it. The most famous painting in the museum is a portrait of a young woman in a blue dress.",
+      "The street art tour was free. Our guide, Marcus, showed us twenty murals in an old neighborhood. The murals were bigger than the paintings in the museum, and they were brighter and more colorful. My favorite mural shows a grandmother with yellow flowers in her hair. It's on the wall of a small grocery store!",
+      "So, which did I like more? The museum was more relaxing, but the tour was more exciting. I prefer murals to museum paintings because they are part of the city and everyone can see them. For me, the best thing about street art is that it's free for everyone. But I want to see the portraits again next month."
+    ]
+  },
+  "items": [
+    {
+      "id": "q1",
+      "type": "multiple-choice",
+      "objective": "O1",
+      "prompt": "Where did Sofía go in the morning?",
+      "options": [
+        {
+          "text": "On a street art tour",
+          "correct": false,
+          "feedback": "Sofía hizo el recorrido de arte callejero por la tarde: `In the afternoon, I took a street art tour`. La pregunta es por la mañana, `in the morning`."
+        },
+        {
+          "text": "To the art museum downtown",
+          "correct": true,
+          "feedback": "El texto lo dice: `In the morning, I went to the art museum downtown`. `Downtown` es el centro de la ciudad."
+        },
+        {
+          "text": "To a small grocery store",
+          "correct": false,
+          "feedback": "La tienda aparece en el texto porque el mural favorito de Sofía está en su pared, pero por la mañana ella fue al museo: `In the morning, I went to the art museum downtown`."
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple-choice",
+      "objective": "O1",
+      "prompt": "How much did Sofía pay for the street art tour?",
+      "options": [
+        {
+          "text": "$25",
+          "correct": false,
+          "feedback": "25 dólares es lo que pagó por la entrada del museo: `My museum ticket was $25`. El recorrido de murales fue otra actividad."
+        },
+        {
+          "text": "$20",
+          "correct": false,
+          "feedback": "El número veinte aparece en el texto, pero cuenta murales, no dólares: `showed us twenty murals`."
+        },
+        {
+          "text": "Nothing. The tour was free.",
+          "correct": true,
+          "feedback": "El texto dice `The street art tour was free`. Aquí `free` significa gratis, no libre."
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple-choice",
+      "objective": "O1",
+      "prompt": "What were the portraits in the museum like?",
+      "options": [
+        {
+          "text": "Small, dark, and realistic",
+          "correct": true,
+          "feedback": "Es la descripción del texto: `The paintings were small and dark, but very realistic`."
+        },
+        {
+          "text": "Big, bright, and colorful",
+          "correct": false,
+          "feedback": "Así describe Sofía los murales, no los retratos: `The murals were bigger than the paintings in the museum, and they were brighter and more colorful`."
+        },
+        {
+          "text": "Abstract and difficult to understand",
+          "correct": false,
+          "feedback": "El arte abstracto estaba en otra sala del museo. Los retratos, `portraits`, eran realistas: `very realistic`."
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple-choice",
+      "objective": "O2",
+      "prompt": "What does \"realistic\" mean in the text?",
+      "options": [
+        {
+          "text": "Using shapes and colors, not real people or things",
+          "correct": false,
+          "feedback": "Esa es la idea de `abstract`, lo contrario de `realistic`. Sofía no entendió el arte abstracto; los retratos, en cambio, parecían reales."
+        },
+        {
+          "text": "Very old and dark",
+          "correct": false,
+          "feedback": "Los retratos eran antiguos y oscuros, pero eso no es lo que significa `realistic`. La pista está en la oración siguiente: `They looked almost like photos`."
+        },
+        {
+          "text": "Showing people and things the way they really look",
+          "correct": true,
+          "feedback": "`Realistic` significa realista: muestra a las personas y las cosas como son. Por eso Sofía dice `They looked almost like photos`."
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple-choice",
+      "objective": "O2",
+      "prompt": "What is a \"mural\"?",
+      "options": [
+        {
+          "text": "A small painting in a frame",
+          "correct": false,
+          "feedback": "Un cuadro pequeño con marco es casi lo contrario de un mural. Sofía dice que los murales eran más grandes que las pinturas del museo: `The murals were bigger than the paintings in the museum`."
+        },
+        {
+          "text": "A large painting on a wall",
+          "correct": true,
+          "feedback": "Un `mural` es una pintura grande sobre una pared, como el de la abuela: `It's on the wall of a small grocery store`."
+        },
+        {
+          "text": "A statue made of stone or metal",
+          "correct": false,
+          "feedback": "Eso es una escultura, en inglés `sculpture`. Un `mural` se pinta sobre una pared."
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple-choice",
+      "objective": "O2",
+      "prompt": "The most famous ___ in the museum is a portrait of a young woman.",
+      "options": [
+        {
+          "text": "painting",
+          "correct": true,
+          "feedback": "`Painting` es la obra, el cuadro. En español \"pintura\" sirve para la obra y para el material, pero en inglés son dos palabras: `painting` es la obra y `paint` es el material."
+        },
+        {
+          "text": "paint",
+          "correct": false,
+          "feedback": "`Paint` es la pintura como material, la que se pone en una pared o en un pincel. La obra terminada es un `painting`."
+        },
+        {
+          "text": "painter",
+          "correct": false,
+          "feedback": "`Painter` es la persona que pinta. Lo que está en el museo es la obra: un `painting`."
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple-choice",
+      "objective": "O1",
+      "prompt": "Which place does Sofía prefer, and why?",
+      "options": [
+        {
+          "text": "The museum, because it was more relaxing",
+          "correct": false,
+          "feedback": "Sofía dice que el museo fue más relajante, `more relaxing`, pero no lo prefiere: `I prefer murals to museum paintings`."
+        },
+        {
+          "text": "Both, because she likes them the same",
+          "correct": false,
+          "feedback": "Sofía compara los dos lugares y elige uno: `I prefer murals to museum paintings`. `Prefer` indica que algo le gusta más que otra cosa."
+        },
+        {
+          "text": "The murals, because everyone in the city can see them",
+          "correct": true,
+          "feedback": "Lo dice con `I prefer murals to museum paintings` y da la razón: `they are part of the city and everyone can see them`. Fíjate en la estructura: `prefer` una cosa `to` otra."
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "multiple-choice",
+      "objective": "O1",
+      "prompt": "For Sofía, what is the best thing about street art?",
+      "options": [
+        {
+          "text": "It is bigger than museum art",
+          "correct": false,
+          "feedback": "Es cierto que los murales eran más grandes, pero Sofía no dice que eso sea lo mejor. Lo mejor, `the best thing`, es otra cosa: `it's free for everyone`."
+        },
+        {
+          "text": "It is free for everyone",
+          "correct": true,
+          "feedback": "El texto lo dice: `the best thing about street art is that it's free for everyone`. `The best` es el superlativo de `good`: lo mejor de todo."
+        },
+        {
+          "text": "It is more relaxing than a museum",
+          "correct": false,
+          "feedback": "Es al revés: para Sofía el museo fue más relajante, `The museum was more relaxing`. Lo mejor del arte callejero es que es gratis para todos."
+        }
+      ]
+    }
+  ]
+}
