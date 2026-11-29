@@ -194,3 +194,130 @@ de la pág. 3 del material (imagen) no se comparó, por falta de OCR.
 Artefactos de la verificación (scratchpad de la sesión, fuera del repo): logs del gate, de
 las mutaciones, de los builds de borde y de los recorridos BiDi, los scripts usados y 11
 capturas a 360 px.
+
+## Ronda 2
+
+- HEAD verificado: `768500d5fd73ae465f2fc9e356a9437891140b04` (`768500d`) · Fecha: 2026-11-29
+- Commits nuevos desde la ronda 1 (`9b61b3b`): `60de9d9` (reportes de la ronda 1),
+  `e1c67b7` (contenido: hallazgos de la auditoría lingüística) y `768500d` (código: H1 a H4).
+- Método: el mismo de la ronda 1, en una copia limpia nueva (`git archive 768500d`: 91
+  archivos, igual a `git ls-tree -r 768500d`) con `npm ci` propio. Las mutaciones se
+  restauraron y `diff -r` de `src/` contra el repo salió vacío. En el repo no se ejecutó
+  npm ni next.
+
+**Veredicto de la ronda 2: rojo, solo por M1 y M2.** H1 a H4 quedan cerrados con
+evidencia, no hay hallazgos nuevos y ningún caso falla en lo que QA puede verificar. Lo
+único que impide el verde son las dos verificaciones manuales (lector de pantalla y teclado
+del móvil), que hará una persona. Si salen favorables, el reporte pasa a verde.
+Nota para Jonattan sobre el Caso 14: la corrección de H1 cambia una línea de aserción de un
+test de FEAT-001. QA la juzga equivalente y no relajada (abajo), pero la letra del Caso 14
+solo prevé adaptar ejemplos válidos, así que la aceptación es tuya.
+
+### Estado de los hallazgos de la ronda 1
+
+| # | Estado | Evidencia |
+|---|---|---|
+| H1 | **Cerrado** | Entrada `objectives: [{ id: "O1", description: "" }]` y ruta esperada `objectives[0].description` (`activity.test.ts:134-150`). Dos tests nuevos (`activity.test.ts:468-481`). Mi mutación de la ronda 1 (`description: z.string()`, ahora en `activity.ts:62`) da `2 failed \| 193 passed`: el test de FEAT-001 y el nuevo. Mutación propia adicional, que quita solo el recorte de espacios (`z.string().min(1, ...)`): `1 failed`, en el test nuevo con `"   "`. Juicio sobre el Caso 14 en la sección siguiente |
+| H2 | **Cerrado** | Tests con `["farther", "further"]` y `["more colorful", "more colourful"]` (`answers.test.ts`, `QuizView.test.tsx`), en la retroalimentación y en "Para repasar". Mi mutación (`answerKey[length-1]`, ahora en `answers.ts:40`) da `3 failed \| 192 passed`, lo que dice el maker |
+| H3 | **Cerrado** | `src/content-schema/answer-normalization.ts` es la única normalización: `answers.ts` la reexporta, y un test afirma que es la misma función. Volver a la clave vieja (`trim` + espacios + minúsculas) da `1 failed`; quitar `’` de la normalización compartida da `3 failed` (corrección y opciones a la vez). Validador real sobre el contenido: `it's`/`it’s` → `items[0].options[2].text: opción repetida: "it’s"`; `THAN` + espacio duro frente a `than` → repetida; efecto aceptado, `Nothing.` frente a `Nothing` (art-1 q2) → repetida; `thann` frente a `than` → válido (no hay coincidencia aproximada) |
+| H4 | **Cerrado como desviación justificada** (el anuncio real queda en M1) | La afirmación del maker es cierta: con `aria-invalid` en el radio, `npx eslint --max-warnings=0 src/engines/quiz/QuizView.tsx` sale con exit 1 (`aria-invalid is not supported by the role radio ... jsx-a11y/role-supports-aria-props`). En aria-query 5.3.2, `radio` no admite `aria-invalid` y `radiogroup` sí. DOM en vivo en Firefox tras Comprobar sin elegir, en las dos actividades: `role="radiogroup"`, `aria-invalid="true"`, `aria-labelledby` apunta al `legend` y da como nombre el enunciado ("How much did Sofía pay for the street art tour?", "Which sentence is correct?"), el `fieldset` sin `aria-describedby`, 3 de 3 radios con `aria-describedby` hacia "Elige una opción antes de comprobar.", 0 radios con `aria-invalid` y el foco en el primer radio. Al elegir una opción, `aria-invalid`, el aviso y los `aria-describedby` desaparecen. Mutaciones: quitar el `aria-invalid` del grupo o el `aria-describedby` del radio → la suite falla. **Juicio:** cumple la intención de la §5 (el foco cae en el primer control, el aviso queda vinculado a lo que tiene el foco y el estado inválido se expone en el único lugar que ARIA 1.2 admite, sin leerse dos veces). Si los lectores dicen "no válido" al entrar al grupo no se puede ver sin un lector real: M1 |
+| Pregunta abierta de la ronda 1 (q12, `colourful`) | Resuelta en `e1c67b7` (la dictamina 07-review) | `answerKey: ["more colorful"]` y la retroalimentación ya no escribe la forma británica. `grep` de grafías británicas en `content/`: 0. El test temporal confirma que `more colourful` se rechaza. Desde aquí, el riesgo que describía H2 solo aplicaría a q16 (`further`), y queda cubierto por los tests nuevos |
+
+### Caso 14: ¿el cambio de H1 es equivalente, más fuerte o más débil?
+
+- **Qué cambió.** `git diff c4dfe8e 768500d` de los 7 tests de FEAT-001: la única línea de
+  aserción borrada es `"objectives[0]",`, que pasa a `"objectives[0].description",`. Las
+  demás líneas borradas son entradas (forma vieja de ítems y objetivos) y dos `import`.
+  Nota de método: el chequeo de identidad de la ronda 1 (las líneas con `expect`, `toEqual`,
+  `field:` y similares siguen idénticas: `activity.test.ts` 88/88, `not-found` 10/10,
+  `validate-content` 37/37, `check-dependencies` 34/34, `check-no-anthropic` 79/79,
+  `gate-workflow` 17/17, `page.test.tsx` 7/8 por el `import`) no ve los elementos de una
+  lista esperada partida en varias líneas. Por eso en esta ronda lo completé con la lista de
+  todas las líneas borradas. En la ronda 1 esa lista no tenía ninguna línea de aserción.
+- **Equivalente en la regla.** En `c4dfe8e` el objetivo era un texto, y su ruta,
+  `objectives[0]`. Desde ADR-0004 el texto vive en `objectives[0].description`. El test
+  sigue comparando la lista exacta de campos (`toEqual`) y la entrada vuelve a caer en la
+  regla de texto vacío, como en FEAT-001. Control de la ronda 1: en `c4dfe8e`, la mutación
+  `z.array(z.string())` sobre `objectives` hacía fallar este test. En `768500d`, la mutación
+  equivalente (`description: z.string()`) lo hace fallar de nuevo. En `9b61b3b` no fallaba.
+- **Más fuerte en conjunto.** La ruta exacta `objectives[0].description` ya no acepta un
+  rechazo por tipo, como sí pasaba con `objectives[0]` en `9b61b3b`. Además, el test nuevo
+  afirma el mensaje (`no puede estar vacío`) para `""`, `"   "` y `" \t"`, y detecta una
+  mutación que en `c4dfe8e` tampoco se habría detectado (quitar el recorte de espacios
+  solo en el objetivo). El otro test nuevo confirma que la forma vieja (texto suelto) se
+  rechaza con su campo.
+- **Debilitamiento encontrado:** ninguno.
+
+### Regresión
+
+| Verificación | Comando o método | Resultado |
+|---|---|---|
+| Gate completo | En la copia: `npm ci` y `npm run gate` | PASA: `npm ci` exit 0, `found 0 vulnerabilities`. Gate exit 0, con los 8 pasos en orden y las mismas salidas de la ronda 1 (`Dependencias: todas... aprobadas`, `Guardrail ADR-0001: sin dependencias ni referencias...`, `Contenido válido: 2 archivo(s)`, lint sin salida, `✓ Types generated successfully`, `Test Files 14 passed (14)`, **`Tests 195 passed (195)`** (8 más que en la ronda 1), build con `● /actividades/art-1-museum-or-murals` y `● /actividades/art-2-comparatives-superlatives`, y `Guardrail ADR-0001 (build): sin referencias...`) |
+| Batería de mutaciones de la ronda 1, adaptada al código movido | Las mutaciones de los Casos 2, 4 (ahora sobre `answer-normalization.ts`), 5, 6, 9, 10 y 14, y dos de H4, todas contra la suite completa | PASA: las 30 detectadas. Con las 5 de H1 a H3: 35 de 35 |
+| Casos negativos sobre el contenido real | Las 27 variantes de la ronda 1 regeneradas desde el contenido nuevo, más 3 de H3, con `node scripts/validate-content.ts` | PASA: 28 rechazadas con archivo y campo; `content/` vacío y "difiere en una letra" pasan, como se espera |
+| Caso 1 | `jq` sobre `content/*/activity.json` | PASA: art-1 tiene `A2`, `individual-game`, `O1, O2`, público, 8 ítems y 9 a 11 min; art-2 tiene `A2`, `individual-game`, `O3, O4`, público, 16 ítems y 11 a 13 min |
+| Caso 10 | `jq` por objetivo y lectura de claves y opciones | PASA: O1 5, O2 3, O3 10 y O4 6. Los mínimos de O3 no cambian (6 comparativos, 4 superlativos, 3 con cambio ortográfico, 3 irregulares); q12 queda con `answerKey: ["more colorful"]`. O4 conserva q4 (superlativo + `of`) y q5 (`prefer ... than`) |
+| Caso 12 | Script de n-gramas contra el `pdftotext` del material (243 campos, 2496 palabras); los 16 patrones privados sobre el árbol, `git log -p --all` (22 commits), los mensajes y `.next` | PASA: 0 secuencias de 8, 7, 6 ni 5 palabras. 0 coincidencias del nombre de la organización, sus contactos, el enlace de Drive o el id del video. Lo único que aparece son los nombres genéricos de dominio que este mismo reporte lista como patrones buscados (`drive.google`, `youtube.com`...), el nombre de archivo del material y "WhatsApp" en el código de Next. `git ls-files materials/` sale vacío |
+| Caso 13 | `grep` del chunk nuevo del motor; `network.beforeRequestSent` en 6 recorridos completos | PASA: el chunk del motor (18 525 bytes) tiene 0 `fetch(`, XHR, WebSocket, `sendBeacon`, `EventSource` y URLs absolutas. En los 6 recorridos, 0 solicitudes en la fase de juego; solo cargas y recargas del mismo origen |
+| Casos 5, 6, 7 y 8 en el navegador | Recorrido BiDi solo con teclado a 360x740 de las dos actividades, 6 veces | PASA en las 6: 24 de 24 ítems con el foco en "Correcto" o "Incorrecto" según lo esperado; `:focus-visible` de 3 px en cada paso; "Acertaste 4 de 8" y "8 de 16" con 4 y 8 en repaso; Repetir deja todo vacío; doble Enter y escritura en el campo bloqueado sin efecto; releer conserva la opción y el texto; 0 desbordes horizontales; opciones y botón de 49 px, `summary` de 70 px; recarga → pantalla inicial |
+| Aviso de vacío en el escrito | El mismo recorrido, DOM en vivo | PASA: `aria-invalid="true"` y `aria-describedby` que apunta al enunciado y a "Escribe tu respuesta antes de comprobar."; `  .  ` muestra el mismo aviso y no comprueba |
+| Contenido real en todas las fases | Test temporal en la copia (borrado después) | PASA, 8 de 8: ids únicos; los 14 ítems de opción múltiple con `radiogroup`, con `aria-invalid` en vacío y con aviso en todos sus radios; todo mal da 0 de N y todo bien (MAYÚSCULAS, espacios y punto) da N de N; de 10 a 13 errores típicos por ítem escrito, ninguno aceptado |
+| Inglés sin marcar y grafías británicas | Los mismos scripts de la ronda 1 | PASA: 0 grafías británicas. Las únicas coincidencias de inglés sin marcar son "mural", que también es palabra española |
+
+### Falso positivo descartado: error de hidratación
+
+En el primer recorrido de esta ronda la consola registró
+`Hydration completed but contains mismatches.`. No viene de la app:
+
+1. Cargar `/`, las dos actividades y el 404 desde cero, más Empezar y Comprobar: 0 entradas.
+   Una secuencia dirigida de 9 pasos (recargas con pregunta abierta, con opción elegida, con
+   `details` abierto y con texto escrito): 0 entradas. Cuatro recorridos completos más: 0.
+2. Se reproduce solo con un perfil de Firefox nuevo y queda etiquetado en la fase `inicio`,
+   antes de la primera navegación a la app.
+3. Con otro perfil nuevo y sin visitar la app, `browsingContext.getTree` muestra la página
+   de inicio predeterminada del Firefox de Fedora (`https://fedoraproject.org/start/`). La
+   entrada `error: Hydration completed but contains mismatches.` llega con el `context` de
+   esa página.
+
+Conclusión: lo emite la página de inicio del navegador del entorno de prueba. En la app, 0
+errores de consola. Sin hallazgo.
+
+### Hallazgos nuevos (ronda 2)
+
+Ninguno.
+
+### No verificado (ronda 2)
+
+Sigue pendiente; lo hará una persona. QA no lo da por bueno. El procedimiento base es el
+de M1 y M2 de la ronda 1, con estas adiciones:
+
+**M1 (Caso 5 e idioma), ahora también lo que depende de H4.** Con NVDA + Firefox o Chrome,
+VoiceOver + Safari o TalkBack + Chrome, sobre `next start` de `768500d`:
+
+1. Al entrar con Tab al grupo de opciones de una pregunta de opción múltiple. **Esperado:**
+   se anuncia como grupo de botones de opción (*radio group*) y su nombre es el enunciado
+   en inglés, leído con voz inglesa.
+2. Comprobar sin elegir. **Esperado:** el foco va al primer radio y se oye su texto, "botón
+   de opción, no marcado, 1 de 3" o equivalente, y "Elige una opción antes de comprobar.",
+   **una sola vez**. Deseable: que el grupo se anuncie como "no válido". Si un lector no lo
+   dice pero sí lee el aviso, PASA con nota; si no lee el aviso, FALLA.
+3. Desde "Comprobar", Mayús+Tab de vuelta al grupo sin elegir (el foco cae en el último
+   radio). **Esperado:** también se lee el aviso.
+4. Elegir una opción con las flechas. **Esperado:** el aviso ya no se lee.
+5. Siguen vigentes los pasos de la ronda 1: "Pregunta k de N" tras Empezar o Siguiente;
+   "Correcto" o "Incorrecto" anunciado sin buscarlo tras Comprobar; el aviso de vacío en el
+   campo escrito ("no válido" + enunciado + aviso); "Resultado" y "Acertaste X de 16."; los
+   fragmentos en inglés con voz inglesa y "(espacio en blanco)" con voz española.
+
+**M2 (Caso 8): sin cambios.** Teclado de un móvil real (Android con Chrome e iPhone con
+Safari): el campo queda visible al escribir, sin zoom ni autocorrección; la tecla de acción
+comprueba; releer no borra lo escrito; al girar no se pierde nada.
+
+**M3 (opcional): sin cambios.** El recorrido con teclado en Chrome y Safari. En esta ronda
+se repitió 6 veces en Firefox 160.
+
+**Fuera del alcance de QA:** Casos 2 (variantes), 3 (calidad de la explicación), 10
+(progresión) y 11. Los dictamina `07-review.md`, que `language-auditor` escribe en paralelo.
+
+**Límites:** los mismos de la ronda 1 (Firefox headless con viewport emulado y sin táctil;
+red observada con WebDriver BiDi; la tabla en imagen del material no se comparó).
