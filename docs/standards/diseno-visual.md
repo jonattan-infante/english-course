@@ -127,9 +127,10 @@ Son SVG propios guardados en tokens (`--icon-check`, `--icon-cross`, `--icon-arr
 - Se aplican como `mask` sobre un pseudo-elemento con `content: ""`, así que nunca agregan
   texto al nombre accesible.
 - El color sale de `currentColor` o de un token.
-- En alto contraste del sistema (`forced-colors`), cada ícono pasa a un color del sistema
-  con `forced-color-adjust: none`: `CanvasText` en general, `LinkText` en las flechas de
-  enlace y `ButtonText` en la del botón. La regla repite la especificidad de la regla
+- En alto contraste del sistema (`forced-colors`), cada ícono lleva `forced-color-adjust:
+  none` y un color que el sistema controla: `CanvasText` en general, y `currentColor` en
+  las flechas de enlaces y botones, para que sigan al texto (`LinkText`, `VisitedText` o
+  `ButtonText`, H4 de QA). La regla repite la especificidad de la regla
   base del ícono; si no, la base le gana y el ícono desaparece (H1 de QA de FEAT-003).
 
 ### Componentes y estados

@@ -865,9 +865,12 @@
     appearance: auto;
   }
 
+  /* Flecha de «Volver al inicio»: sigue al texto del enlace, que el sistema pinta con
+     LinkText o, si ya se visitó, VisitedText (H4 de QA). Con el ajuste desactivado, el
+     pseudo-elemento hereda ese color forzado y currentColor lo toma. */
   .header > p:first-child > a::before {
     forced-color-adjust: none;
-    background-color: LinkText;
+    background-color: currentColor;
   }
 
   .details > summary::before,

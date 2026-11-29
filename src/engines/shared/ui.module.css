@@ -95,16 +95,14 @@
   }
 }
 
-/* Alto contraste del sistema: la flecha del botón toma el color del texto del botón o del
-   enlace (si no, su fondo se forzaría a Canvas y desaparecería). */
+/* Alto contraste del sistema: la flecha sigue al texto, que el sistema pinta con
+   ButtonText en un botón y con LinkText o VisitedText en un enlace (H4 de QA). Sin el
+   ajuste, su fondo se forzaría a Canvas y desaparecería; con el ajuste desactivado, el
+   pseudo-elemento hereda el color forzado del texto y currentColor lo toma. */
 @media (forced-colors: active) {
   .button::after {
     forced-color-adjust: none;
-    background-color: ButtonText;
-  }
-
-  a.button::after {
-    background-color: LinkText;
+    background-color: currentColor;
   }
 }
 
