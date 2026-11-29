@@ -185,6 +185,15 @@ i[lang="en"] {
   mask-image: var(--icon-list);
 }
 
+/* Alto contraste del sistema: el ícono de cada ficha toma el color del texto del sistema
+   (si no, el sistema forzaría su fondo a Canvas y desaparecería). */
+@media (forced-colors: active) {
+  .activity-meta > li::before {
+    forced-color-adjust: none;
+    background-color: CanvasText;
+  }
+}
+
 /* V6: sin animaciones ni transiciones si el sistema pide reducir el movimiento. Las
    animaciones de entrada usan fill "both", así que el estado final queda visible. */
 @media (prefers-reduced-motion: reduce) {

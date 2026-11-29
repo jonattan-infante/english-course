@@ -77,7 +77,7 @@ una tesela y el resultado es un mural. Maqueta de referencia:
 | `--color-tomato`, `--color-sun`, `--color-teal`, `--color-pink` | `#f0552f`, `#ffc93c`, `#14a38b`, `#f7a1c4` | Solo teselas decorativas y números del repaso |
 
 **Contrastes medidos** (fórmula WCAG 2.x por script sobre estos tokens; la tabla
-completa, con 33 pares, está en el `02-design.md` de FEAT-003). Los pares más bajos son:
+completa, con 29 pares, está en el `02-design.md` de FEAT-003). Los pares más bajos son:
 
 - Texto: 5.21:1 (`--color-bad` sobre `--color-bad-tint`, aviso de vacío), 5.26:1 (tinta
   sobre tomate), 6.23:1 (blanco sobre verde, rótulo «Correcta») y 6.32:1 (blanco sobre
@@ -127,7 +127,10 @@ Son SVG propios guardados en tokens (`--icon-check`, `--icon-cross`, `--icon-arr
 - Se aplican como `mask` sobre un pseudo-elemento con `content: ""`, así que nunca agregan
   texto al nombre accesible.
 - El color sale de `currentColor` o de un token.
-- En alto contraste del sistema (`forced-colors`) usan `CanvasText`.
+- En alto contraste del sistema (`forced-colors`), cada ícono pasa a un color del sistema
+  con `forced-color-adjust: none`: `CanvasText` en general, `LinkText` en las flechas de
+  enlace y `ButtonText` en la del botón. La regla repite la especificidad de la regla
+  base del ícono; si no, la base le gana y el ícono desaparece (H1 de QA de FEAT-003).
 
 ### Componentes y estados
 

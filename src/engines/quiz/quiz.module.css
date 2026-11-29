@@ -179,7 +179,9 @@
   background-color: var(--color-primary);
 }
 
-/* «Releer el texto» durante las preguntas. */
+/* «Releer el texto» durante las preguntas. El summary es un bloque (no flex): así
+   «Releer el texto: » y el título en su <span lang> fluyen como un solo párrafo (H2 de
+   QA). Los íconos van posicionados en los márgenes. */
 .details {
   margin: var(--space-3) 4px var(--space-5) 0;
   background-color: var(--color-surface);
@@ -188,11 +190,10 @@
 }
 
 .details > summary {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
+  position: relative;
+  display: block;
   min-height: 48px;
-  padding: var(--space-3) var(--space-4);
+  padding: var(--space-3) 46px var(--space-3) 50px;
   font-weight: 700;
   cursor: pointer;
   list-style: none;
@@ -205,9 +206,12 @@
 
 .details > summary::before {
   content: "";
-  flex: none;
+  position: absolute;
+  top: 50%;
+  left: var(--space-4);
   width: 22px;
   height: 22px;
+  margin-top: -11px;
   background-color: var(--color-primary);
   -webkit-mask: var(--icon-book) center / contain no-repeat;
   mask: var(--icon-book) center / contain no-repeat;
@@ -215,10 +219,12 @@
 
 .details > summary::after {
   content: "";
-  flex: none;
+  position: absolute;
+  top: 50%;
+  right: var(--space-4);
   width: 18px;
   height: 18px;
-  margin-left: auto;
+  margin-top: -9px;
   background-color: currentColor;
   -webkit-mask: var(--icon-chevron) center / contain no-repeat;
   mask: var(--icon-chevron) center / contain no-repeat;
@@ -849,13 +855,25 @@
 
 /* ---------- Modo de alto contraste del sistema ---------- */
 
+/* Los íconos son máscaras sobre un fondo de color: el sistema forzaría ese fondo a Canvas
+   y desaparecerían. Cada uno pasa a un color del sistema, sin ajuste automático. Los
+   selectores repiten la especificidad de su regla base (H1 de QA: .tile[data-state=…]
+   le ganaba a .tile). */
 @media (forced-colors: active) {
   .option input {
     -webkit-appearance: auto;
     appearance: auto;
   }
 
-  .tile::before,
+  .header > p:first-child > a::before {
+    forced-color-adjust: none;
+    background-color: LinkText;
+  }
+
+  .details > summary::before,
+  .details > summary::after,
+  .tile[data-state="ok"]::before,
+  .tile[data-state="bad"]::before,
   .badge::before,
   .feedbackTitle::after,
   .error::before,

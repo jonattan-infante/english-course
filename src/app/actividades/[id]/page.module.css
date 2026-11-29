@@ -31,3 +31,11 @@
   font-size: var(--text-sm);
   color: var(--color-muted);
 }
+
+/* Alto contraste del sistema: la viñeta toma el color del texto del sistema. */
+@media (forced-colors: active) {
+  .objectives li::before {
+    forced-color-adjust: none;
+    background-color: CanvasText;
+  }
+}

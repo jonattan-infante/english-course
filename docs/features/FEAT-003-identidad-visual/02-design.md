@@ -277,3 +277,14 @@ la respuesta correcta).
   número, lo cual es inocuo. Lo confirma M1.
 - **El color fuerte invade el texto en una feature futura.** Guardrail: las reglas de uso
   de «Identidad vigente» y el `grep` de hexadecimales del Caso 1.
+
+### Correcciones tras el reporte de QA (H1, H2 y H3, 2026-11-29)
+
+Pedidas por Jonattan; los procedimientos están en `05-qa-report.md`. Son cambios de CSS y
+de documentación, sin cambios de marcado, así que ningún test cambia.
+
+| # | Causa | Corrección | Verificación |
+|---|---|---|---|
+| H1 | En `forced-colors`, `.tile[data-state="ok"]::before` (especificidad 0,2,1) fijaba el ícono en blanco y le ganaba a `.tile::before` (0,1,1). El libro de «Releer» no estaba en la lista. Además, varios íconos usaban `currentColor` sin un color del sistema explícito; Firefox los resuelve, pero no es robusto | Cada ícono tiene en `forced-colors` su regla, con la misma especificidad que su regla base, `forced-color-adjust: none` y un color del sistema: `CanvasText`, `LinkText` en las flechas de enlace y `ButtonText` en la del botón. Afecta a `quiz.module.css`, `globals.css` (fichas), `ui.module.css` (botón), `page.module.css` del inicio (flecha) y de la actividad (viñeta) | Firefox con `browser.display.document_color_use=2` a 360 px. Color calculado del pseudo-elemento: antes, `rgb(255, 255, 255)` sobre `rgb(255, 255, 255)` en teselas y libro; después, `rgb(0, 0, 0)` sobre blanco en las teselas (acertada y fallada), el libro, el chevron, el rótulo, el `h3`, el aviso, la franja, las fichas y la flecha del botón; `rgb(0, 0, 238)` (`LinkText`) en «Volver al inicio». Capturas antes y después del mural de art-1 y de la pregunta 1 de art-2 |
+| H2 | El `summary` era flex, así que «Releer el texto: » y el título en su `<span lang="en">` quedaban como dos ítems | El `summary` pasa a bloque, con el libro y el chevron posicionados en los márgenes; el título fluye en línea y conserva su `lang` | 360 px. art-1: el título empieza en la primera línea, tras «Releer el texto:», y sigue en la segunda (2 rectángulos; antes era una columna en x=155). art-2 queda igual (77 px). A 1280 px: una línea de 50 px, sin hueco. Abierto, el chevron gira |
+| H3 | `diseno-visual.md` decía 33 pares: son los usos de mi script, en el que 4 pares se repiten (texto y borde o ícono) | Ahora dice 29, los pares distintos de la tabla de arriba | — |

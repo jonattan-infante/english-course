@@ -95,6 +95,19 @@
   }
 }
 
+/* Alto contraste del sistema: la flecha del botón toma el color del texto del botón o del
+   enlace (si no, su fondo se forzaría a Canvas y desaparecería). */
+@media (forced-colors: active) {
+  .button::after {
+    forced-color-adjust: none;
+    background-color: ButtonText;
+  }
+
+  a.button::after {
+    background-color: LinkText;
+  }
+}
+
 /* Sufijo en inglés con guion inicial (InlineText): sin corte entre el guion y la letra. */
 .suffix {
   white-space: nowrap;

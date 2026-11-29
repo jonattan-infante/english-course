@@ -127,3 +127,11 @@
 .card:hover .go {
   transform: translateX(3px);
 }
+
+/* Alto contraste del sistema: la flecha de la tesela toma el color del texto del sistema. */
+@media (forced-colors: active) {
+  .go::before {
+    forced-color-adjust: none;
+    background-color: CanvasText;
+  }
+}
