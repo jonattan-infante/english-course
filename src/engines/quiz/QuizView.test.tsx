@@ -52,7 +52,8 @@ describe("pantalla inicial", () => {
   it("un repaso en español marca sus fragmentos en inglés", () => {
     const spanish: SupportText = { lang: "es", title: "Repaso", paragraphs: ["Agrega `-er`: `older`."] };
     const html = render({ phase: "intro" }, spanish);
-    expect(html).toContain('<p>Agrega <i lang="en" translate="no">-er</i>: <i lang="en" translate="no">older</i>.</p>');
+    // FEAT-003: el sufijo con guion lleva además una clase que impide cortarlo tras el guion.
+    expect(html).toMatch(/<p>Agrega <i lang="en" translate="no" class="[^"]+">-er<\/i>: <i lang="en" translate="no">older<\/i>\.<\/p>/);
   });
 });
 
@@ -348,5 +349,108 @@ describe("Caso 6: resultado final", () => {
     const html = render({ phase: "result", answers: [rightChoice, wrongText] });
     expect(html).toContain("Pregunta 2: ");
     expect(html).toContain(" (big) than the first one.");
+  });
+});
+
+// FEAT-003 (identidad «Mosaico»): marcado presentacional que agrega ui-designer. Las
+// teselas y el mural son decorativos (aria-hidden, sin texto propio salvo el puntaje
+// gráfico, que repite «Acertaste X de N.»); los estados visuales salen del estado que
+// ya existe, sin cambiar el reductor.
+describe("FEAT-003 identidad: teselas de progreso", () => {
+  // Las teselas, en orden, como "estado" o "estado*" si es la pregunta actual.
+  function tiles(html: string): string[] {
+    const progress = /<div class="[^"]+" aria-hidden="true">((?:<span [^>]*><\/span>)+)<\/div>/.exec(html)?.[1] ?? "";
+    return [...progress.matchAll(/data-state="(\w+)"( data-current="true")?/g)].map(
+      ([, state, current]) => `${state}${current ? "*" : ""}`,
+    );
+  }
+
+  it("una tesela por ítem, oculta al lector de pantalla y sin texto", () => {
+    const html = render(atQuestion(0));
+    expect(tiles(html)).toEqual(["todo*", "todo"]);
+    expect(html).toMatch(/<div class="[^"]+" aria-hidden="true"><span class="[^"]+" data-state="todo" data-current="true"><\/span>/);
+  });
+
+  it("refleja las respuestas anteriores y la actual al comprobarla", () => {
+    expect(tiles(render(atQuestion(1, { answers: [rightChoice] })))).toEqual(["ok", "todo*"]);
+    expect(tiles(render(atQuestion(1, { answers: [wrongChoice], current: wrongText })))).toEqual(["bad", "bad*"]);
+    expect(tiles(render(atQuestion(1, { answers: [wrongChoice], current: rightText })))).toEqual(["bad", "ok*"]);
+  });
+
+  it("va antes del encabezado de la pregunta, que no cambia", () => {
+    const html = render(atQuestion(0));
+    expect(html.indexOf('aria-hidden="true"><span')).toBeLessThan(html.indexOf(">Pregunta 1 de 2</h2>"));
+    expect(html).toMatch(/<h2 id="[^"]+" tabindex="-1">Pregunta 1 de 2<\/h2>/);
+  });
+
+  it("no aparece en la pantalla inicial", () => {
+    expect(render({ phase: "intro" })).not.toContain("data-state=");
+  });
+});
+
+describe("FEAT-003 identidad: mural del resultado", () => {
+  it("una tesela por pregunta y el puntaje gráfico, ocultos al lector; el texto no cambia", () => {
+    const html = render({ phase: "result", answers: [wrongChoice, rightText] });
+    const board = /<div class="[^"]+" aria-hidden="true">([\s\S]*?)<\/span><\/span><\/div>/.exec(html)?.[0] ?? "";
+    expect([...board.matchAll(/data-state="(\w+)"/g)].map(([, state]) => state)).toEqual(["bad", "ok"]);
+    expect(board).toContain("<b>1</b><span>de 2</span>");
+    expect(html).toContain("<p>Acertaste 1 de 2.</p>");
+    expect(html.indexOf(board)).toBeLessThan(html.indexOf("<p>Acertaste 1 de 2.</p>"));
+  });
+
+  it("sin fallos, la franja de felicitación conserva su texto", () => {
+    const html = render({ phase: "result", answers: [rightChoice, rightText] });
+    expect(html).toMatch(/<p class="[^"]+">Acertaste todas las preguntas\.<\/p>/);
+  });
+});
+
+describe("FEAT-003 identidad: estados visuales de la respuesta comprobada", () => {
+  function outcomes(html: string): (string | null)[] {
+    return (html.match(/<label for="[^"]+-option-\d+"[^>]*>/g) ?? []).map(
+      (label) => /data-outcome="(\w+)"/.exec(label)?.[1] ?? null,
+    );
+  }
+
+  it("opción múltiple: la elegida fallada es wrong y la correcta, correct", () => {
+    expect(outcomes(render(atQuestion(0, { draft: { optionIndex: 0, text: "" }, current: wrongChoice })))).toEqual([
+      "wrong",
+      "correct",
+    ]);
+  });
+
+  it("opción múltiple acertada: la correcta es correct y las demás, other", () => {
+    expect(outcomes(render(atQuestion(0, { draft: { optionIndex: 1, text: "" }, current: rightChoice })))).toEqual([
+      "other",
+      "correct",
+    ]);
+  });
+
+  it("antes de comprobar, ninguna opción ni campo lleva estado", () => {
+    expect(outcomes(render(atQuestion(0, { draft: { optionIndex: 0, text: "" } })))).toEqual([null, null]);
+    expect(render(atQuestion(1, { draft: { optionIndex: null, text: "bigger" } }))).not.toContain("data-outcome");
+  });
+
+  it("respuesta escrita: el campo comprobado lleva correct o wrong", () => {
+    const right = render(atQuestion(1, { draft: { optionIndex: null, text: "Bigger" }, current: rightText }));
+    const wrong = render(atQuestion(1, { draft: { optionIndex: null, text: "biger" }, current: wrongText }));
+    expect(/<input [^>]*>/.exec(right)?.[0]).toContain('data-outcome="correct"');
+    expect(/<input [^>]*>/.exec(wrong)?.[0]).toContain('data-outcome="wrong"');
+  });
+
+  it("la retroalimentación separa la respuesta del alumno y la correcta en filas", () => {
+    const choice = render(atQuestion(0, { draft: { optionIndex: 0, text: "" }, current: wrongChoice }));
+    expect(choice).toMatch(/<div class="[^"]+" data-row="yours"><p class="[^"]+">Tu respuesta: <span lang="en" translate="no">Fixture wrong<\/span><\/p><p>Distractor/);
+    expect(choice).toMatch(/<div class="[^"]+" data-row="right"><p class="[^"]+">Respuesta correcta: <span lang="en" translate="no">Fixture right<\/span><\/p><p>La regla/);
+    const text = render(atQuestion(1, { draft: { optionIndex: null, text: "biger" }, current: wrongText }));
+    expect(text).toMatch(/data-row="yours"><p class="[^"]+">Tu respuesta: <span lang="en" translate="no">biger<\/span><\/p><\/div>/);
+    expect(text).toMatch(/data-row="right"><p class="[^"]+">Respuesta correcta: <span lang="en" translate="no">bigger<\/span><\/p><\/div><p>/);
+  });
+});
+
+describe("FEAT-003 identidad: texto de apoyo en tarjeta", () => {
+  it("la pantalla inicial agrupa el título y el texto de apoyo en una tarjeta antes de Empezar", () => {
+    const html = render({ phase: "intro" });
+    expect(html).toMatch(/<section [^>]*><div class="[^"]+" data-tile="tomato"><h2 id="[^"]+"><span lang="en" translate="no">Fixture Reading<\/span><\/h2><div class="[^"]+" lang="en" translate="no">/);
+    expect(html.indexOf("</div><button")).toBeGreaterThan(-1);
   });
 });

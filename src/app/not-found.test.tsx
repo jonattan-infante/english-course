@@ -18,3 +18,12 @@ describe("página 404", () => {
     expect(html).toMatch(/<a [^>]*href="\/"[^>]*>Volver al inicio<\/a>/);
   });
 });
+
+// FEAT-003: el mosaico es decorativo y no agrega texto ni encabezados.
+describe("página 404 con la identidad (FEAT-003)", () => {
+  it("el mosaico va oculto al lector de pantalla y no es enfocable", () => {
+    const html = renderToStaticMarkup(<NotFound />);
+    expect(html).toMatch(/^<main><svg [^>]*aria-hidden="true" focusable="false"/);
+    expect(html.match(/<h1>/g)).toHaveLength(1);
+  });
+});

@@ -5,27 +5,21 @@
 
 ## Decisión
 
-<1-3 frases.>
+FEAT-003 reutiliza el motor de cuestionario y no agrega lógica ni cambia el esquema. Tiene
+dos partes:
+
+- **F1 y D2** (`software-engineer`): estructura de la cabecera compacta y rótulos de
+  estado.
+- **Capa visual** (`ui-designer`): la identidad «Mosaico» con tokens, `next/font`, CSS
+  Modules y marcado presentacional.
+
+Cada parte trae abajo sus alternativas, dónde vive y sus riesgos. Ninguna decisión
+restringe el futuro más allá de `docs/standards/diseno-visual.md` («Identidad vigente»),
+así que no hace falta un ADR.
 
 ## ¿Se puede reutilizar un motor existente?
 
-<Sí: cuál y por qué no basta | No: qué tiene de distinto esta actividad.>
-
-## Alternativas descartadas
-
-| Alternativa | Por qué no |
-|---|---|
-
-## Dónde vive el cambio
-
-| Dominio | Módulo/archivo | Naturaleza del cambio |
-|---|---|---|
-
-Verificar contra `ARCHITECTURE.md`: dirección de dependencias y límites duros.
-
-## Riesgos
-
-- <riesgo> → <mitigación o guardrail mecánico>
+Sí: `src/engines/quiz/`. La feature cambia cómo se ve, no qué hace; `state.ts` no cambia.
 
 ## F1 y D2: estructura (`software-engineer`, 2026-11-29)
 
@@ -127,3 +121,159 @@ que mantener «Pregunta 1 de 16» a 260 px o menos.
   con `data-phase` y el orden de la cabecera; el spec prohíbe `fixed` y `sticky` (M2).
 - **Un ícono por CSS cambia el nombre accesible del radio** → usar `content: url(…) / ""`
   o una máscara en un pseudo-elemento sin texto; lo confirma M1 (Caso 11, punto a).
+
+## Capa visual: identidad «Mosaico» (`ui-designer`, Fase B, 2026-11-29)
+
+> Sobre el marcado de F1 y D2. Identidad codificada en `docs/standards/diseno-visual.md`,
+> «Identidad vigente». Reutiliza la maqueta aprobada (`maquetas/direccion-c-mosaico.html`).
+
+### Dónde vive el cambio
+
+| Dominio | Archivo | Naturaleza |
+|---|---|---|
+| app | `src/app/globals.css` | Tokens en `:root` (único lugar con colores literales), base, fichas de metadatos, inglés en ficha y regla de movimiento reducido |
+| app | `src/app/layout.tsx` | Bricolage Grotesque (700, 800) y Figtree (400, 600, 700), subconjunto `latin`, con `next/font/google`; variables en `<body>` |
+| app | `src/app/page.tsx` + `page.module.css` | Inicio: mosaico, tarjetas clicables enteras y flecha decorativa |
+| app | `src/app/actividades/[id]/page.tsx` + `page.module.css` | Objetivos e instrucciones dentro de tarjetas (envoltorios) |
+| app | `src/app/not-found.tsx` + `not-found.module.css` | Mosaico decorativo y enlace con aspecto de botón |
+| app | `src/app/_components/Mosaic.tsx` | SVG decorativo determinista (`aria-hidden`, `focusable="false"`) |
+| engines/shared | `ui.module.css` | Tarjeta, botón principal y sufijo sin corte: los usan la app y el motor (principio 4) |
+| engines/shared | `InlineText.tsx` | Clase de no corte en los fragmentos que empiezan con guion |
+| engines/quiz | `Progress.tsx` | Teselas de progreso y mural del resultado, derivados del estado |
+| engines/quiz | `QuizView.tsx`, `Feedback.tsx` | Texto de apoyo en tarjeta, teselas, `data-outcome` en opciones y campo, filas `data-row`, caja de puntaje y franja sin fallos |
+| engines/quiz | `quiz.module.css` | Reescrito con tokens |
+| app (tests) | `src/app/page.test.tsx` | `vi.mock` de `next/font/google` para poder renderizar `layout.tsx` |
+
+Dependencias nuevas: ninguna (`next/font` viene con `next`). La dirección de dependencias
+se respeta: `app/` usa `engines/shared` y el motor no importa nada de `app/`.
+
+### Teselas y mural: cómo los oye un lector de pantalla
+
+**Decisión:** son decorativos (`aria-hidden="true"`, sin texto propio). El puntaje grande
+del resultado también, porque repite «Acertaste X de N.».
+
+| Alternativa | Por qué no |
+|---|---|
+| Lista con texto («Pregunta 1: correcta…») | Leería hasta 16 elementos antes de cada pregunta, en cada una. Además repite «Pregunta k de N», que es el destino del foco |
+| Un resumen oculto («3 aciertos de 4») | Información nueva que solo oiría el lector de pantalla, y que cambia en cada pregunta. El texto visible no lo tiene, y el `h2` no admite añadidos (lo fijan los tests) |
+| **Decorativas (elegida)** | Lo que muestran ya está en texto: la posición en «Pregunta k de N»; cada acierto o fallo, en «Correcto» o «Incorrecto», que recibe el foco al comprobar; el total y las falladas, en el resultado. WCAG 1.3.1 se cumple porque la información existe en texto en el momento en que se produce |
+
+M1, punto (b) del Caso 11, confirma que no se leen.
+
+### Marcado presentacional agregado y sus tests
+
+| Marcado | Test que lo fija |
+|---|---|
+| Teselas: una por ítem, `aria-hidden`, antes del `h2`, con estado `todo`, `ok` o `bad` y la actual marcada; ausentes en la pantalla inicial | `QuizView.test.tsx`, «FEAT-003 identidad: teselas de progreso» (4 tests) |
+| Mural y puntaje `aria-hidden` antes del `<p>Acertaste…</p>`, que no cambia; franja «Acertaste todas…» con su texto | Ídem, «mural del resultado» (2) |
+| `data-outcome` (`wrong`, `correct`, `other`) en las opciones comprobadas y en el campo; nada antes de comprobar; filas `data-row` (`yours`, `right`) | Ídem, «estados visuales de la respuesta comprobada» (5) |
+| Texto de apoyo dentro de la tarjeta, antes de «Empezar» | Ídem, «texto de apoyo en tarjeta» (1) |
+| Fuentes en `<body>` y no en `<html>` | `src/app/page.test.tsx` (1) |
+| Tarjetas del inicio: solo decoración oculta y el enlace igual | `src/app/page.test.tsx` (1) |
+| Mosaico de la 404 oculto y no enfocable; un solo `h1` | `src/app/not-found.test.tsx` (1) |
+| Sufijo con guion: clase sin corte; el resto de los fragmentos, igual | `src/engines/shared/InlineText.test.tsx` (2) |
+
+En total, 17 tests nuevos: de 207 en `a4b0aa6` a 224.
+
+Se probaron tres mutaciones y cada una rompe la suite: quitar el `aria-hidden` de las
+teselas, invertir `wrong` y `other`, y quitar el `aria-hidden` de la flecha.
+
+**Una aserción de FEAT-002 cambia, sin relajarse.** En `QuizView.test.tsx`, «un repaso en
+español marca sus fragmentos en inglés», `<i lang="en" translate="no">-er</i>` pasa a
+`<i lang="en" translate="no" class="…">-er</i>`.
+
+- **Motivo:** a 360 px, Firefox cortaba `-er` entre el guion y la letra, y quedaba una
+  ficha con «-» al final de una línea y otra con «er» en la siguiente (captura de la
+  primera pasada).
+- **Por qué es equivalente y más estricta:** el texto y `lang`/`translate` son los mismos,
+  y la aserción además exige la clase. Los demás fragmentos no cambian.
+- **No hay alternativa solo con CSS:** no se puede seleccionar por contenido, y
+  `white-space: nowrap` en todo el inglés desbordaría frases de hasta 97 caracteres.
+
+**`next/font` en los tests.** El paquete `next/font/google` está vacío
+(`node_modules/next/font/google/index.js` mide 0 bytes): el compilador de Next reemplaza
+cada llamada en el build. Sin el doble, Vitest falla con
+`TypeError: Bricolage_Grotesque is not a function` (verificado). El doble vive en el único
+test que renderiza `layout.tsx` (`vi.mock` en `src/app/page.test.tsx`) y no en una
+configuración global, para no agregar archivos fuera de `src/`.
+
+### Mediciones (Firefox 160 headless, WebDriver BiDi, `next start` del build)
+
+Barras de desplazamiento superpuestas (`ui.useOverlayScrollbars`), así que 360 px son
+360 px útiles, como en un teléfono.
+
+| Medida | 360x740 | 1280x900 |
+|---|---|---|
+| «Pregunta 1 de 16» tras «Empezar», desde el borde superior del documento (Caso 4: ≤ 260) | **163 px** | 144 px |
+| Desborde horizontal (`scrollWidth` / `clientWidth`) en inicio, pantalla inicial, pregunta, retroalimentación, escrita, resultado, art-1 y 404 | 360 / 360 en todas | 1280 / 1280 |
+| Texto visible más pequeño | 16 px (metadatos y rótulos) | 16 px |
+| Alto mínimo: opciones / botones / «Releer» / «Volver al inicio» / campo / tarjeta del inicio | 58 / 56 / 77 / 44 (138 de ancho) / 56 / 249 px | 58 / 56 / 50 / 44 / 56 / 181 px |
+| Foco visible: tarjetas, «Volver al inicio», Empezar, «Releer», radios, Comprobar, «Incorrecto», Siguiente, campo y enlace de la 404 (`focus({ focusVisible: true })`) | Todos con `:focus-visible` y contorno sólido de 3 px `#2340d9`; en las tarjetas, sobre `a::after` | — |
+| Foco tras «Empezar» con teclado / tras Comprobar | `H2` «Pregunta 1 de 16» / `H3` «Incorrecto» o «Correcto» | — |
+| Solicitudes de red en todo el recorrido (V7) | Solo `http://localhost:3950` (y los `data:` de los íconos, que no salen a la red) | Ídem |
+| Referencias a Google en el build | `grep -rl "fonts.googleapis\|fonts.gstatic" .next/static .next/server`: 0 | — |
+| Fuentes servidas | 5 `woff2` en `.next/static/media`, 99 KB en total | — |
+| Movimiento reducido (perfil con `ui.prefersReducedMotion=1`) | `matchMedia` verdadero; tesela actual, tesela de retroalimentación, mural, botón y opción con `animation-name: none` y `transition-duration: 0s`; el mural se ve (opacidad 1) | — |
+| Nombre accesible de las opciones tras comprobar | «that Tu respuesta», «than Correcta», «then» | — |
+
+### Contraste de cada par de colores real (V1)
+
+**Pares de tokens.** Calculados con la fórmula WCAG 2.x por un script que lee
+`src/app/globals.css`. Todos pasan.
+
+| Par | Razón | Uso |
+|---|---|---|
+| ink / bg | 17.24 | Texto sobre el fondo |
+| ink / surface | 18.26 | Texto en tarjetas, opciones y campo |
+| muted / bg | 7.98 | Entrada del inicio, texto de la 404 |
+| muted / surface | 8.45 | Instrucciones, opción atenuada, «de 16» |
+| muted / en-bg | 6.87 | Inglés en ficha dentro de las instrucciones |
+| link / bg | 8.19 | «Volver al inicio» |
+| on-primary / primary | 7.48 | Botones, regla 4 del repaso |
+| ink / en-bg | 14.84 | Inglés en ficha |
+| on-primary / ok | 6.23 | Rótulo «Correcta», ícono ✓ |
+| on-primary / bad | 6.32 | Rótulo «Tu respuesta» al fallar, ícono ✗ |
+| ok / surface | 6.23 | Respuesta correcta en las filas |
+| bad / surface | 6.32 | Respuesta del alumno en las filas |
+| bad / bad-tint | 5.21 | Aviso de vacío; borde rojo contra su relleno |
+| ink / ok-tint | 15.57 | Panel, opción y campo correctos; franja sin fallos |
+| ink / bad-tint | 15.04 | Panel, opción y campo fallados |
+| ink / sun, teal, tomato | 11.89, 5.78, 5.26 | Números del repaso |
+| line / bg, line / surface | 17.24, 18.26 | Bordes de controles y teselas (mín. 3) |
+| primary / surface, primary / bg | 7.48, 7.06 | Opción elegida, tesela actual (mín. 3) |
+| ok / bg, bad / bg | 5.88, 5.97 | Teselas y bordes de estado (mín. 3) |
+| ok / ok-tint | 5.31 | Borde verde contra su relleno (mín. 3) |
+| focus / bg, surface, ok-tint, bad-tint | 7.06, 7.48, 6.38, 6.16 | Anillo de foco (mín. 3) |
+
+**Pares de texto medidos en el DOM.** Color calculado de cada texto visible contra el
+primer fondo opaco de sus ancestros, en las 8 pantallas y en los dos tamaños. Hay 14 pares
+distintos; el más bajo es 6.23:1 (blanco sobre verde en «Correcta» y verde sobre blanco en
+la respuesta correcta).
+
+### Diferencias con la maqueta aprobada
+
+- La tira de teselas sobre el título de la actividad se dibuja con gradientes, sin borde
+  de tinta. Va en un pseudo-elemento del `h1`, porque la cabecera es marcado de la página
+  y los tests de F1 fijan su estructura.
+- En escritorio (desde 30 rem), el enunciado sube de 26 a 28 px y los botones se ajustan
+  al texto (mínimo 14 rem).
+- Se agregaron estados que la maqueta no dibujaba:
+  - aviso de vacío con bordes rojos;
+  - opción elegida antes de comprobar;
+  - «Releer» abierto;
+  - lectura de art-1;
+  - resultado sin fallos;
+  - 404;
+  - modo de alto contraste del sistema: radios nativos e íconos en `CanvasText`.
+
+### Riesgos
+
+- **El build necesita red para descargar las fuentes.** Mitigación: CI y Vercel ya la
+  tienen. Si molesta, `next/font/local` con los archivos OFL y su licencia en el repo.
+- **`:has()` para el hover y la selección de opciones.** Firefox 121+, Chrome 105+ y
+  Safari 15.4+. Sin soporte, la opción elegida no se pinta de cobalto, pero el punto del
+  radio sigue indicando la selección.
+- **Texto alternativo vacío en `content`** (números del repaso). Sin soporte, se lee el
+  número, lo cual es inocuo. Lo confirma M1.
+- **El color fuerte invade el texto en una feature futura.** Guardrail: las reglas de uso
+  de «Identidad vigente» y el `grep` de hexadecimales del Caso 1.

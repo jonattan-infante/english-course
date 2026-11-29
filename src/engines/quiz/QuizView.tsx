@@ -13,7 +13,9 @@ import type {
   ShortAnswerItem,
   SupportText,
 } from "../../content-schema/activity.ts";
+import ui from "../shared/ui.module.css";
 import { FeedbackPanel, FeedbackDetails } from "./Feedback.tsx";
+import { ProgressTiles, ResultBoard } from "./Progress.tsx";
 import { PromptText } from "./PromptText.tsx";
 import { SupportTextBody, SupportTextTitle } from "./SupportText.tsx";
 import { type CheckedAnswer, type Draft, type QuizAction, type QuizState, failedOf, scoreOf } from "./state.ts";
@@ -64,14 +66,14 @@ function PhaseView({
     return (
       <section className={styles.quiz} aria-labelledby={supportText ? `${baseId}-support` : undefined}>
         {supportText ? (
-          <>
+          <div className={ui.card} data-tile="tomato">
             <h2 id={`${baseId}-support`}>
               <SupportTextTitle supportText={supportText} />
             </h2>
             <SupportTextBody supportText={supportText} />
-          </>
+          </div>
         ) : null}
-        <button type="button" className={styles.button} onClick={() => onAction({ type: "start" })}>
+        <button type="button" className={ui.button} onClick={() => onAction({ type: "start" })}>
           Empezar
         </button>
       </section>
@@ -80,14 +82,19 @@ function PhaseView({
 
   if (state.phase === "result") {
     const failed = failedOf(items, state.answers);
+    const score = scoreOf(state.answers);
     return (
       <section className={styles.quiz} aria-labelledby={`${baseId}-result`}>
         <h2 id={`${baseId}-result`} ref={resultHeadingRef} tabIndex={-1}>
           Resultado
         </h2>
-        <p>{`Acertaste ${scoreOf(state.answers)} de ${items.length}.`}</p>
+        {/* FEAT-003: mural y puntaje gráficos, decorativos; el texto sigue siendo la fuente. */}
+        <div className={styles.scoreBox}>
+          <ResultBoard answers={state.answers} total={items.length} score={score} />
+          <p>{`Acertaste ${score} de ${items.length}.`}</p>
+        </div>
         {failed.length === 0 ? (
-          <p>Acertaste todas las preguntas.</p>
+          <p className={styles.allDone}>Acertaste todas las preguntas.</p>
         ) : (
           <>
             <h3>Para repasar</h3>
@@ -106,7 +113,7 @@ function PhaseView({
             </ul>
           </>
         )}
-        <button type="button" className={styles.button} onClick={() => onAction({ type: "restart" })}>
+        <button type="button" className={ui.button} onClick={() => onAction({ type: "restart" })}>
           Repetir actividad
         </button>
       </section>
@@ -128,6 +135,7 @@ function PhaseView({
 
   return (
     <section className={styles.quiz} aria-labelledby={`${baseId}-question`}>
+      <ProgressTiles total={items.length} index={state.index} answers={state.answers} current={state.current} />
       <h2 id={`${baseId}-question`} ref={questionHeadingRef} tabIndex={-1}>
         {`Pregunta ${state.index + 1} de ${items.length}`}
       </h2>
@@ -148,7 +156,7 @@ function PhaseView({
       {state.current ? (
         <>
           <FeedbackPanel item={item} answer={state.current} headingRef={feedbackHeadingRef} />
-          <button type="button" className={styles.button} onClick={() => onAction({ type: "next" })}>
+          <button type="button" className={ui.button} onClick={() => onAction({ type: "next" })}>
             {isLast ? "Ver resultado" : "Siguiente"}
           </button>
         </>
@@ -212,8 +220,11 @@ function MultipleChoiceForm({
         <div className={styles.options}>
           {item.options.map((option, index) => {
             const optionId = `${idPrefix}-option-${index}`;
+            // FEAT-003: estado visual de la opción comprobada (color, borde y sombra);
+            // el significado lo llevan los rótulos en texto (V2).
+            const outcome = !checked ? undefined : option.correct ? "correct" : index === chosen ? "wrong" : "other";
             return (
-              <label key={index} htmlFor={optionId} className={styles.option}>
+              <label key={index} htmlFor={optionId} className={styles.option} data-outcome={outcome}>
                 <input
                   ref={index === 0 ? firstControlRef : undefined}
                   id={optionId}
@@ -259,7 +270,7 @@ function MultipleChoiceForm({
         </div>
       </fieldset>
       {checked ? null : (
-        <button type="submit" className={styles.button}>
+        <button type="submit" className={ui.button}>
           Comprobar
         </button>
       )}
@@ -303,6 +314,7 @@ function ShortAnswerForm({
         lang="en"
         value={draft.text}
         readOnly={checked}
+        data-outcome={current === null ? undefined : current.correct ? "correct" : "wrong"}
         onChange={(event) => onAction({ type: "input", text: event.target.value })}
         aria-describedby={emptyError ? `${promptId} ${errorId}` : promptId}
         aria-invalid={emptyError ? true : undefined}
@@ -313,7 +325,7 @@ function ShortAnswerForm({
         enterKeyHint="done"
       />
       {checked ? null : (
-        <button type="submit" className={styles.button}>
+        <button type="submit" className={ui.button}>
           Comprobar
         </button>
       )}

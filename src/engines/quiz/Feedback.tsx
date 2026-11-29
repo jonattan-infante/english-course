@@ -27,24 +27,30 @@ export function FeedbackDetails({ item, answer }: { item: ActivityItem; answer: 
         </p>
       ) : null;
     }
+    // FEAT-003: cada respuesta con su explicación va en una fila (data-row) para
+    // diferenciarlas: la tuya tachada en rojo, la correcta en verde.
     return (
       <>
-        <p>
-          Tu respuesta: <English>{responseText(item, answer.response)}</English>
-        </p>
-        {chosenOption ? (
-          <p>
-            <InlineText text={chosenOption.feedback} />
+        <div className={styles.answerRow} data-row="yours">
+          <p className={styles.answerLabel}>
+            Tu respuesta: <English>{responseText(item, answer.response)}</English>
           </p>
-        ) : null}
-        <p>
-          Respuesta correcta: <English>{correctAnswerText(item)}</English>
-        </p>
-        {correctOption ? (
-          <p>
-            <InlineText text={correctOption.feedback} />
+          {chosenOption ? (
+            <p>
+              <InlineText text={chosenOption.feedback} />
+            </p>
+          ) : null}
+        </div>
+        <div className={styles.answerRow} data-row="right">
+          <p className={styles.answerLabel}>
+            Respuesta correcta: <English>{correctAnswerText(item)}</English>
           </p>
-        ) : null}
+          {correctOption ? (
+            <p>
+              <InlineText text={correctOption.feedback} />
+            </p>
+          ) : null}
+        </div>
       </>
     );
   }
@@ -52,12 +58,16 @@ export function FeedbackDetails({ item, answer }: { item: ActivityItem; answer: 
     <>
       {answer.correct ? null : (
         <>
-          <p>
-            Tu respuesta: <English>{responseText(item, answer.response)}</English>
-          </p>
-          <p>
-            Respuesta correcta: <English>{correctAnswerText(item)}</English>
-          </p>
+          <div className={styles.answerRow} data-row="yours">
+            <p className={styles.answerLabel}>
+              Tu respuesta: <English>{responseText(item, answer.response)}</English>
+            </p>
+          </div>
+          <div className={styles.answerRow} data-row="right">
+            <p className={styles.answerLabel}>
+              Respuesta correcta: <English>{correctAnswerText(item)}</English>
+            </p>
+          </div>
         </>
       )}
       <p>

@@ -1,0 +1,33 @@
+/* Bloque de la pantalla inicial de una actividad (FEAT-003). La tarjeta la da
+   ui.card (engines/shared); aquí solo el contenido de cada una. */
+
+.objectives ul {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.objectives li {
+  position: relative;
+  padding-left: var(--space-6);
+}
+
+/* Viñeta: rombo cobalto (decorativo). */
+.objectives li::before {
+  content: "";
+  position: absolute;
+  top: 0.5em;
+  left: 2px;
+  width: 11px;
+  height: 11px;
+  background-color: var(--color-primary);
+  transform: rotate(45deg);
+}
+
+.instructions p {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-muted);
+}

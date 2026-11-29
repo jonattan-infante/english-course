@@ -1,0 +1,23 @@
+/* Página 404 (FEAT-003). El h1 se estila por estructura: not-found.test.tsx fija
+   <h1>Página no encontrada</h1> sin atributos. */
+
+.band {
+  display: block;
+  width: calc(100% - 4px);
+  height: 80px;
+  margin: var(--space-2) 0 var(--space-6);
+  border: var(--border-width) solid var(--color-line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+}
+
+.band + h1 {
+  margin: 0;
+  font-size: 2.5rem;
+  line-height: 1;
+}
+
+.text {
+  margin: var(--space-4) 0 0;
+  color: var(--color-muted);
+}

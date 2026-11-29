@@ -12,8 +12,10 @@ import { notFound } from "next/navigation";
 import { toPlainText } from "../../../content-schema/inline-text.ts";
 import { QuizEngine } from "../../../engines/quiz/QuizEngine.tsx";
 import { InlineText } from "../../../engines/shared/InlineText.tsx";
+import ui from "../../../engines/shared/ui.module.css";
 import { ActivityMeta } from "../../_components/ActivityMeta.tsx";
 import { getActivity, listActivities } from "../../_lib/activities.ts";
+import styles from "./page.module.css";
 
 export const dynamicParams = false;
 
@@ -51,21 +53,27 @@ export default async function ActivityPage({ params }: PageProps<"/actividades/[
       </h1>
     </>
   );
+  // FEAT-003: objetivos e instrucciones van en tarjetas (envoltorios presentacionales;
+  // el h2 y su lista o párrafo siguen juntos, como fija page.test.tsx).
   const intro = (
     <>
       <ActivityMeta activity={activity} />
-      <h2>Objetivos</h2>
-      <ul>
-        {activity.objectives.map((objective) => (
-          <li key={objective.id}>
-            <InlineText text={objective.description} />
-          </li>
-        ))}
-      </ul>
-      <h2>Instrucciones</h2>
-      <p>
-        <InlineText text={activity.instructions} />
-      </p>
+      <div className={`${ui.card} ${styles.objectives}`}>
+        <h2>Objetivos</h2>
+        <ul>
+          {activity.objectives.map((objective) => (
+            <li key={objective.id}>
+              <InlineText text={objective.description} />
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div className={`${ui.card} ${styles.instructions}`} data-tile="teal">
+        <h2>Instrucciones</h2>
+        <p>
+          <InlineText text={activity.instructions} />
+        </p>
+      </div>
     </>
   );
 

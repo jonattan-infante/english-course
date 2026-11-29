@@ -1,0 +1,129 @@
+/* Inicio (FEAT-003, identidad «Mosaico»). El h1 y el h2 se estilan por estructura:
+   page.test.tsx fija <h1>Práctica de inglés</h1> y <h2>Actividades</h2> sin atributos. */
+
+.hero {
+  padding: var(--space-1) 0 var(--space-6);
+}
+
+.band {
+  display: block;
+  width: calc(100% - 4px);
+  height: 88px;
+  margin-bottom: var(--space-5);
+  border: var(--border-width) solid var(--color-line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+}
+
+.hero h1 {
+  margin: 0;
+  font-size: var(--text-hero);
+  line-height: 0.95;
+  letter-spacing: -0.035em;
+}
+
+.lede {
+  margin: var(--space-4) 0 0;
+  color: var(--color-muted);
+}
+
+.empty {
+  padding: var(--space-4);
+  background-color: var(--color-surface);
+  border: var(--border-width) dashed var(--color-line);
+  border-radius: var(--radius-lg);
+}
+
+.activities h2 {
+  margin: 0 0 var(--space-4);
+  font-size: 1.625rem;
+}
+
+.list {
+  display: grid;
+  gap: var(--space-5);
+  margin: 0;
+  padding: 0 5px 0 0;
+  list-style: none;
+}
+
+/* Tarjeta: el enlace la cubre entera con a::after; el foco se dibuja sobre ese
+   pseudo-elemento, así que rodea toda la tarjeta. */
+.card {
+  position: relative;
+  padding: 0 var(--space-4) var(--space-5);
+  background-color: var(--color-surface);
+  border: var(--border-width) solid var(--color-line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+}
+
+.cover {
+  display: block;
+  width: calc(100% + 2 * var(--space-4));
+  height: 64px;
+  margin: 0 calc(-1 * var(--space-4)) var(--space-4);
+  border-bottom: var(--border-width) solid var(--color-line);
+  border-radius: 12px 12px 0 0;
+}
+
+.card a {
+  display: block;
+  padding-right: 52px;
+  font-family: var(--font-display);
+  font-size: 1.4375rem;
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.015em;
+  color: var(--color-ink);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.card a::after {
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--border-width));
+  border-radius: var(--radius-lg);
+}
+
+.card a:focus-visible {
+  outline: none;
+}
+
+.card a:focus-visible::after {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 4px;
+}
+
+.card a:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+}
+
+/* Flecha en tesela cobalto (decorativa: el destino lo dice el enlace). */
+.go {
+  position: absolute;
+  top: 92px;
+  right: var(--space-4);
+  width: 40px;
+  height: 40px;
+  background-color: var(--color-primary);
+  border: var(--border-width) solid var(--color-line);
+  border-radius: 10px;
+  pointer-events: none;
+  transition: transform 0.12s ease;
+}
+
+.go::before {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  background-color: var(--color-on-primary);
+  -webkit-mask: var(--icon-arrow-right) center / contain no-repeat;
+  mask: var(--icon-arrow-right) center / contain no-repeat;
+}
+
+.card:hover .go {
+  transform: translateX(3px);
+}
