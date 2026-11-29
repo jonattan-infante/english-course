@@ -66,9 +66,9 @@
           "feedback": "El número veinte aparece en el texto, pero cuenta murales, no dólares: `showed us twenty murals`."
         },
         {
-          "text": "Nothing. The tour was free.",
+          "text": "Nothing",
           "correct": true,
-          "feedback": "El texto dice `The street art tour was free`. Aquí `free` significa gratis, no libre."
+          "feedback": "El texto dice `The street art tour was free`: no pagó nada. Aquí `free` significa gratis, no libre."
         }
       ]
     },
@@ -168,7 +168,7 @@
       "id": "q7",
       "type": "multiple-choice",
       "objective": "O1",
-      "prompt": "Which place does Sofía prefer, and why?",
+      "prompt": "What does Sofía prefer, and why?",
       "options": [
         {
           "text": "The museum, because it was more relaxing",
@@ -178,7 +178,7 @@
         {
           "text": "Both, because she likes them the same",
           "correct": false,
-          "feedback": "Sofía compara los dos lugares y elige uno: `I prefer murals to museum paintings`. `Prefer` indica que algo le gusta más que otra cosa."
+          "feedback": "Sofía compara los murales con las pinturas del museo y elige: `I prefer murals to museum paintings`. `Prefer` indica que algo le gusta más que otra cosa."
         },
         {
           "text": "The murals, because everyone in the city can see them",

@@ -1,6 +1,6 @@
 {
   "title": "Comparativos y superlativos: comparar arte",
-  "instructions": "Lee el repaso de reglas. Después responde cada pregunta: en unas eliges una opción y en otras escribes la forma correcta de la palabra que aparece entre paréntesis. La ortografía cuenta, así que revisa antes de elegir Comprobar. Tienes un solo intento por pregunta y puedes releer el repaso cuando quieras.",
+  "instructions": "Lee el repaso de reglas. Después responde cada pregunta: en unas eliges una opción y en otras escribes el comparativo o el superlativo de la palabra entre paréntesis. Escribe solo lo que falta en el hueco: si la oración ya trae `the`, no lo repitas. La ortografía cuenta, así que revisa antes de elegir Comprobar. Tienes un solo intento por pregunta y puedes releer el repaso cuando quieras.",
   "level": "A2",
   "objectives": [
     {
@@ -20,7 +20,7 @@
     "title": "Repaso: cómo comparar en inglés",
     "paragraphs": [
       "El comparativo compara dos cosas y lleva `than`: `bigger than`. El superlativo marca el extremo de un grupo y lleva `the`: `the biggest`.",
-      "Adjetivos de una sílaba: agregan `-er` o `-est` (`old`, `older`, `the oldest`). Si terminan en consonante, vocal y consonante, duplican la última letra (`big`, `bigger`). Si terminan en `e`, solo agregan `-r` o `-st` (`nice`, `nicer`).",
+      "Adjetivos de una sílaba: agregan `-er` o `-est` (`old`, `older`, `the oldest`). Si terminan en consonante, vocal y consonante, duplican la última letra (`big`, `bigger`), salvo si terminan en `w` (`new`, `newer`). Si terminan en `e`, solo agregan `-r` o `-st` (`nice`, `nicer`).",
       "De dos sílabas o más: usan `more` y `the most` (`more colorful`, `the most famous`). Si terminan en `y`, la `y` cambia por `i` y agregan `-er` o `-est` (`easy`, `the easiest`).",
       "Nunca se combinan `more` y `-er`: se dice `bigger`, no `more bigger`.",
       "Irregulares: `good`, `better`, `the best`; `bad`, `worse`, `the worst`; `far`, `farther`, `the farthest`.",
@@ -88,7 +88,7 @@
         {
           "text": "the most good",
           "correct": false,
-          "feedback": "`Good` es irregular, así que su superlativo no se forma con `most`. Aunque en español pienses \"la más buena\", en inglés se dice `the best`."
+          "feedback": "`Good` es irregular, como \"bueno\" en español, que tiene \"mejor\": su superlativo no se forma con `most`. Se dice `the best`, igual que decimos \"la mejor pintora\"."
         },
         {
           "text": "the goodest",
@@ -134,7 +134,7 @@
         {
           "text": "than",
           "correct": false,
-          "feedback": "En español a veces se dice \"prefiero esto que aquello\", pero en inglés `prefer` va con `to`, no con `than`. `Than` acompaña a comparativos como `more` o `bigger`."
+          "feedback": "En inglés `prefer` va con `to`, no con `than`, igual que en español lo normal es \"prefiero los murales a las pinturas\", con \"a\" y no con \"que\". `Than` acompaña a comparativos como `more` o `bigger`."
         },
         {
           "text": "that",
@@ -217,8 +217,8 @@
       "objective": "O3",
       "prompt": "Street art is usually ___ than the old portraits in the museum.",
       "hint": "colorful",
-      "answerKey": ["more colorful", "more colourful"],
-      "feedback": "`Colorful` es un adjetivo largo, de tres sílabas: no lleva `-er`, sino `more` delante, `more colorful`. En inglés americano se escribe sin `u`; también se acepta la forma británica `colourful`."
+      "answerKey": ["more colorful"],
+      "feedback": "`Colorful` es un adjetivo largo, de tres sílabas: no lleva `-er`, sino `more` delante: `more colorful`. En inglés americano, la variante de este curso, se escribe sin `u`."
     },
     {
       "id": "q13",
