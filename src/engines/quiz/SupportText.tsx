@@ -1,11 +1,14 @@
-// Texto de apoyo: lectura en inglés (lang="en") o repaso en español con fragmentos
-// en inglés marcados.
+// Texto de apoyo (ADR-0010): se distingue por su papel, no por su idioma.
+// - `reading`: la lectura es contenido de aprendizaje. Título y párrafos llevan
+//   lang="en" translate="no": el traductor del navegador no la reemplaza.
+// - `summary`: el resumen es explicación. Hereda el inglés del documento y se puede
+//   traducir; sus formas mencionadas y citas en español las marca InlineText.
 import type { SupportText } from "../../content-schema/activity.ts";
 import { InlineText } from "../shared/InlineText.tsx";
 import styles from "./quiz.module.css";
 
 export function SupportTextTitle({ supportText }: { supportText: SupportText }) {
-  return supportText.lang === "en" ? (
+  return supportText.kind === "reading" ? (
     <span lang="en" translate="no">
       {supportText.title}
     </span>
@@ -15,7 +18,7 @@ export function SupportTextTitle({ supportText }: { supportText: SupportText }) 
 }
 
 export function SupportTextBody({ supportText }: { supportText: SupportText }) {
-  if (supportText.lang === "en") {
+  if (supportText.kind === "reading") {
     return (
       <div className={styles.supportText} lang="en" translate="no">
         {supportText.paragraphs.map((paragraph, index) => (

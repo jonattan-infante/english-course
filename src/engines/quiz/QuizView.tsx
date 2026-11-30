@@ -6,6 +6,14 @@
 // pantalla inicial como nodos ya armados; la vista pinta la cabecera en todas las
 // fases y el bloque inicial solo en la fase inicial. El contenedor expone la fase en
 // data-phase para que los estilos compacten la cabecera sin :has().
+//
+// FEAT-004 (02-design.md §1.9): los textos fijos salen de ../shared/ui-text.ts. Regla
+// por el traductor del navegador, que reemplaza nodos de texto por <font> sin avisar a
+// React: un texto que cambia con el estado va solo en su propio elemento, con una key
+// derivada del valor, para que React reemplace el elemento en vez de escribir en un nodo
+// de texto que ya no está en la página; y ningún hijo condicional queda entre nodos de
+// texto sueltos. El riesgo es una hipótesis no verificada en esta app: lo recorre QA con
+// "Traducir a español" activo.
 import { type FormEvent, type ReactNode, type Ref, useId } from "react";
 import type {
   ActivityItem,
@@ -14,6 +22,7 @@ import type {
   SupportText,
 } from "../../content-schema/activity.ts";
 import ui from "../shared/ui.module.css";
+import { ENGINE_TEXT } from "../shared/ui-text.ts";
 import { FeedbackPanel, FeedbackDetails } from "./Feedback.tsx";
 import { ProgressTiles, ResultBoard } from "./Progress.tsx";
 import { PromptText } from "./PromptText.tsx";
@@ -26,7 +35,7 @@ export interface QuizViewProps {
   supportText?: SupportText;
   state: QuizState;
   onAction: (action: QuizAction) => void;
-  /** Cabecera de la actividad ("Volver al inicio" y el h1): se pinta en todas las fases. */
+  /** Cabecera de la actividad (enlace al inicio y el h1): se pinta en todas las fases. */
   header?: ReactNode;
   /** Bloque de la pantalla inicial (metadatos, objetivos, instrucciones): solo en esa fase. */
   intro?: ReactNode;
@@ -74,7 +83,7 @@ function PhaseView({
           </div>
         ) : null}
         <button type="button" className={ui.button} onClick={() => onAction({ type: "start" })}>
-          Empezar
+          {ENGINE_TEXT.start}
         </button>
       </section>
     );
@@ -86,23 +95,23 @@ function PhaseView({
     return (
       <section className={styles.quiz} aria-labelledby={`${baseId}-result`}>
         <h2 id={`${baseId}-result`} ref={resultHeadingRef} tabIndex={-1}>
-          Resultado
+          {ENGINE_TEXT.resultHeading}
         </h2>
         {/* FEAT-003: mural y puntaje gráficos, decorativos; el texto sigue siendo la fuente. */}
         <div className={styles.scoreBox}>
           <ResultBoard answers={state.answers} total={items.length} score={score} />
-          <p>{`Acertaste ${score} de ${items.length}.`}</p>
+          <p>{ENGINE_TEXT.score(score, items.length)}</p>
         </div>
         {failed.length === 0 ? (
-          <p className={styles.allDone}>Acertaste todas las preguntas.</p>
+          <p className={styles.allDone}>{ENGINE_TEXT.allRight}</p>
         ) : (
           <>
-            <h3>Para repasar</h3>
+            <h3>{ENGINE_TEXT.reviewHeading}</h3>
             <ul className={styles.review}>
               {failed.map(({ index, item, answer }) => (
                 <li key={item.id}>
                   <p>
-                    {`Pregunta ${index + 1}: `}
+                    {`${ENGINE_TEXT.reviewQuestion(index + 1)} `}
                     <span lang="en" translate="no">
                       <PromptText text={item.prompt} hint={item.type === "short-answer" ? item.hint : undefined} />
                     </span>
@@ -114,7 +123,7 @@ function PhaseView({
           </>
         )}
         <button type="button" className={ui.button} onClick={() => onAction({ type: "restart" })}>
-          Repetir actividad
+          {ENGINE_TEXT.tryAgain}
         </button>
       </section>
     );
@@ -125,6 +134,8 @@ function PhaseView({
     return null;
   }
   const isLast = state.index === items.length - 1;
+  const heading = ENGINE_TEXT.questionHeading(state.index + 1, items.length);
+  const nextLabel = isLast ? ENGINE_TEXT.seeScore : ENGINE_TEXT.next;
   const formProps: ItemFormProps = {
     draft: state.draft,
     current: state.current,
@@ -136,14 +147,16 @@ function PhaseView({
   return (
     <section className={styles.quiz} aria-labelledby={`${baseId}-question`}>
       <ProgressTiles total={items.length} index={state.index} answers={state.answers} current={state.current} />
-      <h2 id={`${baseId}-question`} ref={questionHeadingRef} tabIndex={-1}>
-        {`Pregunta ${state.index + 1} de ${items.length}`}
+      {/* key: el encabezado cambia con cada pregunta (§1.9). */}
+      <h2 key={heading} id={`${baseId}-question`} ref={questionHeadingRef} tabIndex={-1}>
+        {heading}
       </h2>
       {/* Fuera del ítem: queda montado entre preguntas y conserva si está abierto. */}
       {supportText ? (
         <details className={styles.details}>
           <summary>
-            Releer el texto: <SupportTextTitle supportText={supportText} />
+            {`${ENGINE_TEXT.readTextAgain} `}
+            <SupportTextTitle supportText={supportText} />
           </summary>
           <SupportTextBody supportText={supportText} />
         </details>
@@ -156,8 +169,8 @@ function PhaseView({
       {state.current ? (
         <>
           <FeedbackPanel item={item} answer={state.current} headingRef={feedbackHeadingRef} />
-          <button type="button" className={ui.button} onClick={() => onAction({ type: "next" })}>
-            {isLast ? "Ver resultado" : "Siguiente"}
+          <button key={nextLabel} type="button" className={ui.button} onClick={() => onAction({ type: "next" })}>
+            {nextLabel}
           </button>
         </>
       ) : null}
@@ -214,7 +227,7 @@ function MultipleChoiceForm({
         </legend>
         {emptyError ? (
           <p id={errorId} className={styles.error}>
-            Elige una opción antes de comprobar.
+            {ENGINE_TEXT.chooseAnswerFirst}
           </p>
         ) : null}
         <div className={styles.options}>
@@ -241,15 +254,20 @@ function MultipleChoiceForm({
                   </span>
                   {/* Rótulos de estado (FEAT-003, D2): texto dentro del label, así forman
                       parte del nombre accesible del radio. El espacio inicial separa el
-                      rótulo del texto de la opción ("than Tu respuesta"); data-badge permite
-                      el ícono y el color por CSS. */}
+                      rótulo del texto de la opción ("than Your answer"); data-badge permite
+                      el ícono y el color por CSS. La key del contenedor deriva de los
+                      rótulos que muestra (§1.9): si cambian, React reemplaza el contenedor
+                      entero y nunca quita uno de sus espacios sueltos. */}
                   {checked && (index === chosen || option.correct) ? (
-                    <span className={styles.badges}>
+                    <span
+                      key={`${index === chosen ? "chosen" : ""}-${option.correct ? "correct" : ""}`}
+                      className={styles.badges}
+                    >
                       {index === chosen ? (
                         <>
                           {" "}
                           <span className={styles.badge} data-badge="chosen">
-                            Tu respuesta
+                            {ENGINE_TEXT.chosenBadge}
                           </span>
                         </>
                       ) : null}
@@ -257,7 +275,7 @@ function MultipleChoiceForm({
                         <>
                           {" "}
                           <span className={styles.badge} data-badge="correct">
-                            Correcta
+                            {ENGINE_TEXT.correctBadge}
                           </span>
                         </>
                       ) : null}
@@ -271,7 +289,7 @@ function MultipleChoiceForm({
       </fieldset>
       {checked ? null : (
         <button type="submit" className={ui.button}>
-          Comprobar
+          {ENGINE_TEXT.check}
         </button>
       )}
     </form>
@@ -298,11 +316,11 @@ function ShortAnswerForm({
         <PromptText text={item.prompt} hint={item.hint} />
       </p>
       <label htmlFor={inputId} className={styles.label}>
-        Tu respuesta
+        {ENGINE_TEXT.answerFieldLabel}
       </label>
       {emptyError ? (
         <p id={errorId} className={styles.error}>
-          Escribe tu respuesta antes de comprobar.
+          {ENGINE_TEXT.writeAnswerFirst}
         </p>
       ) : null}
       {/* Sin corrector ni autocorrección: delatarían o corregirían la ortografía (O3). */}
@@ -326,7 +344,7 @@ function ShortAnswerForm({
       />
       {checked ? null : (
         <button type="submit" className={ui.button}>
-          Comprobar
+          {ENGINE_TEXT.check}
         </button>
       )}
     </form>

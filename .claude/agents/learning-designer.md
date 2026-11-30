@@ -34,8 +34,9 @@ Luego **detente**: Jonattan aprueba el alcance antes de producir.
 - Escribe contenido original. Si el material base es ajeno, úsalo como inspiración,
   no lo copies; nunca lo versiones en el repo.
 - Cada ítem lleva clave de respuesta y, cuando aplique, retroalimentación en
-  español que explique el porqué.
-- Instrucciones en español; contenido de aprendizaje en inglés.
+  inglés que explique el porqué.
+- Todo en inglés (ADR-0008): instrucciones, retroalimentación y contenido, con las
+  instrucciones a nivel igual o inferior al CEFR de la actividad.
 - Si la actividad necesita un motor de juego que no existe, no lo codifiques: deja
   la necesidad descrita en `01-spec.md` para `software-engineer`.
 

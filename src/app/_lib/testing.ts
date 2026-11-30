@@ -7,7 +7,7 @@ import path from "node:path";
 export function syntheticActivity(overrides: Record<string, unknown> = {}): Record<string, unknown> {
   return {
     title: "Fixture: actividad `bigger`",
-    instructions: "Datos sintéticos de prueba. Elige Comprobar.",
+    instructions: "Synthetic test data. Choose Check.",
     level: "A2",
     objectives: [{ id: "O1", description: "Fixture objective" }],
     audience: "Adultos hispanohablantes",

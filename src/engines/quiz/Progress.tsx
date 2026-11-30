@@ -3,11 +3,12 @@
 // con ✓), fallada (círculo con ✗) o pendiente (blanca).
 //
 // Son decorativas para el lector de pantalla (aria-hidden): repiten información que ya
-// tiene en texto. La posición la dice el encabezado «Pregunta k de N», cada acierto o
-// fallo se anunció al comprobar («Correcto» / «Incorrecto», que recibe el foco) y el
+// tiene en texto. La posición la dice el encabezado «Question k of N», cada acierto o
+// fallo se anunció al comprobar («Correct» / «Wrong», que recibe el foco) y el
 // resultado da el total y la lista de preguntas para repasar. Exponerlas como lista
 // sumaría hasta 16 elementos antes de cada pregunta. Justificación: 02-design.md.
 import type { CSSProperties } from "react";
+import { ENGINE_TEXT } from "../shared/ui-text.ts";
 import type { CheckedAnswer } from "./state.ts";
 import styles from "./quiz.module.css";
 
@@ -63,7 +64,7 @@ export function ResultBoard({ answers, total, score }: { answers: readonly Check
       </div>
       <span className={styles.scoreNumber}>
         <b>{score}</b>
-        <span>{`de ${total}`}</span>
+        <span>{ENGINE_TEXT.scoreTotal(total)}</span>
       </span>
     </div>
   );

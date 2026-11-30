@@ -58,7 +58,7 @@ accesibilidad.
   sonidos o animaciones que distraigan de la lectura.
 - Imágenes e ilustraciones: solo originales (CSS/SVG propios) o con licencia libre
   verificada y citada. Nunca obras protegidas.
-- Interfaz en español; el contenido en inglés conserva su marcado de idioma.
+- Interfaz en inglés (ADR-0008); si queda texto en español, lleva su marcado de idioma.
 
 ## Entrega
 

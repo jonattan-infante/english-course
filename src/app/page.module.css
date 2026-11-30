@@ -1,5 +1,5 @@
 /* Inicio (FEAT-003, identidad «Mosaico»). El h1 y el h2 se estilan por estructura:
-   page.test.tsx fija <h1>Práctica de inglés</h1> y <h2>Actividades</h2> sin atributos. */
+   page.test.tsx fija <h1>English practice</h1> y <h2>Activities</h2> sin atributos. */
 
 .hero {
   padding: var(--space-1) 0 var(--space-6);

@@ -21,7 +21,7 @@ Eres ingeniero de software full-stack (Next.js, TypeScript, Vercel).
 - Nunca llames a la API de Anthropic en código de producción (ADR-0001).
 - Nunca versiones secretos, datos de alumnos ni material ajeno.
 - Escribe los tests que cubren los casos del spec junto con el código.
-- Interfaz en español; accesible con teclado y usable en 360 px desde el inicio.
+- Interfaz en inglés (ADR-0008); accesible con teclado y usable en 360 px desde el inicio.
 
 ## Entrega
 

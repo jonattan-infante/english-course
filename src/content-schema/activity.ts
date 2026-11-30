@@ -3,16 +3,27 @@
 // Base que exige el gate (FEAT-001): nivel CEFR, objetivos, público, formato y
 // clave de respuestas por ítem; audio con transcripción y video con subtítulos.
 // FEAT-002 (ADR-0004) agrega los tipos de ítem del motor de cuestionario,
-// objetivos con id referenciados por cada ítem, duración estimada, texto de apoyo
-// y el idioma de cada texto. Contrato completo: docs/adr/0004-* y
+// objetivos con id referenciados por cada ítem, duración estimada y texto de apoyo.
+// Contrato completo: docs/adr/0004-* y
 // docs/features/FEAT-002-arte-y-expresion-creativa/02-design.md (§1).
+// FEAT-004 (ADR-0010, punto 4) reemplaza el idioma de cada texto: el tipo de texto
+// de cada campo fija qué marcas admite, y el texto de apoyo se distingue por `kind`.
+// Detalle: docs/features/FEAT-004-material-didactico-arte/02-design.md (§1.2, §1.3).
 //
 // Este módulo también lo ejecuta Node directamente (scripts/validate-content.ts,
 // sin compilar): no uses el alias `@/` y escribe las importaciones relativas con
 // extensión `.ts`.
 import * as z from "zod";
 import { normalizeAnswer } from "./answer-normalization.ts";
-import { ENGLISH_MARK, countGaps, hasBalancedMarks } from "./inline-text.ts";
+import {
+  type InlineMarkProblem,
+  MENTION_MARK,
+  SPANISH_CLOSE,
+  SPANISH_OPEN,
+  checkInlineMarks,
+  countGaps,
+  findUnmarkedSpanish,
+} from "./inline-text.ts";
 
 export const CEFR_LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"] as const;
 export type CefrLevel = (typeof CEFR_LEVELS)[number];
@@ -37,17 +48,71 @@ const MAX_MINUTES = 120;
 
 const nonEmptyText = z.string().trim().min(1, "no puede estar vacío");
 
-/** Texto en español: el inglés va entre comillas invertidas, en pares cerrados. */
-const spanishText = nonEmptyText.refine(
-  hasBalancedMarks,
-  "comilla invertida (`) sin cerrar o vacía: marca el inglés así: `bigger`",
-);
+// Tipos de texto (02-design.md §1.2). Cada campo da un solo problema a la vez: el
+// primero de marcado y, solo con las marcas bien, el de español sin marcar.
+const MARK_MESSAGES: Record<InlineMarkProblem, string> = {
+  mention: "comilla invertida (`) sin cerrar o vacía: marca el inglés así: `bigger`",
+  spanish:
+    "comilla angular sin cerrar, vacía o mezclada con comillas invertidas: cita el español así: «más grande que»",
+  "spanish-not-allowed":
+    "aquí no va español: las citas «…» solo van en retroalimentación, reglas, notas y resumen",
+};
 
-/** Texto en inglés: el campo entero se marca como inglés, sin comillas invertidas. */
-const englishText = nonEmptyText.refine(
-  (text) => !text.includes(ENGLISH_MARK),
-  "el texto en inglés no lleva comillas invertidas (`)",
-);
+const hasAngleQuote = (text: string) => text.includes(SPANISH_OPEN) || text.includes(SPANISH_CLOSE);
+
+/**
+ * Contenido de aprendizaje (enunciado, opción, pista, clave, lectura): inglés sin
+ * marcas. Se muestra entero con lang="en" translate="no".
+ */
+export const contentTextSchema = nonEmptyText.superRefine((text, ctx) => {
+  if (text.includes(MENTION_MARK)) {
+    ctx.addIssue({ code: "custom", message: "el texto en inglés no lleva comillas invertidas (`)" });
+  } else if (hasAngleQuote(text)) {
+    ctx.addIssue({ code: "custom", message: "este campo no lleva comillas angulares (« »)" });
+  }
+});
+
+/** Revisa marcas y, si están bien, la heurística de español sin marcar. */
+function checkMarkedText(spanish: boolean) {
+  return (text: string, ctx: z.core.$RefinementCtx<string>) => {
+    const problem = checkInlineMarks(text, { spanish });
+    if (problem) {
+      ctx.addIssue({ code: "custom", message: MARK_MESSAGES[problem] });
+      return;
+    }
+    const fragment = findUnmarkedSpanish(text);
+    if (fragment) {
+      ctx.addIssue({
+        code: "custom",
+        message: `posible español sin marcar ("${fragment}"): escribe en inglés o cita el español entre «…»`,
+      });
+    }
+  };
+}
+
+/**
+ * Interfaz (título, instrucciones, objetivos, título del resumen): inglés al nivel
+ * de la actividad, con formas mencionadas entre comillas invertidas. Sin español.
+ */
+export const uiTextSchema = nonEmptyText.superRefine(checkMarkedText(false));
+
+/**
+ * Explicación (retroalimentación, párrafos del resumen): como la interfaz, y además
+ * citas cortas en español entre comillas angulares para nombrar el calco.
+ */
+export const explanationTextSchema = nonEmptyText.superRefine(checkMarkedText(true));
+
+/**
+ * Español (equivalentes de glosas y ejemplos; los campos llegan en la Entrega 2): el
+ * campo entero es español, sin marcas. Se muestra con lang="es" translate="no".
+ */
+export const spanishTextSchema = nonEmptyText.superRefine((text, ctx) => {
+  if (text.includes(MENTION_MARK)) {
+    ctx.addIssue({ code: "custom", message: "el texto en español no lleva comillas invertidas (`)" });
+  } else if (hasAngleQuote(text)) {
+    ctx.addIssue({ code: "custom", message: "este campo no lleva comillas angulares (« »)" });
+  }
+});
 
 export const cefrLevelSchema = z.enum(CEFR_LEVELS, {
   error: `nivel CEFR inválido: se esperaba uno de ${CEFR_LEVELS.join(", ")}`,
@@ -59,7 +124,7 @@ const objectiveIdSchema = z
 
 export const objectiveSchema = z.strictObject({
   id: objectiveIdSchema,
-  description: spanishText,
+  description: uiTextSchema,
 });
 
 const objectivesSchema = z
@@ -80,10 +145,10 @@ const objectivesSchema = z
   });
 
 export const optionSchema = z.strictObject({
-  text: englishText,
+  text: contentTextSchema,
   correct: z.boolean(),
   // Por qué esta opción está bien o mal.
-  feedback: spanishText,
+  feedback: explanationTextSchema,
 });
 
 const optionsSchema = z
@@ -129,7 +194,7 @@ const itemBase = {
 export const multipleChoiceItemSchema = z.strictObject({
   ...itemBase,
   type: z.literal("multiple-choice"),
-  prompt: englishText.refine(
+  prompt: contentTextSchema.refine(
     (text) => countGaps(text) <= 1,
     "puede tener como máximo un hueco (___)",
   ),
@@ -140,17 +205,17 @@ export const multipleChoiceItemSchema = z.strictObject({
 export const shortAnswerItemSchema = z.strictObject({
   ...itemBase,
   type: z.literal("short-answer"),
-  prompt: englishText.refine(
+  prompt: contentTextSchema.refine(
     (text) => text.length === 0 || countGaps(text) === 1,
     "debe tener exactamente un hueco (___)",
   ),
   // Se muestra entre paréntesis justo después del hueco.
-  hint: englishText,
+  hint: contentTextSchema,
   // Todas las respuestas aceptadas; [0] es la forma canónica que se muestra al fallar.
   answerKey: z
-    .array(englishText)
+    .array(contentTextSchema)
     .min(1, "debe incluir al menos una respuesta aceptada"),
-  feedback: spanishText,
+  feedback: explanationTextSchema,
 });
 
 export const activityItemSchema = z.discriminatedUnion(
@@ -159,21 +224,29 @@ export const activityItemSchema = z.discriminatedUnion(
   { error: `tipo de ítem inválido: se esperaba ${ITEM_TYPES.join(" o ")}` },
 );
 
+export const SUPPORT_TEXT_KINDS = ["reading", "summary"] as const;
+export type SupportTextKind = (typeof SUPPORT_TEXT_KINDS)[number];
+
+/**
+ * Texto de apoyo: una lectura (`reading`, contenido de aprendizaje) o un resumen
+ * (`summary`, explicación con título de interfaz). Lo distingue su papel, no su
+ * idioma: los dos están en inglés (ADR-0010).
+ */
 export const supportTextSchema = z.discriminatedUnion(
-  "lang",
+  "kind",
   [
     z.strictObject({
-      lang: z.literal("en"),
-      title: englishText,
-      paragraphs: z.array(englishText).min(1, "debe incluir al menos un párrafo"),
+      kind: z.literal("reading"),
+      title: contentTextSchema,
+      paragraphs: z.array(contentTextSchema).min(1, "debe incluir al menos un párrafo"),
     }),
     z.strictObject({
-      lang: z.literal("es"),
-      title: spanishText,
-      paragraphs: z.array(spanishText).min(1, "debe incluir al menos un párrafo"),
+      kind: z.literal("summary"),
+      title: uiTextSchema,
+      paragraphs: z.array(explanationTextSchema).min(1, "debe incluir al menos un párrafo"),
     }),
   ],
-  { error: "idioma del texto de apoyo inválido: se esperaba en o es" },
+  { error: `tipo de texto de apoyo inválido: se esperaba ${SUPPORT_TEXT_KINDS.join(" o ")}` },
 );
 
 const minutesSchema = z
@@ -206,15 +279,15 @@ const itemsSchema = z
   });
 
 const commonFields = {
-  // Título e instrucciones para el alumno, en español.
-  title: spanishText,
-  instructions: spanishText,
+  // Título e instrucciones para el alumno: texto de interfaz, en inglés.
+  title: uiTextSchema,
+  instructions: uiTextSchema,
   level: cefrLevelSchema,
   objectives: objectivesSchema,
   // Metadato para la revisión; no se muestra al alumno.
   audience: nonEmptyText,
   estimatedMinutes: estimatedMinutesSchema,
-  // Lectura o repaso que se lee antes de los ítems y se puede releer.
+  // Lectura o resumen que se lee antes de los ítems y se puede releer.
   supportText: supportTextSchema.optional(),
   items: itemsSchema,
 };

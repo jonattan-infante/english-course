@@ -6,8 +6,9 @@ regla de aquí se viola con frecuencia, la corrección es un guardrail mecánico
 
 > Estado al 2026-11-29: esqueleto de la app y gate mecánico implementados en
 > FEAT-001; primer motor (`src/engines/quiz/`) en FEAT-002. El stack de abajo está
-> registrado en ADR-0002 (aceptado por Jonattan el 2026-11-28) y el contrato de
-> ítems en ADR-0004.
+> registrado en ADR-0002 (aceptado por Jonattan el 2026-11-28), el contrato de
+> ítems en ADR-0004 y el marcado de idioma con la interfaz en inglés en ADR-0010
+> (FEAT-004, Entrega 1).
 
 ## Flujo de punta a punta
 
@@ -46,21 +47,28 @@ Versiones y justificación de cada dependencia: `docs/features/FEAT-001-esquelet
 ```
 src/
   content-schema/   Esquemas de actividad (fuente de verdad de la forma del contenido),
-                    sintaxis del contenido (hueco ___, inglés entre `…`), normalización de
-                    respuestas y convención de content/
+                    sintaxis del contenido (hueco ___, forma mencionada entre `…`, cita en
+                    español entre «…»: inline-text.ts), normalización de respuestas y
+                    convención de content/
   engines/          Motores de juego reutilizables
     quiz/           Opción múltiple + respuesta escrita, con texto de apoyo (FEAT-002)
-    shared/         Piezas comunes a motores y app (marcado de idioma y componentes visuales
-                    comunes: ui.module.css)
+    shared/         Piezas comunes a motores y app (marcado de idioma: InlineText; textos
+                    fijos del motor en inglés: ui-text.ts; componentes visuales comunes:
+                    ui.module.css)
   app/              Rutas y páginas; compone engines + content
-    _lib/           Carga y valida content/ en el build (no es una ruta)
+    _lib/           Carga y valida content/ en el build y guarda los textos fijos de la app
+                    en inglés: ui-text.ts (no es una ruta)
 content/            Actividades pregeneradas (datos, no código): content/<id>/activity.json,
                     publicada en /actividades/<id> (ADR-0004)
 scripts/            Herramientas del gate: validador de content/ y guardrail ADR-0001
 docs/features/      Trabajo por feature (brief → spec → diseño → QA → revisión)
 ```
 
-Contrato de ítems, idioma de cada campo y objetivos con id: ADR-0004. Las páginas
+Contrato de ítems y objetivos con id: ADR-0004. Marcado de idioma: ADR-0010 (reemplaza
+el punto 2 de ADR-0004): el tipo de texto de cada campo (contenido, interfaz,
+explicación, español) fija qué marcas admite, y el validador lo hace cumplir. ADR-0010
+también fija la secuencia de pasos con bloques no evaluados (Entrega 2 de FEAT-004).
+Los textos fijos de la interfaz están en los dos `ui-text.ts` (ADR-0008). Las páginas
 de actividad son HTML estático generado en `next build` (`generateStaticParams` +
 `dynamicParams = false`); en tiempo de ejecución no se lee `content/`.
 

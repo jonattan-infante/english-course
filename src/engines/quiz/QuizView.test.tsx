@@ -34,26 +34,34 @@ const wrongText: CheckedAnswer = { response: { type: "short-answer", text: "bige
 const rightText: CheckedAnswer = { response: { type: "short-answer", text: "Bigger" }, correct: true };
 
 describe("pantalla inicial", () => {
-  it("muestra el texto de apoyo en inglés marcado como tal y el botón Empezar", () => {
+  it("muestra el texto de apoyo en inglés marcado como tal y el botón Start", () => {
     const html = renderToStaticMarkup(<QuizEngine items={items} supportText={syntheticSupportText} />);
     expect(html).toMatch(/<h2 id="[^"]+"><span lang="en" translate="no">Fixture Reading<\/span><\/h2>/);
     expect(html).toContain('lang="en" translate="no"><p>Fixture paragraph one.</p><p>Fixture paragraph two.</p>');
     expect(html).toContain('<button type="button" class="');
-    expect(html).toContain(">Empezar</button>");
+    expect(html).toContain(">Start</button>");
     expect(html).not.toContain("<form");
   });
 
-  it("sin texto de apoyo solo ofrece Empezar", () => {
+  it("sin texto de apoyo solo ofrece Start", () => {
     const html = render({ phase: "intro" }, null);
     expect(html).not.toContain("<h2");
-    expect(html).toContain(">Empezar</button>");
+    expect(html).toContain(">Start</button>");
   });
 
-  it("un repaso en español marca sus fragmentos en inglés", () => {
-    const spanish: SupportText = { lang: "es", title: "Repaso", paragraphs: ["Agrega `-er`: `older`."] };
-    const html = render({ phase: "intro" }, spanish);
+  // FEAT-004 (ADR-0010): el repaso en español pasa a ser un resumen en inglés (`kind: "summary"`).
+  it("un resumen marca sus formas en inglés y sus citas en español, y se puede traducir", () => {
+    const summary: SupportText = {
+      kind: "summary",
+      title: "Review",
+      paragraphs: ["Add `-er`: `older`.", "In Spanish you say «más viejo que»."],
+    };
+    const html = render({ phase: "intro" }, summary);
     // FEAT-003: el sufijo con guion lleva además una clase que impide cortarlo tras el guion.
-    expect(html).toMatch(/<p>Agrega <i lang="en" translate="no" class="[^"]+">-er<\/i>: <i lang="en" translate="no">older<\/i>\.<\/p>/);
+    expect(html).toMatch(/<p>Add <i lang="en" translate="no" class="[^"]+">-er<\/i>: <i lang="en" translate="no">older<\/i>\.<\/p>/);
+    expect(html).toContain('<p>In Spanish you say <i lang="es" translate="no">más viejo que</i>.</p>');
+    // Título y párrafos heredan el inglés del documento y quedan traducibles (N4).
+    expect(html).toMatch(/<h2 id="[^"]+">Review<\/h2><div class="[^"]+"><p>Add /);
   });
 });
 
@@ -61,7 +69,7 @@ describe("Caso 7: opción múltiple con controles nativos", () => {
   const html = render(atQuestion(0));
 
   it("encabezado con el número de pregunta, enfocable por programa", () => {
-    expect(html).toMatch(/<h2 id="[^"]+" tabindex="-1">Pregunta 1 de 2<\/h2>/);
+    expect(html).toMatch(/<h2 id="[^"]+" tabindex="-1">Question 1 of 2<\/h2>/);
   });
 
   it("fieldset con el enunciado en inglés como legend y radios con label", () => {
@@ -75,25 +83,25 @@ describe("Caso 7: opción múltiple con controles nativos", () => {
 
   it("se comprueba con un botón de envío y sin validación nativa del navegador", () => {
     expect(html.toLowerCase()).toContain('<form novalidate=""');
-    expect(html).toMatch(/<button type="submit" class="[^"]+">Comprobar<\/button>/);
+    expect(html).toMatch(/<button type="submit" class="[^"]+">Check<\/button>/);
   });
 
   it("no usa tabindex positivos", () => {
     expect(html).not.toMatch(/tabindex="[1-9]/);
   });
 
-  it("muestra el hueco como línea oculta y lo anuncia en español", () => {
-    expect(html).toMatch(/<span class="[^"]+" aria-hidden="true"><\/span><span class="[^"]+" lang="es">\(espacio en blanco\)<\/span>/);
+  it("muestra el hueco como línea oculta y lo anuncia en inglés", () => {
+    expect(html).toMatch(/<span class="[^"]+" aria-hidden="true"><\/span><span class="[^"]+">\(space\)<\/span>/);
   });
 
   it("si falta la respuesta, avisa sin consumir el intento (H4)", () => {
     const withError = render(atQuestion(0, { emptyError: true }));
-    expect(withError).toContain("Elige una opción antes de comprobar.");
-    expect(withError).toContain(">Comprobar</button>");
+    expect(withError).toContain("Choose an answer first.");
+    expect(withError).toContain(">Check</button>");
     // El grupo queda inválido (ARIA 1.2 lo admite en radiogroup, no en radio)...
     expect(withError).toMatch(/<fieldset [^>]*role="radiogroup"[^>]*aria-invalid="true"/);
     // ...y cada radio, empezando por el primero (el que recibe el foco), lee el aviso.
-    const errorId = /<p id="([^"]+)" class="[^"]+">Elige una opción/.exec(withError)?.[1];
+    const errorId = /<p id="([^"]+)" class="[^"]+">Choose an answer first/.exec(withError)?.[1];
     expect(errorId).toBeDefined();
     const radios = withError.match(/<input [^>]*type="radio"[^>]*>/g) ?? [];
     expect(radios).toHaveLength(2);
@@ -109,7 +117,7 @@ describe("Caso 8: el texto de apoyo se puede releer durante las preguntas", () =
   it("queda en un details fuera del formulario del ítem", () => {
     const html = render(atQuestion(1));
     expect(html).toMatch(
-      /<details class="[^"]+"><summary>Releer el texto: <span lang="en" translate="no">Fixture Reading<\/span><\/summary>/,
+      /<details class="[^"]+"><summary>Read the text again: <span lang="en" translate="no">Fixture Reading<\/span><\/summary>/,
     );
     expect(html.indexOf("</details>")).toBeLessThan(html.indexOf("<form"));
   });
@@ -124,11 +132,11 @@ describe("respuesta escrita", () => {
 
   it("enunciado en inglés con la pista justo después del hueco", () => {
     expect(html).toMatch(/<p id="([^"]+)" class="[^"]+" lang="en" translate="no">The second fixture is <span/);
-    expect(html).toContain("(espacio en blanco)</span> (big) than the first one.</p>");
+    expect(html).toContain("(space)</span> (big) than the first one.</p>");
   });
 
   it("campo etiquetado, descrito por el enunciado y sin corrector ni autocorrección", () => {
-    expect(html).toMatch(/<label for="([^"]+)" class="[^"]+">Tu respuesta<\/label><input id="\1"/);
+    expect(html).toMatch(/<label for="([^"]+)" class="[^"]+">Your answer<\/label><input id="\1"/);
     // Los atributos HTML no distinguen mayúsculas; React 19 serializa algunos en camelCase.
     const input = (/<input [^>]*>/.exec(html)?.[0] ?? "").toLowerCase();
     for (const attribute of [
@@ -147,19 +155,19 @@ describe("respuesta escrita", () => {
 
   it("si falta la respuesta, marca el campo y lo vincula al aviso", () => {
     const withError = render(atQuestion(1, { emptyError: true }));
-    expect(withError).toContain("Escribe tu respuesta antes de comprobar.");
+    expect(withError).toContain("Write your answer first.");
     expect(withError).toMatch(/aria-describedby="[^"]+-prompt [^"]+-error"/);
     expect(withError).toContain('aria-invalid="true"');
   });
 });
 
 describe("Caso 5: retroalimentación inmediata y en texto", () => {
-  it("opción múltiple fallada: Incorrecto, ambas explicaciones y la respuesta correcta", () => {
+  it("opción múltiple fallada: Wrong, ambas explicaciones y la respuesta correcta", () => {
     const html = render(atQuestion(0, { draft: { optionIndex: 0, text: "" }, current: wrongChoice }));
-    expect(html).toMatch(/<h3 tabindex="-1" class="[^"]+">Incorrecto<\/h3>/);
-    expect(html).toContain('Tu respuesta: <span lang="en" translate="no">Fixture wrong</span>');
+    expect(html).toMatch(/<h3 tabindex="-1" class="[^"]+">Wrong<\/h3>/);
+    expect(html).toContain('Your answer: <span lang="en" translate="no">Fixture wrong</span>');
     expect(html).toContain('Distractor: <i lang="en" translate="no">fixture wrong</i> no aplica.');
-    expect(html).toContain('Respuesta correcta: <span lang="en" translate="no">Fixture right</span>');
+    expect(html).toContain('Correct answer: <span lang="en" translate="no">Fixture right</span>');
     expect(html).toContain('La regla: <i lang="en" translate="no">fixture right</i> es la forma correcta.');
   });
 
@@ -167,29 +175,29 @@ describe("Caso 5: retroalimentación inmediata y en texto", () => {
     const html = render(atQuestion(0, { draft: { optionIndex: 0, text: "" }, current: wrongChoice }));
     expect(html).toMatch(/<fieldset class="[^"]+" disabled="" role="radiogroup"/);
     expect(html).toContain("Fixture wrong</span><span class=");
-    expect(html).toContain(">Tu respuesta</span>");
-    expect(html).toContain(">Correcta</span>");
-    expect(html).not.toContain(">Comprobar</button>");
-    expect(html).toContain(">Siguiente</button>");
+    expect(html).toContain(">Your answer</span>");
+    expect(html).toContain(">Correct answer</span>");
+    expect(html).not.toContain(">Check</button>");
+    expect(html).toContain(">Next</button>");
   });
 
-  it("opción múltiple acertada: Correcto y la explicación de la opción correcta", () => {
+  it("opción múltiple acertada: Correct y la explicación de la opción correcta", () => {
     const html = render(atQuestion(0, { draft: { optionIndex: 1, text: "" }, current: rightChoice }));
-    expect(html).toContain(">Correcto</h3>");
+    expect(html).toContain(">Correct</h3>");
     expect(html).toContain("La regla: ");
-    expect(html).not.toContain("Respuesta correcta:");
+    expect(html).not.toContain("Correct answer:");
   });
 
-  it("respuesta escrita fallada en el último ítem: respuesta correcta, explicación y Ver resultado", () => {
+  it("respuesta escrita fallada en el último ítem: respuesta correcta, explicación y See your score", () => {
     const html = render(
       atQuestion(1, { draft: { optionIndex: null, text: "biger" }, current: wrongText, answers: [rightChoice] }),
     );
-    expect(html).toContain(">Incorrecto</h3>");
-    expect(html).toContain('Tu respuesta: <span lang="en" translate="no">biger</span>');
-    expect(html).toContain('Respuesta correcta: <span lang="en" translate="no">bigger</span>');
+    expect(html).toContain(">Wrong</h3>");
+    expect(html).toContain('Your answer: <span lang="en" translate="no">biger</span>');
+    expect(html).toContain('Correct answer: <span lang="en" translate="no">bigger</span>');
     expect(html).toContain('<i lang="en" translate="no">big</i> duplica la consonante');
     expect(html.toLowerCase()).toMatch(/<input [^>]*readonly=""/);
-    expect(html).toContain(">Ver resultado</button>");
+    expect(html).toContain(">See your score</button>");
   });
 
   it("con varias respuestas aceptadas muestra answerKey[0] como respuesta correcta (H2)", () => {
@@ -202,19 +210,19 @@ describe("Caso 5: retroalimentación inmediata y en texto", () => {
         onAction={noop}
       />,
     );
-    expect(feedback).toContain('Respuesta correcta: <span lang="en" translate="no">farther</span>');
+    expect(feedback).toContain('Correct answer: <span lang="en" translate="no">farther</span>');
     expect(feedback).not.toContain("further");
     const review = renderToStaticMarkup(
       <QuizView items={[far]} state={{ phase: "result", answers: [wrongFar] }} onAction={noop} />,
     );
-    expect(review).toContain('Respuesta correcta: <span lang="en" translate="no">farther</span>');
+    expect(review).toContain('Correct answer: <span lang="en" translate="no">farther</span>');
     expect(review).not.toContain("further");
   });
 
-  it("respuesta escrita acertada: Correcto y la explicación, sin respuesta correcta", () => {
+  it("respuesta escrita acertada: Correct y la explicación, sin respuesta correcta", () => {
     const html = render(atQuestion(1, { draft: { optionIndex: null, text: "Bigger" }, current: rightText }));
-    expect(html).toContain(">Correcto</h3>");
-    expect(html).not.toContain("Respuesta correcta:");
+    expect(html).toContain(">Correct</h3>");
+    expect(html).not.toContain("Correct answer:");
     expect(html).toContain("duplica la consonante");
   });
 });
@@ -228,16 +236,16 @@ describe("FEAT-003 D2: rótulos de estado sin paréntesis, dentro del label", ()
     }));
   }
 
-  it("fallada: la elegida dice Tu respuesta y la correcta, Correcta, cada una en su label", () => {
+  it("fallada: la elegida dice Your answer y la correcta, Correct answer, cada una en su label", () => {
     const labels = optionLabels(render(atQuestion(0, { draft: { optionIndex: 0, text: "" }, current: wrongChoice })));
-    expect(labels.map((label) => label.text)).toEqual(["Fixture wrong Tu respuesta", "Fixture right Correcta"]);
-    expect(labels[0]?.markup).toMatch(/<span class="[^"]+" data-badge="chosen">Tu respuesta<\/span>/);
-    expect(labels[1]?.markup).toMatch(/<span class="[^"]+" data-badge="correct">Correcta<\/span>/);
+    expect(labels.map((label) => label.text)).toEqual(["Fixture wrong Your answer", "Fixture right Correct answer"]);
+    expect(labels[0]?.markup).toMatch(/<span class="[^"]+" data-badge="chosen">Your answer<\/span>/);
+    expect(labels[1]?.markup).toMatch(/<span class="[^"]+" data-badge="correct">Correct answer<\/span>/);
   });
 
   it("acertada: la elegida lleva los dos rótulos", () => {
     const labels = optionLabels(render(atQuestion(0, { draft: { optionIndex: 1, text: "" }, current: rightChoice })));
-    expect(labels.map((label) => label.text)).toEqual(["Fixture wrong", "Fixture right Tu respuesta Correcta"]);
+    expect(labels.map((label) => label.text)).toEqual(["Fixture wrong", "Fixture right Your answer Correct answer"]);
   });
 
   it("ninguna etiqueta de opción contiene paréntesis", () => {
@@ -256,11 +264,11 @@ describe("FEAT-003 D2: rótulos de estado sin paréntesis, dentro del label", ()
   });
 });
 
-describe("FEAT-003 F1: cabecera compacta tras Empezar", () => {
+describe("FEAT-003 F1: cabecera compacta tras Start", () => {
   const header = (
     <>
       <p>
-        <a href="#inicio">Volver al inicio</a>
+        <a href="#inicio">Back to all activities</a>
       </p>
       <h1>Fixture title</h1>
     </>
@@ -268,10 +276,10 @@ describe("FEAT-003 F1: cabecera compacta tras Empezar", () => {
   const intro = (
     <>
       <ul>
-        <li>Nivel A2</li>
+        <li>Level A2</li>
       </ul>
-      <h2>Objetivos</h2>
-      <h2>Instrucciones</h2>
+      <h2>Goals</h2>
+      <h2>What to do</h2>
     </>
   );
 
@@ -290,9 +298,9 @@ describe("FEAT-003 F1: cabecera compacta tras Empezar", () => {
 
   it("la pantalla inicial muestra la cabecera y el bloque inicial, en ese orden", () => {
     const html = renderWithFrame({ phase: "intro" });
-    expect(html).toMatch(/^<div class="[^"]+" data-phase="intro"><div class="[^"]+"><p><a href="#inicio">Volver al inicio<\/a><\/p><h1>Fixture title<\/h1><\/div><div class="[^"]+"><ul><li>Nivel A2<\/li><\/ul><h2>Objetivos<\/h2><h2>Instrucciones<\/h2><\/div>/);
+    expect(html).toMatch(/^<div class="[^"]+" data-phase="intro"><div class="[^"]+"><p><a href="#inicio">Back to all activities<\/a><\/p><h1>Fixture title<\/h1><\/div><div class="[^"]+"><ul><li>Level A2<\/li><\/ul><h2>Goals<\/h2><h2>What to do<\/h2><\/div>/);
     expect(html.match(/<h1>/g)).toHaveLength(1);
-    expect(html.indexOf("Instrucciones")).toBeLessThan(html.indexOf(">Empezar</button>"));
+    expect(html.indexOf("What to do")).toBeLessThan(html.indexOf(">Start</button>"));
   });
 
   const playing: [string, QuizState][] = [
@@ -303,20 +311,20 @@ describe("FEAT-003 F1: cabecera compacta tras Empezar", () => {
   ];
 
   for (const [name, state] of playing) {
-    it(`en la fase de ${name} queda solo la cabecera: Volver al inicio y un único h1`, () => {
+    it(`en la fase de ${name} queda solo la cabecera: Back to all activities y un único h1`, () => {
       const html = renderWithFrame(state);
-      expect(html).toMatch(new RegExp(`^<div class="[^"]+" data-phase="${state.phase}"><div class="[^"]+"><p><a href="#inicio">Volver al inicio</a></p><h1>Fixture title</h1></div><section`));
+      expect(html).toMatch(new RegExp(`^<div class="[^"]+" data-phase="${state.phase}"><div class="[^"]+"><p><a href="#inicio">Back to all activities</a></p><h1>Fixture title</h1></div><section`));
       expect(html.match(/<h1>/g)).toHaveLength(1);
-      expect(html).not.toContain("Nivel A2");
-      expect(html).not.toContain("<h2>Objetivos</h2>");
-      expect(html).not.toContain("<h2>Instrucciones</h2>");
+      expect(html).not.toContain("Level A2");
+      expect(html).not.toContain("<h2>Goals</h2>");
+      expect(html).not.toContain("<h2>What to do</h2>");
     });
   }
 
   it("el encabezado que recibe el foco sigue siendo el mismo (sin clase, tabindex -1)", () => {
-    expect(renderWithFrame(atQuestion(0))).toMatch(/<h2 id="[^"]+" tabindex="-1">Pregunta 1 de 2<\/h2>/);
+    expect(renderWithFrame(atQuestion(0))).toMatch(/<h2 id="[^"]+" tabindex="-1">Question 1 of 2<\/h2>/);
     expect(renderWithFrame({ phase: "result", answers: [rightChoice, rightText] })).toMatch(
-      /<h2 id="[^"]+" tabindex="-1">Resultado<\/h2>/,
+      /<h2 id="[^"]+" tabindex="-1">Your score<\/h2>/,
     );
   });
 
@@ -327,34 +335,34 @@ describe("FEAT-003 F1: cabecera compacta tras Empezar", () => {
 });
 
 describe("Caso 6: resultado final", () => {
-  it("muestra aciertos sobre el total, los fallados con su explicación y Repetir actividad", () => {
+  it("muestra aciertos sobre el total, los fallados con su explicación y Try again", () => {
     const html = render({ phase: "result", answers: [wrongChoice, rightText] });
-    expect(html).toMatch(/<h2 id="[^"]+" tabindex="-1">Resultado<\/h2>/);
-    expect(html).toContain("<p>Acertaste 1 de 2.</p>");
-    expect(html).toContain("<h3>Para repasar</h3>");
-    expect(html).toContain('Pregunta 1: <span lang="en" translate="no">Which fixture is ');
-    expect(html).toContain('Respuesta correcta: <span lang="en" translate="no">Fixture right</span>');
-    expect(html).not.toContain("Pregunta 2:");
-    expect(html).toMatch(/<button type="button" class="[^"]+">Repetir actividad<\/button>/);
+    expect(html).toMatch(/<h2 id="[^"]+" tabindex="-1">Your score<\/h2>/);
+    expect(html).toContain("<p>You got 1 of 2 right.</p>");
+    expect(html).toContain("<h3>Questions you got wrong</h3>");
+    expect(html).toContain('Question 1: <span lang="en" translate="no">Which fixture is ');
+    expect(html).toContain('Correct answer: <span lang="en" translate="no">Fixture right</span>');
+    expect(html).not.toContain("Question 2:");
+    expect(html).toMatch(/<button type="button" class="[^"]+">Try again<\/button>/);
   });
 
   it("si acertó todo, lo dice y no muestra la lista de repaso", () => {
     const html = render({ phase: "result", answers: [rightChoice, rightText] });
-    expect(html).toContain("<p>Acertaste 2 de 2.</p>");
-    expect(html).toContain("Acertaste todas las preguntas.");
-    expect(html).not.toContain("Para repasar");
+    expect(html).toContain("<p>You got 2 of 2 right.</p>");
+    expect(html).toContain("You got all the questions right.");
+    expect(html).not.toContain("Questions you got wrong");
   });
 
   it("en la lista de repaso, un ítem escrito incluye su pista", () => {
     const html = render({ phase: "result", answers: [rightChoice, wrongText] });
-    expect(html).toContain("Pregunta 2: ");
+    expect(html).toContain("Question 2: ");
     expect(html).toContain(" (big) than the first one.");
   });
 });
 
 // FEAT-003 (identidad «Mosaico»): marcado presentacional que agrega ui-designer. Las
 // teselas y el mural son decorativos (aria-hidden, sin texto propio salvo el puntaje
-// gráfico, que repite «Acertaste X de N.»); los estados visuales salen del estado que
+// gráfico, que repite «You got X of N right.»); los estados visuales salen del estado que
 // ya existe, sin cambiar el reductor.
 describe("FEAT-003 identidad: teselas de progreso", () => {
   // Las teselas, en orden, como "estado" o "estado*" si es la pregunta actual.
@@ -379,8 +387,8 @@ describe("FEAT-003 identidad: teselas de progreso", () => {
 
   it("va antes del encabezado de la pregunta, que no cambia", () => {
     const html = render(atQuestion(0));
-    expect(html.indexOf('aria-hidden="true"><span')).toBeLessThan(html.indexOf(">Pregunta 1 de 2</h2>"));
-    expect(html).toMatch(/<h2 id="[^"]+" tabindex="-1">Pregunta 1 de 2<\/h2>/);
+    expect(html.indexOf('aria-hidden="true"><span')).toBeLessThan(html.indexOf(">Question 1 of 2</h2>"));
+    expect(html).toMatch(/<h2 id="[^"]+" tabindex="-1">Question 1 of 2<\/h2>/);
   });
 
   it("no aparece en la pantalla inicial", () => {
@@ -393,14 +401,14 @@ describe("FEAT-003 identidad: mural del resultado", () => {
     const html = render({ phase: "result", answers: [wrongChoice, rightText] });
     const board = /<div class="[^"]+" aria-hidden="true">([\s\S]*?)<\/span><\/span><\/div>/.exec(html)?.[0] ?? "";
     expect([...board.matchAll(/data-state="(\w+)"/g)].map(([, state]) => state)).toEqual(["bad", "ok"]);
-    expect(board).toContain("<b>1</b><span>de 2</span>");
-    expect(html).toContain("<p>Acertaste 1 de 2.</p>");
-    expect(html.indexOf(board)).toBeLessThan(html.indexOf("<p>Acertaste 1 de 2.</p>"));
+    expect(board).toContain("<b>1</b><span>of 2</span>");
+    expect(html).toContain("<p>You got 1 of 2 right.</p>");
+    expect(html.indexOf(board)).toBeLessThan(html.indexOf("<p>You got 1 of 2 right.</p>"));
   });
 
   it("sin fallos, la franja de felicitación conserva su texto", () => {
     const html = render({ phase: "result", answers: [rightChoice, rightText] });
-    expect(html).toMatch(/<p class="[^"]+">Acertaste todas las preguntas\.<\/p>/);
+    expect(html).toMatch(/<p class="[^"]+">You got all the questions right\.<\/p>/);
   });
 });
 
@@ -439,16 +447,16 @@ describe("FEAT-003 identidad: estados visuales de la respuesta comprobada", () =
 
   it("la retroalimentación separa la respuesta del alumno y la correcta en filas", () => {
     const choice = render(atQuestion(0, { draft: { optionIndex: 0, text: "" }, current: wrongChoice }));
-    expect(choice).toMatch(/<div class="[^"]+" data-row="yours"><p class="[^"]+">Tu respuesta: <span lang="en" translate="no">Fixture wrong<\/span><\/p><p>Distractor/);
-    expect(choice).toMatch(/<div class="[^"]+" data-row="right"><p class="[^"]+">Respuesta correcta: <span lang="en" translate="no">Fixture right<\/span><\/p><p>La regla/);
+    expect(choice).toMatch(/<div class="[^"]+" data-row="yours"><p class="[^"]+">Your answer: <span lang="en" translate="no">Fixture wrong<\/span><\/p><p>Distractor/);
+    expect(choice).toMatch(/<div class="[^"]+" data-row="right"><p class="[^"]+">Correct answer: <span lang="en" translate="no">Fixture right<\/span><\/p><p>La regla/);
     const text = render(atQuestion(1, { draft: { optionIndex: null, text: "biger" }, current: wrongText }));
-    expect(text).toMatch(/data-row="yours"><p class="[^"]+">Tu respuesta: <span lang="en" translate="no">biger<\/span><\/p><\/div>/);
-    expect(text).toMatch(/data-row="right"><p class="[^"]+">Respuesta correcta: <span lang="en" translate="no">bigger<\/span><\/p><\/div><p>/);
+    expect(text).toMatch(/data-row="yours"><p class="[^"]+">Your answer: <span lang="en" translate="no">biger<\/span><\/p><\/div>/);
+    expect(text).toMatch(/data-row="right"><p class="[^"]+">Correct answer: <span lang="en" translate="no">bigger<\/span><\/p><\/div><p>/);
   });
 });
 
 describe("FEAT-003 identidad: texto de apoyo en tarjeta", () => {
-  it("la pantalla inicial agrupa el título y el texto de apoyo en una tarjeta antes de Empezar", () => {
+  it("la pantalla inicial agrupa el título y el texto de apoyo en una tarjeta antes de Start", () => {
     const html = render({ phase: "intro" });
     expect(html).toMatch(/<section [^>]*><div class="[^"]+" data-tile="tomato"><h2 id="[^"]+"><span lang="en" translate="no">Fixture Reading<\/span><\/h2><div class="[^"]+" lang="en" translate="no">/);
     expect(html.indexOf("</div><button")).toBeGreaterThan(-1);

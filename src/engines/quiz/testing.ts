@@ -29,7 +29,7 @@ export function syntheticShortAnswer(overrides: Partial<ShortAnswerItem> = {}): 
 }
 
 export const syntheticSupportText: SupportText = {
-  lang: "en",
+  kind: "reading",
   title: "Fixture Reading",
   paragraphs: ["Fixture paragraph one.", "Fixture paragraph two."],
 };

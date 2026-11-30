@@ -45,25 +45,25 @@ describe("página de actividad (FEAT-002, Caso 9)", () => {
   it("muestra la cabecera común y el motor en su pantalla inicial", async () => {
     withContent({
       "art-1-reading": syntheticActivity({
-        supportText: { lang: "en", title: "Fixture Reading", paragraphs: ["Fixture paragraph."] },
+        supportText: { kind: "reading", title: "Fixture Reading", paragraphs: ["Fixture paragraph."] },
       }),
     });
     const html = await renderPage("art-1-reading");
     expect(html).toMatch(/^<main>/);
     expect(html.match(/<h1>/g)).toHaveLength(1);
     expect(html).toContain('<h1>Fixture: actividad <i lang="en" translate="no">bigger</i></h1>');
-    expect(html).toMatch(/<a [^>]*href="\/"[^>]*>Volver al inicio<\/a>/);
-    expect(html).toContain("<li>Nivel A2</li><li>9 a 11 minutos</li><li>1 pregunta</li>");
-    expect(html).toContain("<h2>Objetivos</h2><ul><li>Fixture objective</li></ul>");
-    expect(html).toContain("<h2>Instrucciones</h2><p>Datos sintéticos de prueba. Elige Comprobar.</p>");
+    expect(html).toMatch(/<a [^>]*href="\/"[^>]*>Back to all activities<\/a>/);
+    expect(html).toContain("<li>Level A2</li><li>9 to 11 minutes</li><li>1 question</li>");
+    expect(html).toContain("<h2>Goals</h2><ul><li>Fixture objective</li></ul>");
+    expect(html).toContain("<h2>What to do</h2><p>Synthetic test data. Choose Check.</p>");
     expect(html).toContain('<span lang="en" translate="no">Fixture Reading</span>');
-    expect(html).toContain(">Empezar</button>");
+    expect(html).toContain(">Start</button>");
   });
 
   // FEAT-003 F1: lo que la página entrega al motor, pintado en las fases de juego.
   // Las fases viven en el estado del cliente; se reproducen con la vista del motor y
   // las mismas props que recibe QuizEngine.
-  it("tras Empezar, la página deja solo la cabecera compacta (F1)", async () => {
+  it("tras Start, la página deja solo la cabecera compacta (F1)", async () => {
     withContent({ "art-1-reading": syntheticActivity() });
     const page = (await ActivityPage(props("art-1-reading"))) as ReactElement<{ children: ReactElement }>;
     const engine = page.props.children as ReactElement<QuizEngineProps>;
@@ -76,8 +76,8 @@ describe("página de actividad (FEAT-002, Caso 9)", () => {
       const html = renderToStaticMarkup(<QuizView {...engine.props} state={state} onAction={() => undefined} />);
       expect(html.match(/<h1>/g)).toHaveLength(1);
       expect(html).toContain('<h1>Fixture: actividad <i lang="en" translate="no">bigger</i></h1>');
-      expect(html).toMatch(/<a [^>]*href="\/"[^>]*>Volver al inicio<\/a>/);
-      for (const hidden of ["Nivel A2", "9 a 11 minutos", "<h2>Objetivos</h2>", "<h2>Instrucciones</h2>"]) {
+      expect(html).toMatch(/<a [^>]*href="\/"[^>]*>Back to all activities<\/a>/);
+      for (const hidden of ["Level A2", "9 to 11 minutes", "<h2>Goals</h2>", "<h2>What to do</h2>"]) {
         expect(html).not.toContain(hidden);
       }
     }
@@ -86,7 +86,7 @@ describe("página de actividad (FEAT-002, Caso 9)", () => {
   it("usa el título sin marcas en el <title>", async () => {
     withContent({ "art-1-reading": syntheticActivity() });
     expect((await generateMetadata(props("art-1-reading"))).title).toBe(
-      "Fixture: actividad bigger · Práctica de inglés",
+      "Fixture: actividad bigger · English practice",
     );
   });
 
@@ -102,7 +102,7 @@ describe("página de actividad (FEAT-002, Caso 9)", () => {
       const html = await renderPage(id);
       const title = renderToStaticMarkup(<InlineText text={activity.title} />);
       expect(html).toContain(`<h1>${title}</h1>`);
-      expect(html).toContain(">Empezar</button>");
+      expect(html).toContain(">Start</button>");
     }
   });
 });

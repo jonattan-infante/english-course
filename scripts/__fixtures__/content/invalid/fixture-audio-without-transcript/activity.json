@@ -1,6 +1,6 @@
 {
-  "title": "Fixture: audio sin transcripción",
-  "instructions": "Datos sintéticos de prueba.",
+  "title": "Fixture: audio without transcript",
+  "instructions": "Synthetic test data.",
   "level": "B1",
   "objectives": [{ "id": "O1", "description": "Fixture objective" }],
   "audience": "Adultos hispanohablantes",

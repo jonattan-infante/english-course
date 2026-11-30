@@ -32,12 +32,13 @@ Cada una se cierra con un ADR. Las que bloquean algo lo indican.
 | D1 | Control de acceso a la app | Abierto, sin restricción; despliegue en `english.jonattan.dev` | `docs/adr/0006-acceso-abierto-y-dominio.md` (Jonattan, 2026-11-29: "Abierto a todo, no importa") |
 | D5 | Modalidad competitiva | Asíncrona con ranking | `docs/adr/0005-competitivo-asincrono-con-ranking.md` (Jonattan, 2026-11-29) |
 | D6 | Variante de inglés | Americano | `docs/adr/0003-ingles-americano.md` (Jonattan, 2026-11-28) |
+| D8 | Idioma de la interfaz | Inglés (interfaz, instrucciones y retroalimentación); README y About en inglés; docs internos en español. Apoyo en español pendiente (FEAT-004) | `docs/adr/0008-interfaz-en-ingles.md` (Jonattan, 2026-11-29: "todo lo escrito debe estar en inglés") |
 
 ## Features en vuelo
 
 | Feature | Estado | Rama/PR | Evidencia |
 |---|---|---|---|
-| — | — | — | Ninguna; la siguiente es FEAT-004 (hoja de ruta, en el backlog) |
+| FEAT-004 Material didáctico en la unidad de arte | `REVISIÓN` (Entrega 1) | `feat/FEAT-004-material-didactico-arte`, [PR #9](https://github.com/jonattan-infante/english-course/pull/9) | `01-spec.md` aprobado por Jonattan el 2026-11-29 ("Apruebo lo recomendado"): Entrega 1 migración a inglés, Entrega 2 bloques didácticos (P1, P3, art-3); P2 aparte. Diseño en `02-design.md`; ADR-0010 aceptado por Jonattan el 2026-11-29. Entrega 1: `07-review.md` aprobado (rondas 1, 2 y 2b) y `05-qa-report.md` verde (rondas 1 y 2); menores H13, H14 y QA H2 pasan a la Entrega 2 |
 
 ## Catálogo de actividades publicadas
 

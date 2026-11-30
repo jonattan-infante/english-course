@@ -45,7 +45,8 @@ los documentos enlazados. Mantenerlo por debajo de ~100 líneas.
    material base con derechos de autor (se referencia por enlace o vive fuera del repo).
 4. **Toda actividad declara** nivel CEFR (A1–C2), objetivo(s) de aprendizaje y
    público. Sin esos tres campos no pasa el gate.
-5. **Interfaz e instrucciones en español; contenido de aprendizaje en inglés.**
+5. **La app va en inglés: interfaz, instrucciones y contenido** (ADR-0008), con
+   instrucciones a nivel igual o inferior al CEFR de la actividad. Docs internos en español.
 6. **Accesibilidad mínima**: audio con transcripción, video con subtítulos,
    juegos usables en móvil y con teclado.
 7. **Un estado del plan solo avanza con evidencia** (PR, comando, reporte).
